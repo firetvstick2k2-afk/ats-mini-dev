@@ -72,7 +72,7 @@ uint8_t batteryPercentage()
 }
 
 //
- // Show last measured battery voltage and status at given screen
+// Show last measured battery voltage and status at given screen
 // coordinates. Return true if voltage was drawn.
 //
 bool drawBattery(int x, int y)

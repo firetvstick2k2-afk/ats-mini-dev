@@ -23,6 +23,8 @@
 #include "FreqKeypad.h"
 #include "SpectrumScanner.h"
 #include "AllBandSpectrum.h"
+#include "AudioDisplayControl.h"
+#include "MultiSpectrumCapture.h"
 #include "src/ftx/FtxUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/cw/CwUi.h"
@@ -120,6 +122,9 @@ ButtonTracker pb1 = ButtonTracker();
 LGFX tft;
 LGFX_Sprite spr(&tft);
 SI4735_fixed rx;
+
+// Multi Spectrum owns its input state and capture path; decoder services are not used.
+AudioDisplayControl audioDisplayControl;
 
 // ============================================================================
 // SKIZZEN-WASSERFALL (ECO-MODE) CONFIG & HELPERS (ORIGINAL BEHALTEN)
@@ -676,6 +681,8 @@ bool processRssiSnr()
 void loop()
 {
   static bool decoderMenuLongPressHandled = false;
+  static uint8_t lastNonMultiSpectrumLayout = 5;
+  static bool audioVolumePopupOpen = false;
   uint32_t currentTime = millis();
   // Remember the last band and frequency used for frequency-dependent layout hints.
   static uint32_t lastBandplanDisplayFrequency = UINT32_MAX;
@@ -688,6 +695,78 @@ void loop()
 
   ButtonTracker::State pb1st = pb1.update(digitalRead(ENCODER_PUSH_BUTTON) == LOW);
   if(!pb1st.isPressed) decoderMenuLongPressHandled = false;
+
+  // Multi Spectrum runs only as an explicitly selected UI layout. It owns
+  // its capture task and never subscribes to any decoder audio service.
+  if(uiLayoutIdx != 9)
+    lastNonMultiSpectrumLayout = uiLayoutIdx;
+  else if(!audioDisplayControl.state().active && currentCmd == CMD_NONE)
+  {
+    if(multiSpectrumCapture().begin())
+      audioDisplayControl.enter();
+    else
+    {
+      uiLayoutIdx = lastNonMultiSpectrumLayout;
+      needRedraw = true;
+    }
+  }
+
+  if(audioDisplayControl.state().active)
+  {
+    if(currentCmd == CMD_VOLUME)
+      audioVolumePopupOpen = true;
+    else if(audioVolumePopupOpen)
+    {
+      audioVolumePopupOpen = false;
+      audioDisplayControl.volumePopupClosed();
+      needRedraw = true;
+    }
+
+    // HOME leaves Multi Spectrum before opening the main menu. Closing the
+    // menu (manually or by timeout) therefore returns to the radio layout.
+    if(currentCmd == CMD_NONE)
+    {
+      if(encCount)
+      {
+        audioDisplayControl.rotate(encCount);
+        encCount = encCountAccel = 0;
+        needRedraw = true;
+        elapsedSleep = elapsedCommand = currentTime;
+      }
+
+      if(pb1st.wasClicked || pb1st.wasShortPressed)
+      {
+        const AudioDisplayControl::Action action = audioDisplayControl.press();
+        pb1st.wasClicked = pb1st.wasShortPressed = false;
+        needRedraw = true;
+        elapsedSleep = elapsedCommand = currentTime;
+
+        if(action == AudioDisplayControl::Action::OPEN_MAIN_MENU)
+        {
+          multiSpectrumCapture().end();
+          uiLayoutIdx = lastNonMultiSpectrumLayout;
+          currentCmd = CMD_MENU;
+        }
+        else if(action == AudioDisplayControl::Action::OPEN_VOLUME_POPUP)
+        {
+          currentCmd = CMD_VOLUME;
+          audioVolumePopupOpen = true;
+        }
+        else if(action == AudioDisplayControl::Action::EXIT_TO_RADIO)
+        {
+          multiSpectrumCapture().end();
+          uiLayoutIdx = lastNonMultiSpectrumLayout;
+        }
+      }
+      // Prevent the normal radio click/rotation handlers from consuming
+      // input while the Multi Spectrum top bar is active.
+      if(currentCmd == CMD_NONE)
+      {
+        encCount = encCountAccel = 0;
+        pb1st.wasClicked = pb1st.wasShortPressed = false;
+      }
+    }
+  }
 
   // Handle HF Bandmonitor exit immediately after sampling the physical button.
   if(currentCmd == CMD_BAND_OPENING && pb1st.isLongPressed && !decoderMenuLongPressHandled)

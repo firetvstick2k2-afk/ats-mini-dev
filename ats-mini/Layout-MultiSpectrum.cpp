@@ -150,15 +150,16 @@ void drawRidge3D(const uint8_t* history)
 {
   constexpr int left = 9;
   constexpr int width = 292;
-  constexpr int rows = 16;
-  constexpr int firstBase = 84;
-  constexpr int rowDepth = 4;
-  constexpr int maxHeight = 22;
+  constexpr int rows = 20;
+  constexpr int firstBase = 92;
+  constexpr int rowDepth = 3;
+  constexpr int maxHeight = 16;
 
   // Old frames sit at the back; the newest frames form the bright front ridge.
   for(int row = 0; row < rows; ++row)
   {
-    const size_t historyRow = static_cast<size_t>(row * 2);
+    const size_t historyRow = static_cast<size_t>(row) *
+      (MultiSpectrumCapture::kHistoryRows - 1) / (rows - 1);
     const int base = firstBase + row * rowDepth;
     const int xOffset = (rows - row - 1) / 2;
     const uint16_t surface = row < 5 ? 0x021F : (row < 11 ? 0x03B7 : 0x04FF);

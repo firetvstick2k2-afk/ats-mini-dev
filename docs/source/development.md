@@ -32,11 +32,21 @@ The optional **Multi Spectrum** UI layout uses a dedicated audio capture task an
 own sample buffer and spectrum analyzer. It does not subscribe to or modify the
 shared decoder capture service and does not change any decoder implementation.
 
-Select **Multi Spectrum** under the UI Layout setting. Press the encoder to enter
-top-bar selection, rotate to choose HOME, VOLUME, SPECTRUM, or X, then press to
-activate the selected control. SPECTRUM cycles through the 3D ridge, filled spectrum,
-and neon bars views. HOME opens the main menu and returns to the normal radio layout
-when the menu is closed. X exits directly. VOLUME opens the existing volume popup.
+The top row keeps HOME, VOL, SPEC, and X controls on the left, with Wi-Fi status and
+the battery charge estimate on the right. The radio frequency and modulation remain
+visible while a spectrum is displayed. The S-meter and tuning scale are hidden in
+spectrum views to maximize the visualization area.
+
+Press the encoder once to focus the top row, rotate to choose a control, and press
+to activate it. Choosing SPEC opens a second selection stage: rotate to preview
+RIDGE 3D, FILLED, or NEON BARS, then press once to confirm. After confirmation,
+the encoder returns to normal frequency tuning; press again to reopen top-row
+selection. HOME opens the main menu, X exits to the previous radio layout, and
+VOL opens the existing volume popup.
+
+Multi Spectrum temporarily raises the CPU frequency to 240 MHz while active and
+restores the previous frequency when leaving the layout. The battery percentage
+shown here uses the receiver's existing four-step state-of-charge estimate.
 
 The dedicated capture currently targets the standard ESP32-S3 Mini Dev hardware.
 It is intentionally disabled for the LILYGO T-Embed SI473x build because GPIO 11 is

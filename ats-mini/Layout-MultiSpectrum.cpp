@@ -3,24 +3,28 @@
 #include "Draw.h"
 #include "AudioDisplayControl.h"
 #include "MultiSpectrumCapture.h"
+#include <stdio.h>
 
 extern AudioDisplayControl audioDisplayControl;
 
 namespace {
 constexpr uint16_t kBg = 0x0000;
-constexpr uint16_t kBlue = 0x001F;
+constexpr uint16_t kPanel = 0x0841;
+constexpr uint16_t kBlue = 0x039F;
+constexpr uint16_t kGrid = 0x021F;
 constexpr uint16_t kCyan = 0x07FF;
-constexpr uint16_t kWhite = 0xFFFF;
-constexpr uint16_t kDim = 0x4208;
+constexpr uint16_t kTeal = 0x05B6;
 constexpr uint16_t kGreen = 0x07E0;
 constexpr uint16_t kOrange = 0xFD20;
 constexpr uint16_t kRed = 0xF800;
+constexpr uint16_t kWhite = 0xFFFF;
+constexpr uint16_t kDim = 0x4A7F;
 
 void drawTopButton(const char* label, int x, int width, bool selected)
 {
-  const int y = 3;
-  const int height = 21;
-  spr.fillRoundRect(x, y, width, height, 4, selected ? kCyan : kBg);
+  const int y = 2;
+  const int height = 23;
+  spr.fillRoundRect(x, y, width, height, 4, selected ? kCyan : kPanel);
   spr.drawRoundRect(x, y, width, height, 4, selected ? kCyan : kBlue);
   spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
   spr.setTextDatum(MC_DATUM);
@@ -28,11 +32,190 @@ void drawTopButton(const char* label, int x, int width, bool selected)
   spr.drawString(label, x + width / 2, y + height / 2);
 }
 
-uint16_t barColor(uint8_t value)
+void drawBatteryPercent()
 {
-  if(value >= 210) return kRed;
-  if(value >= 155) return kOrange;
-  return kCyan;
+  static uint8_t percent = 0;
+  static uint32_t lastSample = 0;
+  const uint32_t now = millis();
+  if(lastSample == 0 || now - lastSample >= 10000)
+  {
+    percent = batteryPercentage();
+    lastSample = now;
+  }
+
+  const int x = 280;
+  const int y = 7;
+  spr.drawRoundRect(x, y, 17, 11, 2, kCyan);
+  spr.fillRect(x + 17, y + 3, 2, 5, kCyan);
+  const int fillWidth = static_cast<int>(percent) * 11 / 100;
+  if(fillWidth > 0)
+    spr.fillRect(x + 3, y + 3, fillWidth, 5, percent <= 25 ? kOrange : kGreen);
+
+  char text[6];
+  snprintf(text, sizeof(text), "%u%%", static_cast<unsigned>(percent));
+  spr.setFont(FONT_SMALL);
+  spr.setTextDatum(MR_DATUM);
+  spr.setTextColor(kWhite);
+  spr.drawString(text, 319, 13);
+}
+
+void drawRadioHeader()
+{
+  char frequency[24];
+  const char* unit = "kHz";
+
+  if(currentMode == FM)
+  {
+    snprintf(frequency, sizeof(frequency), "%.2f", currentFrequency / 100.0f);
+    unit = "MHz";
+  }
+  else if(isSSB())
+  {
+    const int32_t tunedHz = static_cast<int32_t>(currentFrequency) * 1000 + currentBFO;
+    const uint32_t whole = static_cast<uint32_t>(tunedHz >= 0 ? tunedHz : -tunedHz) / 1000;
+    const uint32_t fraction = static_cast<uint32_t>(tunedHz >= 0 ? tunedHz : -tunedHz) % 1000;
+    snprintf(frequency, sizeof(frequency), "%lu.%03lu",
+      static_cast<unsigned long>(whole), static_cast<unsigned long>(fraction));
+  }
+  else
+    snprintf(frequency, sizeof(frequency), "%u", static_cast<unsigned>(currentFrequency));
+
+  spr.setFont(&lgfx::fonts::Orbitron_Light_24);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(kWhite);
+  spr.drawString(frequency, 7, 28);
+
+  const int unitX = 8 + spr.textWidth(frequency, &lgfx::fonts::Orbitron_Light_24) + 4;
+  spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(kCyan);
+  spr.drawString(unit, unitX, 42);
+
+  const char* mode = "AM";
+  if(currentMode == FM) mode = "FM";
+  else if(currentMode == USB) mode = "USB";
+  else if(currentMode == LSB) mode = "LSB";
+
+  spr.setTextDatum(TR_DATUM);
+  spr.setTextColor(kCyan);
+  spr.drawString(mode, 314, 43);
+
+  spr.drawFastHLine(5, 55, 310, kBlue);
+}
+
+void drawSpectrumFrame(const char* title)
+{
+  spr.setFont(FONT_SMALL);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(kCyan);
+  spr.drawString(title, 7, 58);
+
+  spr.setTextColor(kDim);
+  spr.setTextDatum(TL_DATUM);
+  spr.drawString("250", 7, 70);
+  spr.setTextDatum(MC_DATUM);
+  spr.drawString("1K", 82, 70);
+  spr.drawString("2K", 174, 70);
+  spr.setTextDatum(TR_DATUM);
+  spr.drawString("3.4K Hz", 313, 70);
+
+  for(int x = 8; x < 315; x += 38)
+    spr.drawFastVLine(x, 77, 76, kGrid);
+  for(int y = 77; y <= 153; y += 19)
+    spr.drawFastHLine(8, y, 304, kGrid);
+}
+
+void drawFilledSpectrum(const uint8_t* bins)
+{
+  constexpr int left = 9;
+  constexpr int width = 300;
+  constexpr int baseline = 153;
+  constexpr int maxHeight = 67;
+
+  for(size_t bin = 1; bin < MultiSpectrumCapture::kBinCount; ++bin)
+  {
+    const int x1 = left + static_cast<int>(bin - 1) * width /
+      static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
+    const int x2 = left + static_cast<int>(bin) * width /
+      static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
+    const int y1 = baseline - static_cast<int>(bins[bin - 1]) * maxHeight / 255;
+    const int y2 = baseline - static_cast<int>(bins[bin]) * maxHeight / 255;
+    spr.fillTriangle(x1, baseline, x1, y1, x2, y2, kTeal);
+    spr.fillTriangle(x1, baseline, x2, y2, x2, baseline, kCyan);
+    spr.drawLine(x1, y1, x2, y2, kCyan);
+  }
+}
+
+void drawRidge3D(const uint8_t* history)
+{
+  constexpr int left = 9;
+  constexpr int width = 292;
+  constexpr int rows = 16;
+  constexpr int firstBase = 84;
+  constexpr int rowDepth = 4;
+  constexpr int maxHeight = 22;
+
+  // Old frames sit at the back; the newest frames form the bright front ridge.
+  for(int row = 0; row < rows; ++row)
+  {
+    const size_t historyRow = static_cast<size_t>(row * 2);
+    const int base = firstBase + row * rowDepth;
+    const int xOffset = (rows - row - 1) / 2;
+    const uint16_t surface = row < 5 ? 0x021F : (row < 11 ? 0x03B7 : 0x04FF);
+    const uint16_t crest = row < 5 ? 0x039F : (row < 11 ? kTeal : kCyan);
+
+    for(size_t bin = 1; bin < MultiSpectrumCapture::kBinCount; ++bin)
+    {
+      const uint8_t a = history[historyRow * MultiSpectrumCapture::kBinCount + bin - 1];
+      const uint8_t b = history[historyRow * MultiSpectrumCapture::kBinCount + bin];
+      const int x1 = left + static_cast<int>(bin - 1) * width /
+        static_cast<int>(MultiSpectrumCapture::kBinCount - 1) + xOffset;
+      const int x2 = left + static_cast<int>(bin) * width /
+        static_cast<int>(MultiSpectrumCapture::kBinCount - 1) + xOffset;
+      const int y1 = base - static_cast<int>(a) * maxHeight / 255;
+      const int y2 = base - static_cast<int>(b) * maxHeight / 255;
+
+      spr.fillTriangle(x1, base, x1, y1, x2, y2, surface);
+      spr.fillTriangle(x1, base, x2, y2, x2, base, surface);
+      spr.drawLine(x1, y1, x2, y2, crest);
+    }
+  }
+}
+
+void drawNeonBars(const uint8_t* bins)
+{
+  constexpr int left = 10;
+  constexpr int baseline = 153;
+  constexpr int maxHeight = 68;
+  constexpr int barWidth = 3;
+  constexpr int step = 4;
+
+  for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
+  {
+    const int height = static_cast<int>(bins[bin]) * maxHeight / 255;
+    const int x = left + static_cast<int>(bin) * step;
+    if(height <= 0) continue;
+
+    int y = baseline;
+    int remaining = height;
+    const uint16_t bands[] = {0x001F, 0x07FF, 0x05B6, 0x07E0};
+    for(size_t band = 0; band < 4 && remaining > 0; ++band)
+    {
+      const int segment = remaining > 12 ? 12 : remaining;
+      y -= segment;
+      spr.fillRect(x, y, barWidth, segment, bands[band]);
+      remaining -= segment;
+    }
+
+    if(height >= 15)
+      spr.fillRect(x, baseline - height, barWidth, 3, height >= 48 ? kRed : kOrange);
+  }
+}
+
+void drawBatteryAndWifi()
+{
+  drawWiFiIndicator(250, 0);
+  drawBatteryPercent();
 }
 }
 
@@ -45,77 +228,52 @@ void drawLayoutMultiSpectrum()
   const AudioDisplayControl::State state = audioDisplayControl.state();
   spr.fillSprite(kBg);
 
-  drawTopButton("HOME", 5, 70,
-    state.selecting && state.selectedButton == AudioDisplayControl::Button::HOME);
-  drawTopButton("VOLUME", 82, 70,
-    state.selecting && state.selectedButton == AudioDisplayControl::Button::VOLUME);
-  drawTopButton("SPECTRUM", 159, 91,
+  drawTopButton("HOME", 4, 52,
+    state.selecting && !state.selectingSpectrum &&
+      state.selectedButton == AudioDisplayControl::Button::HOME);
+  drawTopButton("VOL", 59, 40,
+    state.selecting && !state.selectingSpectrum &&
+      state.selectedButton == AudioDisplayControl::Button::VOLUME);
+  drawTopButton("SPEC", 102, 47,
     state.selecting && state.selectedButton == AudioDisplayControl::Button::SPECTRUM);
-  drawTopButton("X", 257, 58,
-    state.selecting && state.selectedButton == AudioDisplayControl::Button::EXIT);
+  drawTopButton("X", 152, 25,
+    state.selecting && !state.selectingSpectrum &&
+      state.selectedButton == AudioDisplayControl::Button::EXIT);
 
-  spr.drawFastHLine(7, 29, 306, kBlue);
-  spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(kCyan);
-  spr.drawString("MULTI SPECTRUM", 9, 34);
+  drawBatteryAndWifi();
+  spr.drawFastHLine(4, 27, 312, kBlue);
+  drawRadioHeader();
+
+  const char* title = "SPECTRUM";
+  if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
+    title = "RIDGE 3D";
+  else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED)
+    title = "FILLED SPECTRUM";
+  else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::NEON_BARS)
+    title = "NEON BARS";
+  if(state.selectingSpectrum)
+    title = "SELECT SPECTRUM - TURN TO PREVIEW";
+
+  drawSpectrumFrame(title);
 
   if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
-  {
-    // Cyan 3D ridge: recent frames are drawn as offset traces.
-    for(size_t row = 0; row < MultiSpectrumCapture::kHistoryRows; ++row)
-    {
-      const int yBase = 154 - static_cast<int>(row) * 3;
-      const int xOffset = static_cast<int>(row) / 3;
-      const uint16_t color = row < 3 ? kCyan : (row < 12 ? 0x05B6 : kBlue);
-      for(size_t bin = 1; bin < MultiSpectrumCapture::kBinCount; ++bin)
-      {
-        const uint8_t a = history[row * MultiSpectrumCapture::kBinCount + bin - 1];
-        const uint8_t b = history[row * MultiSpectrumCapture::kBinCount + bin];
-        const int x1 = 8 + static_cast<int>(bin - 1) * 4 + xOffset;
-        const int x2 = 8 + static_cast<int>(bin) * 4 + xOffset;
-        const int y1 = yBase - static_cast<int>(a) * 82 / 255;
-        const int y2 = yBase - static_cast<int>(b) * 82 / 255;
-        spr.drawLine(x1, y1, x2, y2, color);
-      }
-    }
-  }
+    drawRidge3D(history);
   else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED)
-  {
-    const int baseline = 158;
-    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
-    {
-      const int height = static_cast<int>(bins[bin]) * 105 / 255;
-      const int x = 8 + static_cast<int>(bin) * 4;
-      spr.fillRect(x, baseline - height, 3, height, kCyan);
-    }
-    spr.drawFastHLine(8, baseline, 304, kBlue);
-  }
+    drawFilledSpectrum(bins);
   else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::NEON_BARS)
-  {
-    const int baseline = 158;
-    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
-    {
-      const int height = static_cast<int>(bins[bin]) * 105 / 255;
-      const int x = 8 + static_cast<int>(bin) * 4;
-      const uint16_t color = barColor(bins[bin]);
-      spr.fillRect(x, baseline - height, 3, height, color);
-      if(height > 8) spr.drawFastVLine(x + 1, baseline - height, height, kWhite);
-    }
-    spr.drawFastHLine(8, baseline, 304, kBlue);
-  }
+    drawNeonBars(bins);
   else
   {
     spr.setTextDatum(MC_DATUM);
     spr.setTextColor(kDim);
     spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-    spr.drawString("PRESS SPECTRUM TO START", 160, 102);
+    spr.drawString("TURN TO SPEC, CLICK TO CONFIRM", 160, 113);
   }
 
-  spr.setFont(FONT_DEFAULT);
-  spr.setTextDatum(BL_DATUM);
+  spr.setFont(FONT_SMALL);
+  spr.setTextDatum(TL_DATUM);
   spr.setTextColor(kCyan);
-  spr.drawString("250 Hz", 8, 167);
-  spr.setTextDatum(BR_DATUM);
-  spr.drawString("3.4 kHz", 312, 167);
+  spr.drawString("LIVE AUDIO", 8, 160);
+  spr.setTextDatum(TR_DATUM);
+  spr.drawString("250-3400 Hz", 312, 160);
 }

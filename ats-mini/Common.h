@@ -236,6 +236,7 @@ bool consumeAbortPending();
 
 // Battery.c
 float batteryMonitor();
+uint8_t batteryPercentage();
 bool drawBattery(int x, int y);
 
 // Scan.c

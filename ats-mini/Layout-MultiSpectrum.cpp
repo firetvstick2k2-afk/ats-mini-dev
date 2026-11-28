@@ -109,7 +109,7 @@ void drawSpectrumFrame(const char* title, bool neonBars)
   spr.setFont(FONT_SMALL);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(kCyan);
-  spr.drawString(title, 7, 58);
+  spr.drawString(title, 7, neonBars ? 60 : 58);
 
   if(!neonBars)
   {
@@ -123,7 +123,7 @@ void drawSpectrumFrame(const char* title, bool neonBars)
     spr.drawString("3.4K Hz", 313, 70);
   }
 
-  const int gridTop = neonBars ? 70 : 77;
+  const int gridTop = neonBars ? 73 : 77;
   const int gridBottom = neonBars ? 167 : 153;
   const uint16_t gridColor = neonBars ? kNeonGrid : kGrid;
   for(int x = 8; x < 315; x += 38)

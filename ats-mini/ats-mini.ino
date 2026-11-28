@@ -125,6 +125,24 @@ SI4735_fixed rx;
 
 // Multi Spectrum owns its input state and capture path; decoder services are not used.
 AudioDisplayControl audioDisplayControl;
+static uint32_t multiSpectrumPreviousCpuMHz = 0;
+
+static void setMultiSpectrumCpuBoost(bool enabled)
+{
+  if(enabled)
+  {
+    if(multiSpectrumPreviousCpuMHz == 0)
+    {
+      multiSpectrumPreviousCpuMHz = getCpuFrequencyMhz();
+      setCpuFrequencyMhz(240);
+    }
+  }
+  else if(multiSpectrumPreviousCpuMHz != 0)
+  {
+    setCpuFrequencyMhz(multiSpectrumPreviousCpuMHz);
+    multiSpectrumPreviousCpuMHz = 0;
+  }
+}
 
 // ============================================================================
 // SKIZZEN-WASSERFALL (ECO-MODE) CONFIG & HELPERS (ORIGINAL BEHALTEN)
@@ -696,17 +714,20 @@ void loop()
   ButtonTracker::State pb1st = pb1.update(digitalRead(ENCODER_PUSH_BUTTON) == LOW);
   if(!pb1st.isPressed) decoderMenuLongPressHandled = false;
 
-  // Multi Spectrum runs only as an explicitly selected UI layout. It owns
-  // its capture task and never subscribes to any decoder audio service.
+  // Multi Spectrum uses a private capture path and leaves all decoder services untouched.
   if(uiLayoutIdx != 9)
     lastNonMultiSpectrumLayout = uiLayoutIdx;
   else if(!audioDisplayControl.state().active && currentCmd == CMD_NONE)
   {
     if(multiSpectrumCapture().begin())
+    {
+      setMultiSpectrumCpuBoost(true);
       audioDisplayControl.enter();
+    }
     else
     {
       uiLayoutIdx = lastNonMultiSpectrumLayout;
+      setMultiSpectrumCpuBoost(false);
       needRedraw = true;
     }
   }
@@ -722,16 +743,16 @@ void loop()
       needRedraw = true;
     }
 
-    // HOME leaves Multi Spectrum before opening the main menu. Closing the
-    // menu (manually or by timeout) therefore returns to the radio layout.
     if(currentCmd == CMD_NONE)
     {
       if(pb1st.isLongPressed)
-        pb1st.isLongPressed = false; // Long press must not toggle radio sleep in this UI.
+        pb1st.isLongPressed = false;
 
-      if(encCount)
+      // Selection mode owns the encoder; otherwise it remains the radio tuner.
+      const AudioDisplayControl::State inputState = audioDisplayControl.state();
+      if(encCount && inputState.selecting)
       {
-        audioDisplayControl.rotate(encCount);
+        audioDisplayControl.rotate(encCount > 0 ? 1 : -1);
         encCount = encCountAccel = 0;
         needRedraw = true;
         elapsedSleep = elapsedCommand = currentTime;
@@ -754,6 +775,7 @@ void loop()
         if(action == AudioDisplayControl::Action::OPEN_MAIN_MENU)
         {
           multiSpectrumCapture().end();
+          setMultiSpectrumCpuBoost(false);
           uiLayoutIdx = lastNonMultiSpectrumLayout;
           currentCmd = CMD_MENU;
         }
@@ -765,14 +787,17 @@ void loop()
         else if(action == AudioDisplayControl::Action::EXIT_TO_RADIO)
         {
           multiSpectrumCapture().end();
+          setMultiSpectrumCpuBoost(false);
           uiLayoutIdx = lastNonMultiSpectrumLayout;
         }
       }
-      // Prevent the normal radio click/rotation handlers from consuming
-      // input while the Multi Spectrum top bar is active.
+
+      // Consume the click that starts/activates the top bar. Rotation is
+      // consumed only while choosing a button or previewing a spectrum.
       if(currentCmd == CMD_NONE)
       {
-        encCount = encCountAccel = 0;
+        if(audioDisplayControl.state().selecting)
+          encCount = encCountAccel = 0;
         pb1st.wasClicked = pb1st.wasShortPressed = false;
       }
     }

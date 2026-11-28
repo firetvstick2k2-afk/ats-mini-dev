@@ -136,8 +136,8 @@ void drawFilledSpectrum(const uint8_t* bins)
 {
   constexpr int left = 9;
   constexpr int width = 300;
-  constexpr int baseline = 153;
-  constexpr int maxHeight = 67;
+  constexpr int baseline = 166;
+  constexpr int maxHeight = 94;
 
   for(size_t bin = 1; bin < MultiSpectrumCapture::kBinCount; ++bin)
   {
@@ -235,23 +235,24 @@ void drawLayoutMultiSpectrum()
 
   const AudioDisplayControl::State state = audioDisplayControl.state();
   const bool neonBars = state.spectrumMode == AudioDisplayControl::SpectrumMode::NEON_BARS;
+  const bool expandedLayout = neonBars || state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED;
   spr.fillSprite(kBg);
 
-  drawTopButton("HOME", 4, neonBars ? 57 : 52,
+  drawTopButton("HOME", 4, expandedLayout ? 57 : 52,
     state.selecting && !state.selectingSpectrum &&
-      state.selectedButton == AudioDisplayControl::Button::HOME, neonBars);
-  drawTopButton("VOL", neonBars ? 64 : 59, neonBars ? 45 : 40,
+      state.selectedButton == AudioDisplayControl::Button::HOME, expandedLayout);
+  drawTopButton("VOL", expandedLayout ? 64 : 59, expandedLayout ? 45 : 40,
     state.selecting && !state.selectingSpectrum &&
-      state.selectedButton == AudioDisplayControl::Button::VOLUME, neonBars);
-  drawTopButton("SPEC", neonBars ? 112 : 102, neonBars ? 54 : 47,
-    state.selecting && state.selectedButton == AudioDisplayControl::Button::SPECTRUM, neonBars);
-  drawTopButton("X", neonBars ? 169 : 152, neonBars ? 30 : 25,
+      state.selectedButton == AudioDisplayControl::Button::VOLUME, expandedLayout);
+  drawTopButton("SPEC", expandedLayout ? 112 : 102, expandedLayout ? 54 : 47,
+    state.selecting && state.selectedButton == AudioDisplayControl::Button::SPECTRUM, expandedLayout);
+  drawTopButton("X", expandedLayout ? 169 : 152, expandedLayout ? 30 : 25,
     state.selecting && !state.selectingSpectrum &&
-      state.selectedButton == AudioDisplayControl::Button::EXIT, neonBars);
+      state.selectedButton == AudioDisplayControl::Button::EXIT, expandedLayout);
 
-  drawBatteryAndWifi(neonBars);
+  drawBatteryAndWifi(expandedLayout);
   spr.drawFastHLine(4, 27, 312, kBlue);
-  drawRadioHeader(neonBars);
+  drawRadioHeader(expandedLayout);
 
   const char* title = "SPECTRUM";
   if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
@@ -263,7 +264,7 @@ void drawLayoutMultiSpectrum()
   if(state.selectingSpectrum)
     title = "SELECT SPECTRUM - TURN TO PREVIEW";
 
-  drawSpectrumFrame(title, neonBars);
+  drawSpectrumFrame(title, expandedLayout);
 
   if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
     drawRidge3D(history);
@@ -279,7 +280,7 @@ void drawLayoutMultiSpectrum()
     spr.drawString("TURN TO SPEC, CLICK TO CONFIRM", 160, 113);
   }
 
-  if(!neonBars)
+  if(!expandedLayout)
   {
     spr.setFont(FONT_SMALL);
     spr.setTextDatum(TL_DATUM);

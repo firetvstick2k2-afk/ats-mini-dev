@@ -9,6 +9,24 @@ constexpr float kFrequencyStepHz = 50.0f;
 constexpr float kPi = 3.14159265358979323846f;
 constexpr uint32_t kTaskStack = 4096;
 constexpr UBaseType_t kTaskPriority = 1;
+float kWindow[MultiSpectrumCapture::kFrameSamples]{};
+float kCoefficients[MultiSpectrumCapture::kBinCount]{};
+bool kAnalyzerReady = false;
+
+void initializeAnalyzer()
+{
+  if(kAnalyzerReady) return;
+  for(size_t n = 0; n < MultiSpectrumCapture::kFrameSamples; ++n)
+    kWindow[n] = 0.5f - 0.5f * cosf(2.0f * kPi * n /
+      (MultiSpectrumCapture::kFrameSamples - 1));
+  for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
+  {
+    const float frequency = kMinFrequencyHz + bin * kFrequencyStepHz;
+    kCoefficients[bin] = 2.0f * cosf(2.0f * kPi * frequency /
+      MultiSpectrumCapture::kSampleRate);
+  }
+  kAnalyzerReady = true;
+}
 }
 
 MultiSpectrumCapture& multiSpectrumCapture()
@@ -22,6 +40,7 @@ bool MultiSpectrumCapture::begin()
 #if defined(LILYGO_SI473X)
   return false;
 #else
+  initializeAnalyzer();
   if(!initialized_)
   {
     if(xTaskCreatePinnedToCore(taskEntry, "multi-spectrum", kTaskStack,
@@ -102,15 +121,13 @@ void MultiSpectrumCapture::processFrame()
   uint8_t values[kBinCount]{};
   for(size_t bin = 0; bin < kBinCount; ++bin)
   {
-    const float frequency = kMinFrequencyHz + bin * kFrequencyStepHz;
-    const float coefficient = 2.0f * cosf(2.0f * kPi * frequency / kSampleRate);
+    const float coefficient = kCoefficients[bin];
     float q1 = 0.0f;
     float q2 = 0.0f;
 
     for(size_t n = 0; n < kFrameSamples; ++n)
     {
-      const float window = 0.5f - 0.5f * cosf(2.0f * kPi * n / (kFrameSamples - 1));
-      const float sample = (static_cast<float>(samples_[n]) - mean) * window;
+      const float sample = (static_cast<float>(samples_[n]) - mean) * kWindow[n];
       const float q0 = sample + coefficient * q1 - q2;
       q2 = q1;
       q1 = q0;

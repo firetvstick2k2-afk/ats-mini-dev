@@ -49,6 +49,7 @@ bool MultiSpectrumCapture::begin()
     initialized_ = true;
   }
 
+  pinMode(kAudioPin, INPUT);
   portENTER_CRITICAL(&mux_);
   memset(samples_, 0, sizeof(samples_));
   memset(bins_, 0, sizeof(bins_));
@@ -56,7 +57,6 @@ bool MultiSpectrumCapture::begin()
   historyHead_ = 0;
   active_ = true;
   portEXIT_CRITICAL(&mux_);
-  pinMode(kAudioPin, INPUT);
   return true;
 #endif
 }

@@ -1,6 +1,6 @@
 # ATS Mini Development Handoff
 
-Last updated: 2026-11-28 — Multi Spectrum isolated implementation integrated on development; awaiting user-started firmware Run and device validation.
+Last updated: 2026-11-29 — Multi Spectrum UI/encoder revision committed; awaiting user-started build and device validation.
 Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev
 Active branch: `development` only. Never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
 Current development HEAD at handoff update: see current GitHub branch ref.
@@ -1600,3 +1600,36 @@ Der nächste Druck beginnt wieder bei NEON BARS.
 - Bestehende Radio-Layouts und Decoder-UIs nicht unbeabsichtigt verändern. MIT-Lizenz und Herkunft neuer Komponenten/Assets prüfen.
 - Vor jeder Codeänderung aktuelle Datei und SHA aus development abrufen. Ausschließlich development; main nur nach ausdrücklicher Anweisung Bitte Main überschreiben.
 - Kein Build, GitHub Actions Run, Flash oder Hardwaretest ohne ausdrücklichen Auftrag. Feature ist geplant und weder implementiert noch gebaut/getestet.
+
+
+## Multi Spectrum implementation update — 2026-11-29
+
+The user's device videos and final design decisions supersede earlier provisional Audio Display concepts in this file.
+
+### Implemented on development
+- The top row is compact and remains visible: HOME, VOL, SPEC, X on the left; Wi-Fi indicator and battery percentage on the right.
+- The separate “MULTI SPECTRUM” heading was removed. Frequency and unit are shown below the controls on the left; modulation is shown opposite on the right.
+- S-meter and tuning scale are omitted while a spectrum is active to maximize the graph area.
+- Encoder flow is now two-stage: click to focus the top row, rotate to a control, click SPEC to enter spectrum preview, rotate through RIDGE 3D / FILLED / NEON BARS, then click once to confirm. The selected spectrum remains active.
+- When no selection is active, encoder rotation is passed through to the normal radio frequency tuning path. Click reopens top-row selection.
+- Ridge 3D now draws a filled, depth-staggered historical ridge surface rather than overlapping free-running traces. Filled Spectrum uses a continuous filled curve. Neon Bars uses blue/cyan/teal/green segments with orange/red peak caps.
+- Multi Spectrum temporarily requests 240 MHz CPU frequency and restores the previous CPU frequency when exiting via HOME or X. No global build-profile CPU frequency change was made.
+- The battery percentage is the existing battery monitor's four-level estimate (25/50/75/100 buckets), not a precision fuel gauge.
+- The dedicated capture task and ADC path remain separate from all decoder capture/services.
+
+### Files changed in this update
+- ats-mini/AudioDisplayControl.h/.cpp
+- ats-mini/Layout-MultiSpectrum.cpp
+- ats-mini/ats-mini.ino
+- ats-mini/Battery.cpp and ats-mini/Common.h (expose the existing battery charge bucket)
+- docs/source/development.md
+- changelog/+multi-spectrum.added.md
+- This handoff and NEW_CHAT_HANDOVER.md
+
+### Validation and outstanding work
+- Source review only. No firmware compile, GitHub Actions run, flash, or hardware test was started by the assistant.
+- No claim of build or hardware validation is made. The user must start the next GitHub Actions run and test the device.
+- Verify encoder navigation, normal frequency tuning with spectrum active, all three modes, battery/Wi-Fi indicators, CPU restore after X/HOME, capture stability, and GPIO11/audio collision on hardware.
+- Confirm protected paths remain unchanged in the final compare: ats-mini/src/ftx, ats-mini/src/cw, ats-mini/src/rtty, ats-mini/src/audio, including AudioCaptureService.
+- Current working branch remains development only. Never change main without the exact user instruction “Bitte Main überschreiben”.
+- Multi Spectrum is not yet declared stable. Hardware verification remains pending.

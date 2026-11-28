@@ -1,5 +1,6 @@
 #include "MultiSpectrumCapture.h"
 #include <math.h>
+#include <string.h>
 #include <esp_timer.h>
 
 namespace {

@@ -1,20 +1,31 @@
 # ATS Mini Development Handoff
 
-Last updated: 2026-11-26 (Build #98 stable; CW filter-aware tone upgrade committed)
-Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev (active development repository); Mini_OS reference: https://github.com/firetvstick2k2-afk/Mini_OS
-Active work branch: `development` only; never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
+Last updated: 2026-11-28 — Multi Spectrum isolated implementation integrated on development; awaiting user-started firmware Run and device validation.
+Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev
+Active branch: `development` only. Never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
+Current development HEAD at handoff update: see current GitHub branch ref.
 
-## BINDING CURRENT PROJECT STATE — 2026-11-25 (supersedes older status/roadmap notes)
+## Binding current task — Multi Spectrum
 
-- **Stable baseline: Build #97.** The user confirms Build #97 is the newest stable version and works perfectly. Build #96 and every older build reference are historical only, not the current baseline.
-- **Completed UI:** CB and RTTY decoder screen designs are finished and explicitly approved by the user. No UI corrections are currently open.
-- **Next feature: HF Bandmonitor.** This is the active next development task. Inspect the implementation on `backup/development-2026-11-24` first, then integrate the required behavior into Build #97 in small, isolated steps.
-- **Isolation is mandatory:** implement the Bandmonitor in its own `.cpp` and `.h` files. Do not alter decoder code, decoder interfaces/state/timers/interrupts, shared decoder services, audio capture, or working FT8/FT4 behavior. If a helper could affect a decoder, privately copy/reimplement the required logic for Bandmonitor rather than modifying shared code. Prefer extra isolated code over risking a working decoder.
-- **Decoder protection:** FT8/FT4 is known-good and strictly off-limits. CB/RTTY UI is complete; do not redesign it unless explicitly requested. JS8 was removed and is not an active task. Reconsider JS8 only if a clean independent implementation and all dependencies can preserve MIT compatibility; never copy GPL JS8Call/WSJT-X implementation code.
-- **License rule:** preserve the repository's MIT licensing. Verify provenance and license compatibility for every new library, dependency, copied code, image, icon, and font. Do not integrate GPL code/dependencies or unclear-origin material. When compatibility is uncertain, stop and clarify before integration.
-- **Branch and write rules:** work only on `development`; do not create branches. Never modify `main` unless the user explicitly writes **“Bitte Main überschreiben”**. Before changing any existing file, fetch its current GitHub content and SHA. Commit cleanly and directly to `development`. Keep both handoff documents current.
-- **Validation:** do not start builds, GitHub Actions, flashing, or hardware tests unless the user explicitly asks. Never report a build/device test as successful without user confirmation or verifiable results.
-- Historical entries below are retained as a technical archive. If an older entry describes a different active task, baseline, JS8 priority, branch/promotion policy, or pending UI work, this binding section takes precedence; do not treat historical next steps as current instructions.
+- Multi Spectrum is an additional selectable UI layout at index 9. Existing layout indexes and the fresh-install default (TEF6686, index 5) remain unchanged.
+- New modules: `ats-mini/MultiSpectrumCapture.h/.cpp`, `ats-mini/Layout-MultiSpectrum.cpp`, and the already isolated `AudioDisplayControl.h/.cpp`.
+- Multi Spectrum uses its own capture task, ADC reads, sample frame, spectrum analyzer and history buffer. It does **not** use, subscribe to, or modify `AudioCaptureService`.
+- FT8/FT4 decoder, DSP, decoder service, FFT libraries, CW/RTTY decoder implementations and all shared decoder interfaces remain strictly off-limits. No files in those decoder paths or `src/audio/AudioCaptureService.*` were changed in this feature.
+- Multi Spectrum's top bar is HOME, VOLUME, SPECTRUM, X. Press encoder to enter selection (HOME initially), rotate to move, press to activate. SPECTRUM cycles 3D Ridge → Filled → Neon Bars → exit to the previous radio layout. VOLUME opens the existing volume control. HOME exits Multi Spectrum before opening the main menu; closing the menu manually or by timeout returns to the normal radio layout. X exits directly.
+- Multi Spectrum capture is currently disabled for `LILYGO_SI473X` builds because GPIO 11 is used by that board's display interface. The target standard ESP32-S3 Mini Dev uses the dedicated GPIO 11 audio input.
+- Documentation updated in `docs/source/development.md`; Towncrier fragment: `changelog/+multi-spectrum.added.md`.
+- Host-side controller logic was exercised with a standalone C++ test harness. This is not a firmware compile or hardware test.
+- **No firmware compile, prek check, GitHub Actions run, flash, or hardware test has been performed.** User starts the Run and reports its result. Do not claim the feature is build-verified or device-verified yet.
+
+## Non-negotiable project rules
+
+- Work only on `development`; no new branches. Never modify `main` unless the user explicitly says **“Bitte Main überschreiben”**.
+- Before changing an existing file, fetch its current GitHub content and Blob SHA.
+- Keep both handoff files current at meaningful milestones.
+- Preserve MIT licensing. Verify provenance and license compatibility for every new dependency or copied implementation; do not introduce GPL or unclear-origin code.
+- Prefer isolated duplicate code for new features over modifying stable shared services.
+- User starts ATS firmware builds, GitHub Actions, flashing and hardware tests unless explicitly requested otherwise.
+- The latest user-confirmed working baseline before this feature was Build #98; the current development commits are not yet user-validated as a new stable build.
 
 ## Historical bugfix: FT8/FT4 logging in offline mode (2026-11-21)
 - User-reported issue: FT8 Actions > Logging stayed OFF and could not be enabled.

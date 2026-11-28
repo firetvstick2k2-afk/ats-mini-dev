@@ -1,5 +1,32 @@
 # ATS Mini Dev — Übergabe für neuen Chat
 
+Stand: 28.11.2026 — Multi Spectrum ist auf `development` integriert, aber noch nicht vom Nutzer gebaut oder auf Hardware geprüft.
+Repository: `firetvstick2k2-afk/ats-mini-dev`
+Branch: `development` — `main` bleibt tabu, außer der Nutzer schreibt ausdrücklich „Bitte Main überschreiben“.
+
+## Verbindlicher aktueller Stand: Multi Spectrum
+
+- Neues zusätzliches UI-Layout **Multi Spectrum**, Layoutindex 9. Bestehende Indizes bleiben unverändert; TEF6686 (Index 5) bleibt Standard.
+- Eigener Capture-Pfad: `MultiSpectrumCapture.h/.cpp` mit eigener Task, ADC-Erfassung, Sample-Puffer, Spektrumanalyse und Historie.
+- Multi Spectrum verwendet **nicht** `AudioCaptureService`, hängt sich dort nicht als Subscriber an und verändert diesen Dienst nicht.
+- Keine Änderungen an FT8/FT4-Decoder, DSP, Decoder-Service, FFT-Bibliotheken, CW/RTTY-Decodern oder gemeinsam genutzten Decoder-Schnittstellen. Die Dateien `src/audio/AudioCaptureService.*` sowie Decoder-Dateien wurden in diesem Feature nicht verändert.
+- Bedienung: Encoder drücken → Auswahlmodus (HOME vorausgewählt); drehen → HOME / VOLUME / SPECTRUM / X; drücken → Aktion.
+- SPECTRUM wechselt 3D Ridge → Filled → Neon Bars → zurück zum vorherigen Radio-Layout. VOLUME verwendet den bestehenden Lautstärke-Dialog. HOME beendet Multi Spectrum vor Öffnen des Hauptmenüs; manuelles Schließen oder Timeout führt zum normalen Radio-Layout zurück. X beendet direkt.
+- Capture ist für `LILYGO_SI473X` bewusst deaktiviert, weil GPIO 11 dort zur Display-Schnittstelle gehört. Ziel ist das Standard-ESP32-S3-Mini-Dev-Board mit separatem Audioeingang auf GPIO 11.
+- Dokumentation: `docs/source/development.md`; Changelog: `changelog/+multi-spectrum.added.md`.
+- Controller-Logik wurde mit einem separaten Host-C++-Test-Harness geprüft. **Kein Firmware-Build, kein prek, kein GitHub Actions Run, kein Flash und kein Hardwaretest durchgeführt.**
+- Nächster Schritt: Nutzer startet den Firmware-Run und liefert das Ergebnis. Erst nach erfolgreichem Build und Hardwareprüfung darf Multi Spectrum als stabil bezeichnet werden.
+
+## Unveränderliche Leitplanken
+
+- Ausschließlich Branch `development`; niemals `main` ändern, außer der Nutzer schreibt exakt „Bitte Main überschreiben“.
+- Vor jeder Änderung an bestehenden Dateien zuerst Inhalt und SHA aus GitHub abrufen.
+- FT8 ist der stabilste Decoder und bleibt absolut unangetastet. Lieber neuen Code isoliert kopieren als einen bestehenden Dienst oder Decoder verändern.
+- MIT-Lizenz bewahren; keine GPL- oder unklar lizenzierten Komponenten übernehmen.
+- Nutzer startet Builds, Actions, Flash und Hardwaretests, sofern er nichts anderes ausdrücklich beauftragt.
+
+---
+
 Stand: 26.11.2026 — Build #98 stabil; CW-Tonfilter-Upgrade committed, Build #99 durch Nutzer ausstehend.
 Repository: `firetvstick2k2-afk/ats-mini-dev`
 Arbeitsbranch: `development`

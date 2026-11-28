@@ -726,12 +726,22 @@ void loop()
     // menu (manually or by timeout) therefore returns to the radio layout.
     if(currentCmd == CMD_NONE)
     {
+      if(pb1st.isLongPressed)
+        pb1st.isLongPressed = false; // Long press must not toggle radio sleep in this UI.
+
       if(encCount)
       {
         audioDisplayControl.rotate(encCount);
         encCount = encCountAccel = 0;
         needRedraw = true;
         elapsedSleep = elapsedCommand = currentTime;
+      }
+
+      static uint32_t lastMultiSpectrumRedraw = 0;
+      if((currentTime - lastMultiSpectrumRedraw) >= 60)
+      {
+        lastMultiSpectrumRedraw = currentTime;
+        needRedraw = true;
       }
 
       if(pb1st.wasClicked || pb1st.wasShortPressed)

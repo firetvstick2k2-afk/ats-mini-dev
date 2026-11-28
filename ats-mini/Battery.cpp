@@ -62,8 +62,17 @@ float batteryMonitor()
   return(batteryVolts);
 }
 
+// Return the same four-step state-of-charge estimate used by the stock
+// battery indicator. The display intentionally reports bucket boundaries.
+uint8_t batteryPercentage()
+{
+  batteryMonitor();
+  if(batteryVolts > 4.3) return 100;
+  return static_cast<uint8_t>((batteryState + 1) * 25);
+}
+
 //
-// Show last measured battery voltage and status at given screen
+ // Show last measured battery voltage and status at given screen
 // coordinates. Return true if voltage was drawn.
 //
 bool drawBattery(int x, int y)

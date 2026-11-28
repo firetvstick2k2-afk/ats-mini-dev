@@ -25,6 +25,7 @@ void drawLayoutTEF6686();
 void drawLayoutTinyRadio();
 void drawLayoutHJB();
 void drawLayoutDABStyle();
+void drawLayoutMultiSpectrum();
 
 uint32_t lastTuneTime = 0;
 
@@ -965,6 +966,9 @@ void drawScreen()
       break;
     case 7:
       drawLayoutHJB();
+      break;
+    case 9:
+      drawLayoutMultiSpectrum();
       break;
     default:
       // UI_DEFAULT (index 0) is the original Layout-Default.

@@ -3,6 +3,7 @@
 AudioDisplayControl::AudioDisplayControl()
   : active_(false),
     selecting_(false),
+    selectingSpectrum_(false),
     selectedButton_(Button::HOME),
     spectrumMode_(SpectrumMode::NONE)
 {
@@ -12,6 +13,7 @@ void AudioDisplayControl::enter()
 {
   active_ = true;
   selecting_ = false;
+  selectingSpectrum_ = false;
   selectedButton_ = Button::HOME;
   spectrumMode_ = SpectrumMode::NONE;
 }
@@ -21,7 +23,10 @@ void AudioDisplayControl::rotate(int8_t direction)
   if(!active_ || !selecting_ || direction == 0)
     return;
 
-  selectedButton_ = nextButton(selectedButton_, direction);
+  if(selectingSpectrum_)
+    spectrumMode_ = nextSpectrum(spectrumMode_, direction);
+  else
+    selectedButton_ = nextButton(selectedButton_, direction);
 }
 
 AudioDisplayControl::Action AudioDisplayControl::press()
@@ -32,40 +37,33 @@ AudioDisplayControl::Action AudioDisplayControl::press()
   if(!selecting_)
   {
     selecting_ = true;
+    selectingSpectrum_ = false;
     selectedButton_ = Button::HOME;
     return Action::NONE;
   }
 
-  const Button activated = selectedButton_;
-  clearSelection();
+  if(selectingSpectrum_)
+  {
+    selectingSpectrum_ = false;
+    selecting_ = false;
+    return Action::SHOW_SPECTRUM;
+  }
 
-  switch(activated)
+  switch(selectedButton_)
   {
     case Button::HOME:
-      // HOME leaves Audio Display before the main menu is opened.
-      // Closing that menu therefore returns to the normal radio layout.
       exitToRadio();
       return Action::OPEN_MAIN_MENU;
 
     case Button::VOLUME:
-      // The caller opens the existing volume popup; no new popup is created.
+      clearSelection();
       return Action::OPEN_VOLUME_POPUP;
 
     case Button::SPECTRUM:
       if(spectrumMode_ == SpectrumMode::NONE)
         spectrumMode_ = SpectrumMode::RIDGE_3D;
-      else if(spectrumMode_ == SpectrumMode::RIDGE_3D)
-        spectrumMode_ = SpectrumMode::FILLED;
-      else if(spectrumMode_ == SpectrumMode::FILLED)
-        spectrumMode_ = SpectrumMode::NEON_BARS;
-      else
-      {
-        // One further SPECTRUM activation after the three modes returns
-        // to the standard radio layout.
-        exitToRadio();
-        return Action::EXIT_TO_RADIO;
-      }
-      return Action::SHOW_SPECTRUM;
+      selectingSpectrum_ = true;
+      return Action::NONE;
 
     case Button::EXIT:
       exitToRadio();
@@ -73,6 +71,7 @@ AudioDisplayControl::Action AudioDisplayControl::press()
 
     case Button::COUNT:
     default:
+      clearSelection();
       return Action::NONE;
   }
 }
@@ -90,6 +89,7 @@ AudioDisplayControl::State AudioDisplayControl::state() const
   State result;
   result.active = active_;
   result.selecting = selecting_;
+  result.selectingSpectrum = selectingSpectrum_;
   result.selectedButton = selectedButton_;
   result.spectrumMode = spectrumMode_;
   return result;
@@ -98,6 +98,7 @@ AudioDisplayControl::State AudioDisplayControl::state() const
 void AudioDisplayControl::clearSelection()
 {
   selecting_ = false;
+  selectingSpectrum_ = false;
 }
 
 void AudioDisplayControl::exitToRadio()
@@ -116,4 +117,14 @@ AudioDisplayControl::Button AudioDisplayControl::nextButton(
   int8_t index = static_cast<int8_t>(button);
   index = static_cast<int8_t>((index + (direction > 0 ? 1 : count - 1)) % count);
   return static_cast<Button>(index);
+}
+
+AudioDisplayControl::SpectrumMode AudioDisplayControl::nextSpectrum(
+  SpectrumMode mode,
+  int8_t direction)
+{
+  const int8_t count = 3;
+  int8_t index = static_cast<int8_t>(mode) - 1;
+  index = static_cast<int8_t>((index + (direction > 0 ? 1 : count - 1) + count) % count);
+  return static_cast<SpectrumMode>(index + 1);
 }

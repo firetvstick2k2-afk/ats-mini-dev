@@ -245,13 +245,36 @@ void drawNeonBars(const uint8_t* bins)
   constexpr int baseline = 168;
   constexpr int maxHeight = 100;
   constexpr int barWidth = 4;
+  constexpr float attackMs = 35.0f;
+  constexpr float releaseMs = 220.0f;
 
-  // The orange/red peak markers deliberately fall more slowly than the live bars.
+  // Per-bin envelope: quick attack, smoother/slower release like an audio EQ.
+  static float liveLevels[MultiSpectrumCapture::kBinCount]{};
+  static bool envelopeInitialized = false;
+  static uint32_t lastEnvelopeUpdate = 0;
+
+  // Orange/red peak markers deliberately fall much more slowly than live bars.
   static uint8_t heldPeaks[MultiSpectrumCapture::kBinCount]{};
   static uint32_t lastPeakDecay = 0;
   const uint32_t now = millis();
-  if(lastPeakDecay == 0)
+
+  if(!envelopeInitialized)
+  {
+    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
+      liveLevels[bin] = bins[bin];
+    envelopeInitialized = true;
+    lastEnvelopeUpdate = now;
     lastPeakDecay = now;
+  }
+
+  uint32_t elapsed = now - lastEnvelopeUpdate;
+  if(elapsed > 60)
+    elapsed = 60;
+  lastEnvelopeUpdate = now;
+  const float dt = static_cast<float>(elapsed);
+  const float attack = 1.0f - expf(-dt / attackMs);
+  const float release = 1.0f - expf(-dt / releaseMs);
+
   if(now - lastPeakDecay >= 45)
   {
     const uint32_t decaySteps = (now - lastPeakDecay) / 45;
@@ -267,7 +290,12 @@ void drawNeonBars(const uint8_t* bins)
   const uint16_t bands[] = {0x001F, 0x07FF, 0x05B6, 0x07E0};
   for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
   {
-    const int height = static_cast<int>(bins[bin]) * maxHeight / 255;
+    const float target = static_cast<float>(bins[bin]);
+    const float coefficient = target > liveLevels[bin] ? attack : release;
+    liveLevels[bin] += (target - liveLevels[bin]) * coefficient;
+
+    int height = static_cast<int>(liveLevels[bin] * maxHeight / 255.0f + 0.5f);
+    height = constrain(height, 0, maxHeight);
     if(height > heldPeaks[bin])
       heldPeaks[bin] = static_cast<uint8_t>(height);
 
@@ -284,7 +312,7 @@ void drawNeonBars(const uint8_t* bins)
       remaining -= segment;
     }
 
-    // A 3-pixel horizontal marker tracks the peak and slowly falls after it.
+    // The orange/red horizontal peak line is independent of the live envelope.
     const int peakHeight = heldPeaks[bin];
     if(peakHeight >= 15)
       spr.fillRect(x, baseline - peakHeight, barWidth, 3,

@@ -866,3 +866,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Originale Segmentfarben, 4-Pixel-Balken, volle Plotbreite und 100-Pixel-Höhe bleiben erhalten. Nur Neon Bars wurde geändert.
 - Commits: `654b2944ff73336eff32b60a7368e2db595837f5` (EQ-Hüllkurve), `20f535c2ca231fdecf16912af94ded09d8ebe704` (explizites math.h).
 - Source-only. Kein Firmware-Build oder Hardwaretest durch den Assistenten. Nutzer prüft beim nächsten Build Sprachdynamik, Pausen, Peak-Nachlauf und CPU-/Renderstabilität.
+
+
+## Neon Bars – normales Radio-Layout fertiggestellt (29.11.2026)
+- Layoutindex 9 heißt „Neon Bars“; die neun bisherigen Layouts bleiben bestehen. TEF6686 bleibt Standard bei Neuinstallation.
+- Encoder normal: Drehen stimmt ab, Klick öffnet Hauptmenü. HOME/VOL/SPEC/X und Auswahlmodus sind entfernt.
+- Kopfbereich: Band- und Modulationsbox, gültige RDS-Uhr mittig, WLAN/Batterie rechts; Frequenz/Einheit links und RDS-PS rechts. Klassischer Equalizer mit farbigen Balken und orange/roten langsam fallenden Peak-Markierungen.
+- Capture-/CPU-Lifecycle folgt Layoutindex 9. Bei Capture-Fehler oder ungültigem gespeicherten Layout Rückfall auf TinyRadio (Index 6). Layoutauswahl wird beim Bestätigen gespeichert.
+- Keine Decoder- oder AudioCaptureService-Dateien geändert. Source-only; kein Build oder Hardwaretest.

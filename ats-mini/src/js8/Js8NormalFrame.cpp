@@ -7,6 +7,14 @@ constexpr char kJs8Alphabet[] =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-+";
 static_assert(sizeof(kJs8Alphabet) == 65, "JS8 alphabet must contain 64 symbols");
 
+constexpr uint64_t kCompoundCallsign50Limit =
+    39ULL * 38ULL * 38ULL * 2ULL * 38ULL * 38ULL * 38ULL * 2ULL *
+    38ULL * 38ULL * 38ULL;
+constexpr char kCompoundAlphabet38[] =
+    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ /";
+constexpr char kCompoundAlphabet39[] =
+    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ /@";
+
 bool readBitsMsb(const uint8_t* bits, size_t start, size_t count,
                  uint64_t& value) {
   if (!bits || count > 64u || start + count > 72u) return false;
@@ -101,6 +109,41 @@ bool Js8NormalFrame::encodeMaidenhead4(const char grid[4],
   return value < 32400u;
 }
 
+bool Js8NormalFrame::decodeCompoundCallsign50(uint64_t packed,
+                                                    char callsign[12]) {
+  if (!callsign) return false;
+  callsign[0] = '\\0';
+  if (packed >= kCompoundCallsign50Limit) return false;
+
+  char encoded[11]{};
+  for (int position = 10; position >= 0; --position) {
+    uint8_t radix = 38u;
+    if (position == 0) {
+      radix = 39u;
+    } else if (position == 3 || position == 7) {
+      radix = 2u;
+    }
+
+    const uint8_t digit = static_cast<uint8_t>(packed % radix);
+    packed /= radix;
+
+    if (position == 3 || position == 7) {
+      encoded[position] = digit == 0u ? ' ' : '/';
+    } else if (position == 0) {
+      encoded[position] = kCompoundAlphabet39[digit];
+    } else {
+      encoded[position] = kCompoundAlphabet38[digit];
+    }
+  }
+
+  size_t output = 0;
+  for (size_t i = 0; i < sizeof(encoded); ++i) {
+    if (encoded[i] != ' ') callsign[output++] = encoded[i];
+  }
+  callsign[output] = '\\0';
+  return output != 0u;
+}
+
 bool Js8NormalFrame::extractHeartbeat(const uint8_t messageBits[72],
                                       HeartbeatFields& fields) {
   fields = HeartbeatFields{};
@@ -116,6 +159,8 @@ bool Js8NormalFrame::extractHeartbeat(const uint8_t messageBits[72],
   }
 
   fields.packedCallsign50 = packedCallsign;
+  fields.callsignAvailable =
+      decodeCompoundCallsign50(packedCallsign, fields.callsign);
   fields.value16 = static_cast<uint16_t>(value);
   fields.isCq = (fields.value16 & 0x8000u) != 0u;
   fields.grid15 = static_cast<uint16_t>(fields.value16 & 0x7FFFu);

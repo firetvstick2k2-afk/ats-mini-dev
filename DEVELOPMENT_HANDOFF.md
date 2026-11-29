@@ -1837,3 +1837,14 @@ The user's device videos and final design decisions supersede earlier provisiona
 - **Wichtig:** Das ist ausdrücklich ein No-FEC-/Hard-Decision-Fallback. Es korrigiert keine Bitfehler; fehlerhafte Nutzbits werden durch die CRC normalerweise verworfen. `fecApplied` bleibt immer false. Die 12 Zeichen sind noch kein vollständig interpretierter JS8-Nachrichtentext; Frame-Typen/Kompression fehlen.
 - Separater Host-C++-Harness bestanden: 1.000 synthetische gültige Frames korrekt extrahiert, 1.000 Ein-Bit-Korruptionen abgewiesen, nicht-endliche LLRs abgewiesen. Kein Firmware-Build und kein Hardwaretest.
 - Die Makefile-Wildcards nehmen die neuen Dateien automatisch auf. Ausschließlich JS8-eigene Dateien plus Handoff-Dokumentation betroffen; FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.
+
+
+## JS8 Nachrichtenebene – Frame-Grundlagen und Lizenzprüfung (29.11.2026)
+- Öffentliche Protokollinfos abgeglichen: sechs Frame-Typen werden durch die obersten drei Bits von `msg72` klassifiziert: 000 Heartbeat, 001 Compound Callsign, 010 Compound Directed, 011 Directed, 100 Data Huffman, 110 Data Dictionary/JSC; 101 und 111 bleiben Unknown/reserviert.
+- Die drei separaten Übertragungsbits sind `i3`: Bit 0 = TX_FIRST, Bit 1 = TX_LAST, Bit 2 = TX_DATA (Fast-Mode-Datenmarker). Sie sind nicht mit dem Frame-Typ zu verwechseln.
+- `Js8NormalFrame.h/.cpp` erweitert: benannte Flag-Bitmasken, `FrameType`-Enum und Klassifizierung aus den ersten drei Nachrichtenbits. Die zwölf 6-Bit-Zeichen bleiben ausdrücklich nur Diagnose-/Transportdarstellung, kein fertiger Nachrichtentext.
+- Quellen: öffentliche JS8Call-Protokollbeschreibung und `Varicode.h` für Typ-/Flag-Semantik; offizielles `JS8.cpp` bestätigt das 6-Bit-Alphabet und MSB-first. Keine Quelltextblöcke oder Tabellen daraus kopiert.
+- Lizenz: offizielles JS8Call ist GPL-3.0. Das separate JSC-Werkzeugrepository wird mit MIT-Lizenz geführt; dies belegt nicht automatisch eine MIT-Lizenz aller Huffman- oder Dictionary-Daten. Jede konkrete Tabelle muss separat geprüft werden.
+- LDPC: Offizielle `JS8.cpp` erklärt, dass die konkrete Paritätsmatrix aus `ldpc_174_87_params.f90` übernommen und für C++ umgeordnet wurde. Eine MIT-Freigabe ist damit nicht belegt; die Matrix bleibt gesperrt.
+- Noch nicht implementiert: vollständige Typdecoder, Callsign-/Grid-Packung, Huffman-Decoder, JSC-Dictionary-Decoder, Directed-Command-Parser und Multi-Frame-Reassembly.
+- Keine Änderungen an `AudioCaptureService.*`, `src/ftx/*`, CW, RTTY oder gemeinsamen DSP-Schnittstellen. Kein Firmware-Build, Actions-Run, Flash oder Hardwaretest. Der No-FEC-Hard-Decision-Pfad bleibt experimentell und ist nicht funkinteroperabilitätsbestätigt.

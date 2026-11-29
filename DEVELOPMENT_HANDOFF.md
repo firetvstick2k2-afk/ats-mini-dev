@@ -1905,3 +1905,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Kein Firmware-Build, GitHub Actions, Flash oder Hardwaretest. Keine Änderungen an AudioCaptureService, FT8/FT4, CW oder RTTY.
 - Lizenz-/Provenienzgrenze: keine GPL-Implementierung oder Quelltext-/Tabellenkopie übernommen; die ATS-Implementierung ist eine eigenständige arithmetische Dekodierung. Der öffentlich dokumentierte Feldaufbau und ein veröffentlichter Referenzframe wurden zum Abgleich verwendet. Vor einer breiteren Interoperabilitätsbehauptung sind weitere unabhängige Callsign-Referenzvektoren erforderlich.
 - Nächster Schritt: weitere Compound- und Compound-Directed-Frames/Testvektoren absichern; danach Frame-Reassembly bzw. Einbindung des Callsign-Decoders in die JS8-Nachrichtenebene planen.
+
+
+## JS8 NORMAL – Compound-Rohfelder extrahieren (2026-11-29)
+- Offizielle JS8Call-Dokumentation bestätigt zwei zusammengehörige Compound-Frame-Typen: `001` Compound Callsign Partial als erster Teil mit Absenderbezug und `010` Compound Callsign Directed als zweiter Teil mit Empfänger-/Directed-Command-Bezug. Die beiden Teile gehören zu einer mehrteiligen Übertragung; die Flags `TX_FIRST`/`TX_LAST` bleiben separate Transportinformationen.
+- `Js8NormalFrame::extractCompoundFrame()` ergänzt die isolierte Rohfeldextraktion für beide Typen. Ausgelesen werden 50-Bit-Callsign-Packfeld, 16-Bit-Zusatzwert und abschließende 3 Bits; das Callsign wird mit dem bereits vorhandenen Decoder dekodiert.
+- Der 16-Bit-Wert und die letzten 3 Bits bleiben bewusst Rohwerte. Grid-/SNR-/PWR-/Command-Bedeutung wird noch nicht interpretiert und es gibt noch keine Frame-Paar-Reassembly.
+- Extraktion folgt dem dokumentierten Compound-Frame-Schema und der öffentlich dokumentierten API-Form; keine GPL-Quelltextblöcke oder Tabellen übernommen. Die numerische Semantik braucht weiterhin unabhängige Funk-/Referenzvektoren.
+- Nur `Js8NormalFrame.h/.cpp` und Handoff-Dokumentation geändert. Kein Firmware-Build, Actions-Run, Flash oder Hardwaretest. Geschützte Audio-/FT8-/CW-/RTTY-Bereiche unverändert.

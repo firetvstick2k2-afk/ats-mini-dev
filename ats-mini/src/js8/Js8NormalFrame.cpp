@@ -6,6 +6,18 @@ namespace {
 constexpr char kJs8Alphabet[] =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-+";
 static_assert(sizeof(kJs8Alphabet) == 65, "JS8 alphabet must contain 64 symbols");
+
+bool readBitsMsb(const uint8_t* bits, size_t start, size_t count,
+                 uint64_t& value) {
+  if (!bits || count > 64u || start + count > 72u) return false;
+  value = 0;
+  for (size_t i = 0; i < count; ++i) {
+    const uint8_t bit = bits[start + i];
+    if (bit > 1u) return false;
+    value = (value << 1) | bit;
+  }
+  return true;
+}
 }
 
 Js8NormalFrame::FrameType
@@ -42,6 +54,28 @@ bool Js8NormalFrame::isValidTransmissionFlags(uint8_t flags) {
   return (flags & static_cast<uint8_t>(~0x07u)) == 0u;
 }
 
+bool Js8NormalFrame::extractHeartbeat(const uint8_t messageBits[72],
+                                      HeartbeatFields& fields) {
+  fields = HeartbeatFields{};
+  if (classify(messageBits) != FrameType::Heartbeat) return false;
+
+  uint64_t packedCallsign = 0;
+  uint64_t value = 0;
+  uint64_t heartbeatCode = 0;
+  if (!readBitsMsb(messageBits, 3u, 50u, packedCallsign) ||
+      !readBitsMsb(messageBits, 53u, 16u, value) ||
+      !readBitsMsb(messageBits, 69u, 3u, heartbeatCode)) {
+    return false;
+  }
+
+  fields.packedCallsign50 = packedCallsign;
+  fields.value16 = static_cast<uint16_t>(value);
+  fields.isCq = (fields.value16 & 0x8000u) != 0u;
+  fields.grid15 = static_cast<uint16_t>(fields.value16 & 0x7FFFu);
+  fields.heartbeatCode3 = static_cast<uint8_t>(heartbeatCode);
+  return true;
+}
+
 bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,
                                         size_t llrCount,
                                         Result& result) {
@@ -62,6 +96,10 @@ bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,
     result.messageBits[i] = result.payloadBits[i];
 
   result.frameType = classify(result.messageBits);
+  if (result.frameType == FrameType::Heartbeat) {
+    result.heartbeatFieldsAvailable =
+        extractHeartbeat(result.messageBits, result.heartbeat);
+  }
 
   // Keep the existing alphabet representation for diagnostics and tests.
   // This string is deliberately not exposed as decoded user text.

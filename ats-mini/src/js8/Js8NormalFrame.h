@@ -35,13 +35,24 @@ public:
     char grid[5]{};
   };
 
+  struct CompoundFields {
+    uint64_t packedCallsign50 = 0;
+    bool callsignAvailable = false;
+    char callsign[12]{};
+    uint16_t value16 = 0;
+    uint8_t compoundCode3 = 0;
+    bool isDirected = false;
+  };
+
   struct Result {
     bool crcValid = false;
     bool fecApplied = false;
     bool heartbeatFieldsAvailable = false;
+    bool compoundFieldsAvailable = false;
     uint8_t flags = 0;
     FrameType frameType = FrameType::Unknown;
     HeartbeatFields heartbeat{};
+    CompoundFields compound{};
     uint8_t payloadBits[Js8NormalCrc12::kPayloadBits]{};
     uint8_t messageBits[72]{};
     char encodedText[kTextSymbols + 1]{};
@@ -63,6 +74,11 @@ public:
   // Decodes the 50-bit mixed-radix compound callsign field into its compact
   // printable form. Returns false for values outside the representable range.
   static bool decodeCompoundCallsign50(uint64_t packed, char callsign[12]);
+
+  // Extracts the shared 3+50+16+3 compound-frame envelope. The 16-bit
+  // value and trailing 3 bits remain raw; their meaning depends on frame type.
+  static bool extractCompoundFrame(const uint8_t messageBits[72],
+                                   CompoundFields& fields);
 
   // Extracts the documented heartbeat field boundaries and decodes a standard
   // four-character grid when the 15-bit value is in the regular grid range.

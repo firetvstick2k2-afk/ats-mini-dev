@@ -1017,3 +1017,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Keine Quelltexte oder Tabellen aus JS8Call/WSJT-X übernommen. Die neuen Dateien werden durch Makefile-Wildcards automatisch berücksichtigt.
 - Noch nicht in `Js8NormalReceiver` integriert: der interoperable LDPC(174,87)-Graph fehlt weiterhin. Die nächste harte Grenze ist eine rechtlich sauber belegte, interoperable LDPC-Matrix/Generatorbasis.
 - Keine Builds/Actions/Flash/Hardwaretests. AudioCaptureService, FT8/FT4, CW, RTTY und `main` unverändert.
+
+
+## JS8 NORMAL – CRC-geprüfter Direktpfad (2026-11-29)
+- Neu: `Js8NormalFrame.h/.cpp` wandeln 174 Soft-LLRs (positiv = Bit 0) in harte Kanalbits um, extrahieren die 87 systematischen Informationsbits aus Kanalposition 87–173, prüfen CRC-12 und liefern 12 codierte 6-Bit-JS8-Alphabetzeichen plus die 3 Flags.
+- `Js8NormalReceiver` führt diesen CRC-geprüften Hard-Decision-Versuch nach Sync/Demodulation automatisch aus. Ergebnisfelder: `hardDecisionFrameChecked`, `hardDecisionFrame.crcValid`, `flags`, `encodedText[12]`.
+- **Kein FEC:** Es gibt keine LDPC-Fehlerkorrektur; `fecApplied=false`. Starke, bitfehlerfreie Frames können so bereits CRC-geprüft extrahiert werden. Die zwölf Zeichen sind zunächst nur das codierte 72-Bit-Feld; Frame-Typ-/Text-/Kompressionsparser fehlen.
+- Host-C++-Test bestanden: 1.000 gültige synthetische Frames korrekt, 1.000 Ein-Bit-Fehler verworfen, NaN-LLR verworfen. Kein Firmware-Build/Hardwaretest.
+- Keine Änderungen an FT8/FT4, AudioCaptureService, CW, RTTY oder `main`. LDPC-Matrix bleibt wegen fehlender MIT-kompatibel belegter Herkunft offen.

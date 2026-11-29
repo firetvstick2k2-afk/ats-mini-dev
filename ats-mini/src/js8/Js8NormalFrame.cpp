@@ -59,7 +59,11 @@ bool Js8NormalFrame::decodeMaidenhead4(uint16_t value, char grid[5]) {
   grid[0] = '\0';
   if (value >= 32400u) return false;
 
-  const uint16_t longitudeIndex = value / 180u;
+  // JS8 packs longitude west-positive. Maidenhead field letters run
+  // eastward from A, so reverse the packed longitude index when decoding.
+  const uint16_t packedLongitudeIndex = value / 180u;
+  const uint16_t longitudeIndex =
+      static_cast<uint16_t>(179u - packedLongitudeIndex);
   const uint16_t latitudeIndex = value % 180u;
   grid[0] = static_cast<char>('A' + longitudeIndex / 10u);
   grid[1] = static_cast<char>('A' + latitudeIndex / 10u);
@@ -89,7 +93,11 @@ bool Js8NormalFrame::encodeMaidenhead4(const char grid[4],
       static_cast<uint16_t>((lonField - 'A') * 10 + (lonSquare - '0'));
   const uint16_t latitudeIndex =
       static_cast<uint16_t>((latField - 'A') * 10 + (latSquare - '0'));
-  value = static_cast<uint16_t>(longitudeIndex * 180u + latitudeIndex);
+  // Inverse of decodeMaidenhead4(): convert east-positive Maidenhead
+  // indexing to JS8's west-positive packed longitude indexing.
+  const uint16_t packedLongitudeIndex =
+      static_cast<uint16_t>(179u - longitudeIndex);
+  value = static_cast<uint16_t>(packedLongitudeIndex * 180u + latitudeIndex);
   return value < 32400u;
 }
 

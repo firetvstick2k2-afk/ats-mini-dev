@@ -1699,3 +1699,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Renderer jetzt mit 24 statt 32 Balken, je 11 px breit; weiterhin einfarbig Cyan. Jeder Balken fasst 2–3 FFT-Bins zusammen und nimmt deren Maximum, damit Peaks nicht verloren gehen.
 - Pegelanzeige 3,6x skaliert; Attack 28 ms / Release 145 ms als Kompromiss zwischen lebendigem Anstieg und natürlicherem Rückgang. Orange/rote Peak-Hold-Ticks bleiben.
 - Commit: `3950bdcf18ef4a729c67e9fb2a7ec264e3466769`. Source-only; Build und Hardwareprüfung offen.
+
+
+## Neon Bars – Retro-Blockdarstellung (29.11.2026)
+- Nutzerwunsch: sichtbare digitale Kästchen statt glatter Linien/Balkenflächen; bewusstes Retro-Equalizer-Gefühl. Keine starke Glättung.
+- 24 breite Balken bleiben; Darstellung jetzt aus 5 px hohen Cyan-Rechtecken mit 2 px schwarzem Zwischenraum aufgebaut. Kurze Hüllkurve (Attack 18 ms / Release 95 ms) erhält die lebendige Bewegung, ohne die Ausschläge stark zu glätten.
+- Pegelverstärkung und orange/rote langsam fallende Peak-Hold-Striche bleiben bestehen.
+- Commit: `a67086d732b6bca6e4eaf0dfac073f02896915e1`. Source-only; Build/Hardwaretest offen.

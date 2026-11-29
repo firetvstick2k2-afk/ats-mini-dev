@@ -12,6 +12,7 @@
 #include "FtxDecoderService.h"
 #include "../audio/AudioCaptureService.h"
 #include "Common.h"
+#include "../../MultiSpectrumCapture.h"
 #include "Menu.h"
 #include "../radio/DecoderFrequencyList.h"
 #include "Themes.h"
@@ -786,6 +787,10 @@ void drawClippedText(const char* value, int x, int y, int maxWidth, uint16_t col
 
 bool ftxUiOpen(FtxMode mode)
 {
+  if(decoderInputBlockedByLayout()) {
+    statusShow("Please change layout first", "GPIO 11 is used by Multi-Spectrum");
+    return false;
+  }
   pageMode = mode;
   ftxOfflineSyncPreference = loadFtxOfflineSyncPreference();
   // Signal-derived synchronization is currently an FT8-only receive mode.

@@ -1879,3 +1879,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Unabhängiger Python-Mathematikcheck bestanden: alle 32.400 Werte round-trip encode/decode; Grenzvektoren AA00=0, EM73=8583, RR99=32399; 32400 und 32767 werden abgewiesen. **Das ist kein C++-Compile oder Firmware-Test.**
 - Geändert: ausschließlich `src/js8/Js8NormalFrame.h/.cpp` plus Handoff-Dokumentation. Kein Build, Actions-Run, Flash oder Hardwaretest. AudioCaptureService, FT8/FT4, CW, RTTY und `main` unverändert.
 - Quellen: offizieller JS8Call User Guide (15-Bit-Gridverweis) und WSJT-X 2.7 Protocol Overview (32.400 Vier-Zeichen-Maidenhead-Grids).
+
+
+## JS8 NORMAL – Maidenhead-Grid-Protokollvektor korrigiert (2026-11-29)
+- Korrektur: JS8 packt den Längengrad west-positiv. Die Maidenhead-Feld-/Square-Indizes laufen ostwärts; deshalb muss der gepackte Longitude-Index beim Decodieren gespiegelt werden: `179 - value/180`. Beim Encodieren entsprechend `179 - longitudeIndex`.
+- Externer, bit-exakter Referenzvektor: `msg72 = 0x0a2fb3a3ee2ee6ea58`, `i3=3`, Klartext `KN4CRD: @ALLCALL CQ CQ CQ EM73`. Extrahierter Zusatzwert `0xDD4B`, CQ-Bit gesetzt, Grid-Rohwert `23883`; der korrigierte Codec decodiert exakt `EM73` und encodiert `EM73` wieder zu `23883`.
+- Die vorherige Roundtrip-Prüfung allein war nicht ausreichend, da Encoder und Decoder denselben Orientierungsfehler teilten. Nach Korrektur erneut 32.400/32.400 mathematische Roundtrips; 0..32399 gültig, 32400..32767 reserviert.
+- Geändert: ausschließlich `ats-mini/src/js8/Js8NormalFrame.cpp`. Kein C++-Compile, Firmware-Build, GitHub Actions, Flash oder Hardwaretest.
+- Nächster Schritt: prüfen, ob weitere unabhängig belegte Callsign-50-Bit-Vektoren/Spezifikationen verfügbar sind; erst danach Compound-Callsign-Decoder implementieren. Keine GPL-Implementierung oder daraus abgeleitete Tabellen übernehmen.

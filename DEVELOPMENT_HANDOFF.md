@@ -1706,3 +1706,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - 24 breite Balken bleiben; Darstellung jetzt aus 5 px hohen Cyan-Rechtecken mit 2 px schwarzem Zwischenraum aufgebaut. Kurze Hüllkurve (Attack 18 ms / Release 95 ms) erhält die lebendige Bewegung, ohne die Ausschläge stark zu glätten.
 - Pegelverstärkung und orange/rote langsam fallende Peak-Hold-Striche bleiben bestehen.
 - Commit: `a67086d732b6bca6e4eaf0dfac073f02896915e1`. Source-only; Build/Hardwaretest offen.
+
+
+## Neon Bars – Typografie der Frequenzzeile vereinheitlicht (29.11.2026)
+- MHz-Einheit und RDS-Sendername verwenden jetzt beide `FreeSansBold12pt7b` statt 9pt; gemeinsame untere Text-Baseline bei y=76 bleibt bestehen.
+- Frequenz selbst und obere Band-/Modulationskästchen unverändert.
+- Commit: `25cc50596fc1ea4a1d2a4f2ed139f8e96232c498`. Source-only; Build/Hardwarekontrolle offen.

@@ -146,6 +146,33 @@ bool Js8NormalFrame::decodeCompoundCallsign50(uint64_t packed,
   return output != 0u;
 }
 
+bool Js8NormalFrame::extractCompoundFrame(const uint8_t messageBits[72],
+                                          CompoundFields& fields) {
+  fields = CompoundFields{};
+  const FrameType type = classify(messageBits);
+  if (type != FrameType::CompoundCallsign &&
+      type != FrameType::CompoundDirected) {
+    return false;
+  }
+
+  uint64_t packedCallsign = 0;
+  uint64_t value = 0;
+  uint64_t code = 0;
+  if (!readBitsMsb(messageBits, 3u, 50u, packedCallsign) ||
+      !readBitsMsb(messageBits, 53u, 16u, value) ||
+      !readBitsMsb(messageBits, 69u, 3u, code)) {
+    return false;
+  }
+
+  fields.packedCallsign50 = packedCallsign;
+  fields.callsignAvailable =
+      decodeCompoundCallsign50(packedCallsign, fields.callsign);
+  fields.value16 = static_cast<uint16_t>(value);
+  fields.compoundCode3 = static_cast<uint8_t>(code);
+  fields.isDirected = type == FrameType::CompoundDirected;
+  return true;
+}
+
 bool Js8NormalFrame::extractHeartbeat(const uint8_t messageBits[72],
                                       HeartbeatFields& fields) {
   fields = HeartbeatFields{};
@@ -194,6 +221,10 @@ bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,
   if (result.frameType == FrameType::Heartbeat) {
     result.heartbeatFieldsAvailable =
         extractHeartbeat(result.messageBits, result.heartbeat);
+  } else if (result.frameType == FrameType::CompoundCallsign ||
+             result.frameType == FrameType::CompoundDirected) {
+    result.compoundFieldsAvailable =
+        extractCompoundFrame(result.messageBits, result.compound);
   }
 
   // Keep the existing alphabet representation for diagnostics and tests.

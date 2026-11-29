@@ -1760,3 +1760,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Die eigentliche Spannungsmessung und Akku-Füllstandsermittlung bleiben unverändert. Andere Layouts behalten das bisherige Verhalten (`drawBattery()` nutzt standardmäßig weiterhin die Spannungsanzeige).
 - Geändert: `Battery.cpp`, `Common.h`, `Layout-MultiSpectrum.cpp`.
 - Source-only; kein Build und kein Hardwaretest durchgeführt.
+
+
+## Build 112 – Quick-Menü Theme-Farbfehler behoben (29.11.2026)
+- Build 112 schlug beim Kompilieren in `drawQuickMenuOverlay()` fehl: `DARK`, `WHITE`, `BLUE` und `GREY` waren nicht definierte Farbkonstanten.
+- Ursache: Das Quick-Menü verwendete feste, im Projekt nicht vorhandene Farbnamen statt der bereits vorhandenen Theme-Palette.
+- `Draw.cpp` verwendet jetzt die vorhandenen Theme-Felder `TH.menu_bg`, `TH.menu_border`, `TH.menu_hdr`, `TH.menu_hl_bg`, `TH.menu_hl_text`, `TH.menu_item` und `TH.text_muted`. Damit folgt das Overlay dem jeweils aktiven Theme.
+- Geändert: ausschließlich `ats-mini/Draw.cpp` für die Fehlerbehebung; keine Decoder-, DSP-, AudioCaptureService- oder Funklogik geändert.
+- Fix-Commit: `f68b4b43d2096cfc825d91a07fdee61cc6055a15` auf `development`.
+- Noch kein neuer Build und kein Hardwaretest. Build 113 kann nach dieser Korrektur manuell gestartet werden.

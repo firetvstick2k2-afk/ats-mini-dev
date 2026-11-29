@@ -1795,3 +1795,13 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Ergänzt: `Js8SparseLdpc.h/.cpp`, ein generischer normalisierter Min-Sum-Decoder für eine vom Aufrufer bereitgestellte Sparse-Parity-Check-Graphstruktur. Er enthält ausdrücklich keine JS8-spezifische LDPC-Matrix, Permutation oder Protokolltabelle.
 - Damit sind Audioaufnahme, NORMAL-Pilotmetrik, begrenzte Akquisition und generische Soft-/FEC-Verarbeitung als getrennte JS8-Module vorhanden. Die interoperable JS8-Matrix-/Bitreihenfolge und CRC-/Payload-Decodierung bleiben offen, bis eine MIT-kompatible Spezifikation oder ausdrückliche Lizenzfreigabe vorliegt.
 - Kein Build, Actions-Run oder Hardwaretest. FT8 und AudioCaptureService weiterhin unverändert.
+
+
+## JS8 NORMAL – UTC-Zeitfenster im eigenen Audiomonitor (2026-11-29)
+- JS8Call-Referenzverhalten anhand der offiziellen JS8Call-Dokumentation geprüft: NORMAL verwendet 79 Symbole (58 Datensymbole + 21 Costas-Symbole), 6,25 Baud / 6,25-Hz-Tonabstand, 12,64 s Signal innerhalb eines 15-s-Slots; USB und eine hinreichend genaue UTC-Zeitbasis sind für den Empfang wichtig.
+- `Js8AudioMonitor` speichert jetzt einen vollständigen 15-s-Zeitraum (60.000 Samples bei 4 kHz) statt nur die 12,64-s-Wellenform.
+- Der JS8-eigene Queue-Block führt `utcStartMicros` mit. Der Worker erkennt Zeitlücken (z. B. verworfene Queue-Blöcke) und verwirft dann den alten Ringinhalt, damit keine nicht zusammenhängenden Samples zu einem scheinbaren Frame zusammengesetzt werden.
+- Neue API `copySlotSamples(slotStartUtcMicros, out, capacity)` liefert die 50.560 Samples der NORMAL-Wellenform ab 500 ms nach einer UTC-15-s-Slotgrenze. Die API wartet auf ausreichend vollständige und zeitlich zusammenhängende Samples.
+- Ausschließlich `ats-mini/src/js8/Js8AudioMonitor.h/.cpp` geändert. `AudioCaptureService.*`, `src/ftx/*`, CW und RTTY wurden nicht verändert. Kein zweiter ADC-Sampler und keine zusätzliche GPIO-Nutzung.
+- Noch nicht an einen JS8-Decoder-/UI-Ablauf angeschlossen; die neue API ist zunächst die zeitlich korrekte Capture-Grundlage. Es gibt weiterhin keinen vollständigen JS8-Decoder: Die interoperable LDPC(174,87)-Graph-/Generatorinformation und CRC-/Payload-Pipeline müssen MIT-kompatibel und unabhängig abgesichert werden. Keine GPL- oder maschinell aus JS8Call/WSJT-X abgeleiteten Tabellen übernehmen.
+- Kein Build, keine GitHub Action, kein Flash und kein Hardwaretest ausgeführt. FT8/FT4 bleibt unverändert und wird erst nach abgeschlossener JS8-Integration gemeinsam mit JS8 getestet.

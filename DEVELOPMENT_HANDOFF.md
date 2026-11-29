@@ -1913,3 +1913,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Der 16-Bit-Wert und die letzten 3 Bits bleiben bewusst Rohwerte. Grid-/SNR-/PWR-/Command-Bedeutung wird noch nicht interpretiert und es gibt noch keine Frame-Paar-Reassembly.
 - Extraktion folgt dem dokumentierten Compound-Frame-Schema und der öffentlich dokumentierten API-Form; keine GPL-Quelltextblöcke oder Tabellen übernommen. Die numerische Semantik braucht weiterhin unabhängige Funk-/Referenzvektoren.
 - Nur `Js8NormalFrame.h/.cpp` und Handoff-Dokumentation geändert. Kein Firmware-Build, Actions-Run, Flash oder Hardwaretest. Geschützte Audio-/FT8-/CW-/RTTY-Bereiche unverändert.
+
+
+## JS8 – Compound-Frame-Callsignfeld semantisch abgegrenzt (2026-11-29)
+- Protokollprüfung anhand des offiziellen JS8Call User Guide: Heartbeats tragen ein vollständiges 50-Bit-Compound-Callsign (11-Zeichen-Format). Compound Partial / Compound Directed beschreiben dagegen einen normalen Callsign-Anteil plus einen separat kodierten vierstelligen Prefix oder Suffix. Die Dokumentation nennt außerdem normale Callsigns mit 28 Bit und Prefix/Suffix mit 21 Bit plus Richtungsflag.
+- Deshalb wird das 50-Bit-Feld in `CompoundFields` ab jetzt nur noch roh gespeichert. Die bisherige 50-Bit-Vollcallsign-Dekodierung wird dort ausdrücklich nicht mehr angewendet; sie bleibt nur für Heartbeat-Felder bestehen.
+- Exakte interne Bitgrenzen und die Zusammenführung des Basis-Calls mit Prefix/Suffix bleiben offen, bis sie unabhängig und lizenzsauber belegt sind. Keine GPL-Quelltexte oder daraus generierten Tabellen übernommen.
+- Geändert: `ats-mini/src/js8/Js8NormalFrame.h/.cpp` plus beide Handoff-Dateien. Kein Build/Actions/Flash/Hardwaretest.

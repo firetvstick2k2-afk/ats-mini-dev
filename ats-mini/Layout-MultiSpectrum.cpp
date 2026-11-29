@@ -50,19 +50,8 @@ void drawTopStatus()
   }
 
   drawWiFiIndicator(258, 3);
-  static uint8_t percent = 0;
-  static uint32_t lastBatterySample = 0;
-  const uint32_t now = millis();
-  if(lastBatterySample == 0 || now - lastBatterySample >= 10000)
-  {
-    percent = batteryPercentage();
-    lastBatterySample = now;
-  }
-  spr.drawRoundRect(282, 9, 19, 11, 2, kCyan);
-  spr.fillRect(301, 12, 2, 5, kCyan);
-  const int fillWidth = static_cast<int>(percent) * 13 / 100;
-  if(fillWidth > 0)
-    spr.fillRect(285, 12, fillWidth, 5, percent <= 25 ? kOrange : kGreen);
+  // Use the shared hardware-backed battery indicator, including its charging bolt.
+  drawBattery(282, 3);
 }
 
 void drawFrequencyAndStation()

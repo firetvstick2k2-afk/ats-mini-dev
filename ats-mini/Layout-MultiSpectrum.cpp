@@ -199,57 +199,35 @@ void drawRidge3D(const uint8_t* history)
 
 void drawNormalSpectrumLowerArea()
 {
-  spr.setFont(FONT_SMALL);
-  spr.setTextColor(kCyan);
-  spr.setTextDatum(TL_DATUM);
-  spr.drawString("S", 10, 91);
-  const int activeBars = constrain(map(static_cast<int>(rssi), 0, 60, 0, 20), 0, 20);
-  for(int i = 0; i < 20; ++i)
-  {
-    const int x = 27 + i * 13;
-    const uint16_t color = i >= activeBars ? 0x2104 : (i < 12 ? kCyan : (i < 17 ? 0xFFE0 : kRed));
-    spr.fillRoundRect(x, 94, 9, 10, 2, color);
-  }
-  char level[12];
-  snprintf(level, sizeof(level), "S%u", static_cast<unsigned>(rssi / 6));
-  spr.setTextDatum(TR_DATUM);
-  spr.setTextColor(kWhite);
-  spr.drawString(level, 310, 91);
+  // Exact mirrored S-meter geometry and response curve from Layout-NewUI.
+  const int strength = rx.getCurrentRSSI();
+  constexpr int smeterWidth = 296;
+  const int smeterX = (320 - smeterWidth) / 2;
+  constexpr int smeterY = 94;
+  constexpr int smeterHeight = 22;
+  const int centerX = smeterX + smeterWidth / 2;
+  spr.drawRoundRect(smeterX, smeterY, smeterWidth, smeterHeight, 4, kWhite);
 
-  const Band* band = getCurrentBand();
-  if(!band || band->maximumFreq <= band->minimumFreq) return;
-  const uint32_t tuned = isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency;
-  constexpr int x0 = 18, x1 = 302, y = 145;
-  spr.drawFastHLine(x0, y, x1 - x0, kCyan);
-  for(int tick = 0; tick <= 20; ++tick)
+  constexpr int pairsPerSide = 19;
+  const int maxRssi = currentMode == FM ? 35 : 45;
+  int activePairs = constrain(map(strength, 0, maxRssi, 0, pairsPerSide), 0, pairsPerSide);
+  constexpr int boxWidth = 5;
+  constexpr int spacing = 2;
+  for(int i = 0; i < pairsPerSide; ++i)
   {
-    const int x = x0 + (x1 - x0) * tick / 20;
-    const int h = (tick % 5 == 0) ? 13 : 6;
-    spr.drawFastVLine(x, y - h / 2, h, kCyan);
+    const uint16_t color = i < pairsPerSide / 3 ? kGreen :
+      (i < (pairsPerSide * 2) / 3 ? 0xFFE0 : kRed);
+    const int leftX = (centerX - 3) - i * (boxWidth + spacing);
+    const int rightX = (centerX + 2) + i * (boxWidth + spacing);
+    spr.fillRect(leftX, smeterY + 3, boxWidth, smeterHeight - 6,
+      i < activePairs ? color : TH.smeter_bar_empty);
+    spr.fillRect(rightX, smeterY + 3, boxWidth, smeterHeight - 6,
+      i < activePairs ? color : TH.smeter_bar_empty);
   }
-  const uint32_t clamped = constrain(tuned, band->minimumFreq, band->maximumFreq);
-  const int markerX = x0 + static_cast<uint32_t>(x1 - x0) *
-    (clamped - band->minimumFreq) / (band->maximumFreq - band->minimumFreq);
-  spr.fillTriangle(markerX - 5, y - 15, markerX + 5, y - 15, markerX, y - 7, kRed);
-  spr.drawFastVLine(markerX, y - 7, 15, kRed);
-  char minLabel[16], maxLabel[16];
-  if(band->bandType == FM_BAND_TYPE)
-  {
-    snprintf(minLabel, sizeof(minLabel), "%.1f", band->minimumFreq / 100.0f);
-    snprintf(maxLabel, sizeof(maxLabel), "%.1f", band->maximumFreq / 100.0f);
-  }
-  else
-  {
-    snprintf(minLabel, sizeof(minLabel), "%u", band->minimumFreq);
-    snprintf(maxLabel, sizeof(maxLabel), "%u", band->maximumFreq);
-  }
-  spr.setTextColor(kDim);
-  spr.setTextDatum(TL_DATUM);
-  spr.drawString(minLabel, x0, 157);
-  spr.setTextDatum(TR_DATUM);
-  spr.drawString(maxLabel, x1, 157);
+
+  // HJB frequency ruler: moving scale with a fixed red tuned-frequency marker.
+  drawScale(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
 }
-
 void drawNeonBars(const uint8_t* bins)
 {
   constexpr int left = 10;

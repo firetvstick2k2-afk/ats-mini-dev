@@ -29,6 +29,8 @@ public:
     uint16_t grid15 = 0;
     uint8_t heartbeatCode3 = 0;
     bool isCq = false;
+    bool gridAvailable = false;
+    char grid[5]{};
   };
 
   struct Result {
@@ -51,8 +53,13 @@ public:
   static FrameType classify(const uint8_t messageBits[72]);
   static bool isValidTransmissionFlags(uint8_t flags);
 
-  // Extracts the documented heartbeat field boundaries without interpreting
-  // the callsign alphabet or grid-number mapping.
+  // Converts the 15-bit four-character Maidenhead grid value. Values outside
+  // 0..32399 are reserved and are not rendered as a locator.
+  static bool decodeMaidenhead4(uint16_t value, char grid[5]);
+  static bool encodeMaidenhead4(const char grid[4], uint16_t& value);
+
+  // Extracts the documented heartbeat field boundaries and decodes a standard
+  // four-character grid when the 15-bit value is in the regular grid range.
   static bool extractHeartbeat(const uint8_t messageBits[72],
                                HeartbeatFields& fields);
 };

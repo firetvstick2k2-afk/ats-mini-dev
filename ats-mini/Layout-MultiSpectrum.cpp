@@ -112,9 +112,11 @@ void drawNeonBars(const uint8_t* bins)
   constexpr int baseline = 168;
   constexpr int maxHeight = 84;
   constexpr int barWidth = 11;
+  constexpr int blockHeight = 5;
+  constexpr int blockGap = 2;
   constexpr size_t visibleBars = 24;
-  constexpr float attackMs = 28.0f;
-  constexpr float releaseMs = 145.0f;
+  constexpr float attackMs = 18.0f;
+  constexpr float releaseMs = 95.0f;
   constexpr float visualGain = 3.6f;
 
   static float liveLevels[visibleBars]{};
@@ -167,6 +169,7 @@ void drawNeonBars(const uint8_t* bins)
     for(size_t bin = firstBin; bin < lastBin; ++bin)
       if(bins[bin] > binPeak) binPeak = bins[bin];
 
+    // Keep the raw FFT response lively, with only a very short envelope.
     const float target = static_cast<float>(binPeak);
     const float coefficient = target > liveLevels[bar] ? attack : release;
     liveLevels[bar] += (target - liveLevels[bar]) * coefficient;
@@ -178,11 +181,18 @@ void drawNeonBars(const uint8_t* bins)
     const int x = left + static_cast<int>(bar) * (plotWidth - barWidth) /
       static_cast<int>(visibleBars - 1);
 
-    // Bold, solid single-colour columns with natural, responsive rise and fall.
-    if(height > 0)
-      spr.fillRect(x, baseline - height, barWidth, height, kCyan);
+    // Retro digital equalizer: distinct rectangular blocks with black gaps.
+    const int blockStep = blockHeight + blockGap;
+    const int blockCount = (height + blockGap) / blockStep;
+    for(int block = 0; block < blockCount; ++block)
+    {
+      const int blockY = baseline - blockHeight - block * blockStep;
+      const int visibleHeight = constrain(baseline - blockY, 0, blockHeight);
+      if(blockY < baseline && visibleHeight > 0)
+        spr.fillRect(x, blockY, barWidth, visibleHeight, kCyan);
+    }
 
-    // Preserve the classic orange/red peak-hold ticks and their slow downward drift.
+    // Keep the orange/red peak-hold ticks drifting down slowly above the blocks.
     const int peakHeight = heldPeaks[bar];
     if(peakHeight >= 12)
       spr.fillRect(x, baseline - peakHeight, barWidth, 3,

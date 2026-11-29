@@ -926,3 +926,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Nicht-FM: kHz in der linken bisherigen MO/ST-Box; rechte Einheitbox wird nicht gezeichnet.
 - Frequenzzeile überlappt dadurch nicht mehr mit MHz.
 - Commit `5661c3cf386ee8bbd41f9a0d2daa27561bb59935`; Build/Hardwaretest offen.
+
+
+## Multi-Spectrum: Decoder-Einstieg gegen GPIO-11-Konflikt geschützt (29.11.2026)
+- FT8, FT4, CW und RTTY starten nicht mehr, solange Multi-Spectrum/Neon Bars aktiv ist.
+- Displayhinweis: **“Please change layout first”** / **“GPIO 11 is used by Multi-Spectrum”**. Nutzer muss zuerst auf ein normales Layout wechseln.
+- Zentrale Funktion `decoderInputBlockedByLayout()` in `MultiSpectrumCapture.h`; spätere GPIO-konfliktbehaftete Layouts können dort ergänzt werden.
+- Decoder-DSP, Decoder-Services und `AudioCaptureService` wurden nicht geändert.
+- Vier Quelldateien geändert: `MultiSpectrumCapture.h`, `src/ftx/FtxUi.cpp`, `src/cw/CwUi.cpp`, `src/rtty/RttyUi.cpp`.
+- Source-only, Build/Hardwaretest offen. Kein Build automatisch gestartet.

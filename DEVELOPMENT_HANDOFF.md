@@ -1870,3 +1870,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Die veröffentlichte JS8Call-Implementierung steht unter GPL-3.0. Die dortige konkrete Callsign-Pack-/Unpack-Implementierung wird nicht übernommen. Für die ATS-MIT-Version wird nur auf Basis ausreichend detaillierter, unabhängig nutzbarer Protokollspezifikationen bzw. eigener mathematischer Herleitung weitergearbeitet; keine GPL-Code- oder Tabellenableitung.
 - Quellen: offizieller JS8Call User Guide (Callsings/Grids/Heartbeat und Lizenzhinweis); WSJT-X User Guide (15-Bit-/32.400-Werte-Grundlage für 4-stellige Maidenhead-Grids). Die unabhängige technische Analyse dient nur als Gegenprüfung, nicht als Lizenzfreigabe.
 - Keine Firmware-Dateien geändert. Kein Build, Actions-Run, Flash oder Hardwaretest.
+
+
+## JS8 NORMAL – Maidenhead-Grid-Codec ergänzt (29.11.2026)
+- `Js8NormalFrame::decodeMaidenhead4()` und `encodeMaidenhead4()` ergänzen die reine 4-Zeichen-Grid-Umrechnung. Der 15-Bit-Wert wird als `longitudeIndex * 180 + latitudeIndex` interpretiert; je Index ergeben Zehnerstelle das Feld A–R und Einerstelle das Quadrat 0–9.
+- Heartbeat-Extraktion liefert zusätzlich `gridAvailable` und `grid[5]`. Nur Werte 0–32399 werden als reguläre Maidenhead-Grids ausgegeben. 32400–32767 bleiben reservierte/sonstige Werte und werden nicht als Locator angezeigt; damit wird insbesondere der No-Grid-Wert nicht als Fantasie-Grid decodiert.
+- Die Umsetzung basiert auf der öffentlich beschriebenen 180×180 = 32.400 Anzahl der Vier-Zeichen-Grids und einer unabhängigen arithmetischen Zerlegung. Keine JS8Call-/WSJT-X-Codezeilen oder Tabellen übernommen. JS8Call User Guide bestätigt die Verwendung des 15-Bit-Gridformats; WSJT-X-Protokollübersicht bestätigt 32.400 gültige Locators.
+- Unabhängiger Python-Mathematikcheck bestanden: alle 32.400 Werte round-trip encode/decode; Grenzvektoren AA00=0, EM73=8583, RR99=32399; 32400 und 32767 werden abgewiesen. **Das ist kein C++-Compile oder Firmware-Test.**
+- Geändert: ausschließlich `src/js8/Js8NormalFrame.h/.cpp` plus Handoff-Dokumentation. Kein Build, Actions-Run, Flash oder Hardwaretest. AudioCaptureService, FT8/FT4, CW, RTTY und `main` unverändert.
+- Quellen: offizieller JS8Call User Guide (15-Bit-Gridverweis) und WSJT-X 2.7 Protocol Overview (32.400 Vier-Zeichen-Maidenhead-Grids).

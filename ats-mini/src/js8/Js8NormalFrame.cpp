@@ -165,8 +165,9 @@ bool Js8NormalFrame::extractCompoundFrame(const uint8_t messageBits[72],
   }
 
   fields.packedCallsign50 = packedCallsign;
-  fields.callsignAvailable =
-      decodeCompoundCallsign50(packedCallsign, fields.callsign);
+  // Do not pass this field through decodeCompoundCallsign50(): the
+  // compound-directed grammar uses a base call plus a prefix/suffix field,
+  // unlike the full 11-character compound call carried by heartbeats.
   fields.value16 = static_cast<uint16_t>(value);
   fields.compoundCode3 = static_cast<uint8_t>(code);
   fields.isDirected = type == FrameType::CompoundDirected;

@@ -1676,3 +1676,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Kopfbereich: Band und Modulation in getrennten Rahmen, gültige RDS-Uhr mittig, WLAN und Batterie rechts. Darunter Frequenz/Einheit links und RDS-PS-Sendername rechts. Darunter der klassische Equalizer mit farbigen Balken und langsam fallenden orange/roten Peak-Markierungen auf schwarzem Grund.
 - Capture startet nur bei aktivem Layout 9 und wird beim Wechsel weg davon gestoppt; CPU-Takt wird angehoben und anschließend wiederhergestellt. Bei Capture-Initialisierungsfehler sowie ungültigem gespeicherten Layout erfolgt Rückfall auf TinyRadio (Index 6). Layoutauswahl wird beim Bestätigen gespeichert.
 - Keine Decoder-/AudioCaptureService-Dateien geändert. Source-only; kein Build/CI/Flash/Hardwaretest durch den Assistenten.
+
+
+## Neon Bars – Einfarbige EQ-Balken und Live-Refresh (29.11.2026)
+- Nach Hardwarevideo-Kontrolle: Die vorherigen vierfarbigen Füllsegmente wurden entfernt. Jetzt 32 breite, einfarbige Cyan-Balken (8 px), die vom unteren Rand nach oben wachsen; sichtbare Pegel werden um Faktor 2,4 verstärkt.
+- Orange/rote horizontale Peak-Hold-Markierungen bleiben ausdrücklich erhalten und fallen weiterhin langsam ab.
+- Hauptloop erzwingt für Layoutindex 9 bei normalem Radio-Bildschirm eine Aktualisierung alle ca. 33 ms (ca. 30 FPS), statt auf die allgemeine 5-Sekunden-Leerlaufaktualisierung zu warten.
+- Änderungen: `ats-mini/Layout-MultiSpectrum.cpp`, `ats-mini/ats-mini.ino`. Decoder und AudioCaptureService unverändert.
+- Commits: `bc035f7fbcdd2ea121281267a408caded39500f2`, `374dae0aa86bac7d8984c76686c62d41130a626c`.
+- Source-only; neuer Firmware-Build und Hardwaretest stehen noch aus.

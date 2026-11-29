@@ -837,3 +837,7 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Ridge 3D now uses 12 more widely spaced history slices, taller peaks, signal-level color changes (cyan/yellow/red), and a slower history advance (one history row per three FFT frames).
 - With spectrum mode NONE, the lower half now uses the mirrored New UI S-meter geometry/response (19 paired segments, FM max RSSI 35, other modes 45) and the HJB/default moving frequency ruler with a fixed red tuned marker. The upper radio header remains unchanged.
 - Protected decoder UI/DSP/service files remain out of scope. No firmware compile, CI run, flash, or hardware test has been performed; validate on the target board before treating this revision as tested.
+
+## DAB status indicator alignment – 2026-11-29
+- DAB Style uses the exact original-layout battery/Wi-Fi offsets (`BATT_OFFSET_*`, `WIFI_OFFSET_*`) and the same no-voltage fallback position. Only DAB header icon placement changed.
+- No firmware build or hardware test has been performed for this adjustment.

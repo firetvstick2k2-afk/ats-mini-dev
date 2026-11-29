@@ -18,9 +18,9 @@ public:
     CompoundCallsign = 1,
     CompoundDirected = 2,
     Directed = 3,
-    DataHuffman = 4,
-    DataCompressed = 6,
-    Unknown = 7
+    DataHuffman = 4,       // msg72 prefix 10x
+    DataCompressed = 6,    // msg72 prefix 11x
+    Unknown = 0xFF
   };
 
   struct Result {

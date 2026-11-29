@@ -1848,3 +1848,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - LDPC: Offizielle `JS8.cpp` erklärt, dass die konkrete Paritätsmatrix aus `ldpc_174_87_params.f90` übernommen und für C++ umgeordnet wurde. Eine MIT-Freigabe ist damit nicht belegt; die Matrix bleibt gesperrt.
 - Noch nicht implementiert: vollständige Typdecoder, Callsign-/Grid-Packung, Huffman-Decoder, JSC-Dictionary-Decoder, Directed-Command-Parser und Multi-Frame-Reassembly.
 - Keine Änderungen an `AudioCaptureService.*`, `src/ftx/*`, CW, RTTY oder gemeinsamen DSP-Schnittstellen. Kein Firmware-Build, Actions-Run, Flash oder Hardwaretest. Der No-FEC-Hard-Decision-Pfad bleibt experimentell und ist nicht funkinteroperabilitätsbestätigt.
+
+## JS8 – Frame-Typ-Klassifizierung korrigiert (29.11.2026)
+- Protokollabgleich mit dem aktuellen JS8Call-Varicode-Verhalten: `000` Heartbeat, `001` Compound, `010` Compound Directed, `011` Directed; Datenframes verwenden nur die zwei höchstwertigen Bits: `10x` = Huffman, `11x` = komprimiert/JSC. Das dritte Bit ist bei Datenframes Payload und darf nicht als eigener Typ ausgewertet werden.
+- `Js8NormalFrame::classify()` entsprechend korrigiert. `FrameType::Unknown` ist jetzt `0xFF` statt `7`; 111 ist kein eigenständiger Frame-Typ, sondern wird als 11x-Datenframe klassifiziert.
+- Transmission flags `i3` bleiben getrennt: TX_FIRST=0x01, TX_LAST=0x02, TX_DATA=0x04. Flagvalidierung weist Werte außerhalb der drei Bits zurück.
+- Quelle für die Typsemantik: JS8Call-Varicode-Dokumentation (`000..011`, `1XX`, `10X`, `11X`); zusätzlich aktueller JS8Call User Guide. Keine GPL-Quelltextblöcke oder Tabellen übernommen.
+- Änderung ausschließlich in `src/js8/Js8NormalFrame.h/.cpp`. Kein Build und kein Testlauf; die Klassifikation muss noch mit unabhängigen Testvektoren verifiziert werden. Geschützte Decoderbereiche unverändert.

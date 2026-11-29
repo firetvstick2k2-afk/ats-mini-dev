@@ -701,6 +701,7 @@ void loop()
   static bool decoderMenuLongPressHandled = false;
   static uint8_t lastNonMultiSpectrumLayout = 5;
   static bool audioVolumePopupOpen = false;
+  static bool multiSpectrumMenuOpen = false;
   uint32_t currentTime = millis();
   // Remember the last band and frequency used for frequency-dependent layout hints.
   static uint32_t lastBandplanDisplayFrequency = UINT32_MAX;
@@ -715,9 +716,25 @@ void loop()
   if(!pb1st.isPressed) decoderMenuLongPressHandled = false;
 
   // Multi Spectrum uses a private capture path and leaves all decoder services untouched.
-  if(uiLayoutIdx != 9)
+  const bool multiSpectrumActive = audioDisplayControl.state().active;
+  if(!multiSpectrumActive && uiLayoutIdx != 9)
     lastNonMultiSpectrumLayout = uiLayoutIdx;
-  else if(!audioDisplayControl.state().active && currentCmd == CMD_NONE)
+
+  // HOME temporarily opens the normal menu without surrendering Multi Spectrum.
+  // Restore layout index 9 as soon as the menu closes, even if a setting changed it.
+  if(multiSpectrumActive && multiSpectrumMenuOpen)
+  {
+    if(currentCmd == CMD_NONE)
+    {
+      uiLayoutIdx = 9;
+      multiSpectrumMenuOpen = false;
+      needRedraw = true;
+    }
+    else
+      uiLayoutIdx = 9;
+  }
+
+  if(uiLayoutIdx == 9 && !multiSpectrumActive && currentCmd == CMD_NONE)
   {
     if(multiSpectrumCapture().begin())
     {
@@ -774,9 +791,7 @@ void loop()
 
         if(action == AudioDisplayControl::Action::OPEN_MAIN_MENU)
         {
-          multiSpectrumCapture().end();
-          setMultiSpectrumCpuBoost(false);
-          uiLayoutIdx = lastNonMultiSpectrumLayout;
+          multiSpectrumMenuOpen = true;
           currentCmd = CMD_MENU;
         }
         else if(action == AudioDisplayControl::Action::OPEN_VOLUME_POPUP)
@@ -786,6 +801,7 @@ void loop()
         }
         else if(action == AudioDisplayControl::Action::EXIT_TO_RADIO)
         {
+          multiSpectrumMenuOpen = false;
           multiSpectrumCapture().end();
           setMultiSpectrumCpuBoost(false);
           uiLayoutIdx = lastNonMultiSpectrumLayout;

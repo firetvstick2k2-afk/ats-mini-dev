@@ -1692,3 +1692,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Künstliche Pegelverstärkung (2,4x) entfernt. Bei den 32 breiten Balken wird pro Balken der höhere Wert des zugehörigen Bin-Paars verwendet, damit keine Spitzen durch das Halbieren der Balkenzahl verloren gehen.
 - Attack/Release leicht ruhiger auf 45/250 ms angepasst; 8-px-Cyan-Balken, orange/rote Peak-Hold-Markierungen und 33-ms-Live-Refresh bleiben.
 - Commit: `5d3ec40383f5dccaa7026a5c4a973ce446263a08`. Source-only; Build und Hardwaretest offen.
+
+
+## Neon Bars – kräftige, lebendige Ausschläge (29.11.2026)
+- Nach dem aktuellen Hardwarefoto: Balken waren zu niedrig und wirkten fast wie ein durchgehender flacher Streifen. Ziel ist wieder ein deutlich sichtbarer, dynamischer Ausschlag nach oben (bei Musik gern bis etwa zur halben nutzbaren Plot-Höhe), ohne die unnatürlich hektische Erstreaktion.
+- Renderer jetzt mit 24 statt 32 Balken, je 11 px breit; weiterhin einfarbig Cyan. Jeder Balken fasst 2–3 FFT-Bins zusammen und nimmt deren Maximum, damit Peaks nicht verloren gehen.
+- Pegelanzeige 3,6x skaliert; Attack 28 ms / Release 145 ms als Kompromiss zwischen lebendigem Anstieg und natürlicherem Rückgang. Orange/rote Peak-Hold-Ticks bleiben.
+- Commit: `3950bdcf18ef4a729c67e9fb2a7ec264e3466769`. Source-only; Build und Hardwareprüfung offen.

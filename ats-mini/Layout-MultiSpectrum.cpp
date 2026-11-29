@@ -113,9 +113,8 @@ void drawNeonBars(const uint8_t* bins)
   constexpr int maxHeight = 84;
   constexpr int barWidth = 8;
   constexpr size_t visibleBars = MultiSpectrumCapture::kBinCount / 2;
-  constexpr float attackMs = 28.0f;
-  constexpr float releaseMs = 180.0f;
-  constexpr float visualGain = 2.4f;
+  constexpr float attackMs = 45.0f;
+  constexpr float releaseMs = 250.0f;
 
   static float liveLevels[MultiSpectrumCapture::kBinCount]{};
   static bool envelopeInitialized = false;
@@ -155,11 +154,11 @@ void drawNeonBars(const uint8_t* bins)
   for(size_t bar = 0; bar < visibleBars; ++bar)
   {
     const size_t bin = bar * 2;
-    const float target = static_cast<float>(bins[bin]);
+    const float target = static_cast<float>(bins[bin] > bins[bin + 1] ? bins[bin] : bins[bin + 1]);
     const float coefficient = target > liveLevels[bin] ? attack : release;
     liveLevels[bin] += (target - liveLevels[bin]) * coefficient;
 
-    int height = static_cast<int>(liveLevels[bin] * visualGain * maxHeight / 255.0f + 0.5f);
+    int height = static_cast<int>(liveLevels[bin] * maxHeight / 255.0f + 0.5f);
     height = constrain(height, 0, maxHeight);
     if(height > heldPeaks[bin]) heldPeaks[bin] = static_cast<uint8_t>(height);
 

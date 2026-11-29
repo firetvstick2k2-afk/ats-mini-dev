@@ -23,11 +23,21 @@ public:
     Unknown = 0xFF
   };
 
+  struct HeartbeatFields {
+    uint64_t packedCallsign50 = 0;
+    uint16_t value16 = 0;
+    uint16_t grid15 = 0;
+    uint8_t heartbeatCode3 = 0;
+    bool isCq = false;
+  };
+
   struct Result {
     bool crcValid = false;
     bool fecApplied = false;
+    bool heartbeatFieldsAvailable = false;
     uint8_t flags = 0;
     FrameType frameType = FrameType::Unknown;
+    HeartbeatFields heartbeat{};
     uint8_t payloadBits[Js8NormalCrc12::kPayloadBits]{};
     uint8_t messageBits[72]{};
     char encodedText[kTextSymbols + 1]{};
@@ -40,4 +50,9 @@ public:
 
   static FrameType classify(const uint8_t messageBits[72]);
   static bool isValidTransmissionFlags(uint8_t flags);
+
+  // Extracts the documented heartbeat field boundaries without interpreting
+  // the callsign alphabet or grid-number mapping.
+  static bool extractHeartbeat(const uint8_t messageBits[72],
+                               HeartbeatFields& fields);
 };

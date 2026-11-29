@@ -14,6 +14,8 @@ constexpr char kCompoundAlphabet38[] =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ /";
 constexpr char kCompoundAlphabet39[] =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ /@";
+static_assert(sizeof(kCompoundAlphabet38) == 39, "Compound alphabet must contain 38 symbols");
+static_assert(sizeof(kCompoundAlphabet39) == 40, "Initial compound alphabet must contain 39 symbols");
 
 bool readBitsMsb(const uint8_t* bits, size_t start, size_t count,
                  uint64_t& value) {

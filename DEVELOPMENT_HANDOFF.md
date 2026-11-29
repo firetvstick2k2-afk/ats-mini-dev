@@ -1712,3 +1712,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - MHz-Einheit und RDS-Sendername verwenden jetzt beide `FreeSansBold12pt7b` statt 9pt; gemeinsame untere Text-Baseline bei y=76 bleibt bestehen.
 - Frequenz selbst und obere Band-/Modulationskästchen unverändert.
 - Commit: `25cc50596fc1ea4a1d2a4f2ed139f8e96232c498`. Source-only; Build/Hardwarekontrolle offen.
+
+
+## Neon Bars – Sättigung der Balken korrigiert (29.11.2026)
+- Hardwarefoto zeigte alle Kästchen bis zum oberen Anschlag gefüllt und eine durchgehende Peak-Markierung oben. Ursache war die zu starke Pegelverstärkung `visualGain = 3.6`; die Höhenbegrenzung kappte dadurch fast alle Bins bei `maxHeight`.
+- Verstärkung auf `1.5` reduziert. Blockstil (5 px Block / 2 px Lücke), 24 Balken à 11 px, Farbe, schnelle Attack/Release-Hüllkurve sowie orange/rote Peak-Hold-Markierungen bleiben unverändert.
+- Commit: `18a4ea2279b2402ca0256209535ac4a4918ff425`. Source-only; Firmware-Build und Hardwaretest stehen aus.

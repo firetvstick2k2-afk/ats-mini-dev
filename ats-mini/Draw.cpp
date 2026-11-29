@@ -49,24 +49,25 @@ static void drawQuickMenuOverlay()
   const int panelW = 224, panelH = 154;
   const int x = (spr.width() - panelW) / 2;
   const int y = (spr.height() - panelH) / 2;
-  spr.fillRoundRect(x, y, panelW, panelH, 10, DARK);
-  spr.drawRoundRect(x, y, panelW, panelH, 10, WHITE);
+  // Use the active theme palette so the overlay works with every UI theme.
+  spr.fillRoundRect(x, y, panelW, panelH, 10, TH.menu_bg);
+  spr.drawRoundRect(x, y, panelW, panelH, 10, TH.menu_border);
   spr.setTextDatum(MC_DATUM);
   spr.setFont(&lgfx::fonts::Font0);
-  spr.setTextColor(WHITE, DARK);
+  spr.setTextColor(TH.menu_hdr, TH.menu_bg);
   spr.drawString("QUICK MENU", x + panelW / 2, y + 13);
   for(uint8_t i = 0; i < QUICK_MENU_ITEMS; ++i)
   {
     const int rowY = y + 27 + i * 20;
     if(i == quickMenuSelection)
     {
-      spr.fillRoundRect(x + 8, rowY, panelW - 16, 19, 4, BLUE);
-      spr.setTextColor(WHITE, BLUE);
+      spr.fillRoundRect(x + 8, rowY, panelW - 16, 19, 4, TH.menu_hl_bg);
+      spr.setTextColor(TH.menu_hl_text, TH.menu_hl_bg);
     }
-    else spr.setTextColor(GREY, DARK);
+    else spr.setTextColor(TH.menu_item, TH.menu_bg);
     spr.drawString(quickMenuLabels[i], x + panelW / 2, rowY + 9);
   }
-  spr.setTextColor(GREY, DARK);
+  spr.setTextColor(TH.text_muted, TH.menu_bg);
   spr.drawString("Rotate: select   Press: open", x + panelW / 2, y + panelH - 8);
 }
 #include <WiFi.h>

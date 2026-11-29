@@ -23,7 +23,6 @@
 #include "FreqKeypad.h"
 #include "SpectrumScanner.h"
 #include "AllBandSpectrum.h"
-#include "AudioDisplayControl.h"
 #include "MultiSpectrumCapture.h"
 #include "src/ftx/FtxUi.h"
 #include "src/rtty/RttyUi.h"
@@ -124,7 +123,6 @@ LGFX_Sprite spr(&tft);
 SI4735_fixed rx;
 
 // Multi Spectrum owns its input state and capture path; decoder services are not used.
-AudioDisplayControl audioDisplayControl;
 static uint32_t multiSpectrumPreviousCpuMHz = 0;
 
 static void setMultiSpectrumCpuBoost(bool enabled)
@@ -699,9 +697,6 @@ bool processRssiSnr()
 void loop()
 {
   static bool decoderMenuLongPressHandled = false;
-  static uint8_t lastNonMultiSpectrumLayout = 5;
-  static bool audioVolumePopupOpen = false;
-  static bool multiSpectrumMenuOpen = false;
   uint32_t currentTime = millis();
   // Remember the last band and frequency used for frequency-dependent layout hints.
   static uint32_t lastBandplanDisplayFrequency = UINT32_MAX;
@@ -715,108 +710,23 @@ void loop()
   ButtonTracker::State pb1st = pb1.update(digitalRead(ENCODER_PUSH_BUTTON) == LOW);
   if(!pb1st.isPressed) decoderMenuLongPressHandled = false;
 
-  // Multi Spectrum uses a private capture path and leaves all decoder services untouched.
-  const bool multiSpectrumActive = audioDisplayControl.state().active;
-  if(!multiSpectrumActive && uiLayoutIdx != 9)
-    lastNonMultiSpectrumLayout = uiLayoutIdx;
-
-  // HOME temporarily opens the normal menu without surrendering Multi Spectrum.
-  // Restore layout index 9 as soon as the menu closes, even if a setting changed it.
-  if(multiSpectrumActive && multiSpectrumMenuOpen)
-  {
-    if(currentCmd == CMD_NONE)
-    {
-      uiLayoutIdx = 9;
-      multiSpectrumMenuOpen = false;
-      needRedraw = true;
-    }
-    else
-      uiLayoutIdx = 9;
-  }
-
-  if(uiLayoutIdx == 9 && !multiSpectrumActive && currentCmd == CMD_NONE)
+  // Neon Bars behaves like a normal radio layout; only its independent sampler is managed here.
+  if(uiLayoutIdx == 9 && !multiSpectrumCapture().active())
   {
     if(multiSpectrumCapture().begin())
-    {
       setMultiSpectrumCpuBoost(true);
-      audioDisplayControl.enter();
-    }
     else
     {
-      uiLayoutIdx = lastNonMultiSpectrumLayout;
+      uiLayoutIdx = 6;
+      prefsRequestSave(SAVE_SETTINGS, true);
       setMultiSpectrumCpuBoost(false);
       needRedraw = true;
     }
   }
-
-  if(audioDisplayControl.state().active)
+  else if(uiLayoutIdx != 9 && multiSpectrumCapture().active())
   {
-    if(currentCmd == CMD_VOLUME)
-      audioVolumePopupOpen = true;
-    else if(audioVolumePopupOpen)
-    {
-      audioVolumePopupOpen = false;
-      audioDisplayControl.volumePopupClosed();
-      needRedraw = true;
-    }
-
-    if(currentCmd == CMD_NONE)
-    {
-      if(pb1st.isLongPressed)
-        pb1st.isLongPressed = false;
-
-      // Selection mode owns the encoder; otherwise it remains the radio tuner.
-      const AudioDisplayControl::State inputState = audioDisplayControl.state();
-      if(encCount && inputState.selecting)
-      {
-        audioDisplayControl.rotate(encCount > 0 ? 1 : -1);
-        encCount = encCountAccel = 0;
-        needRedraw = true;
-        elapsedSleep = elapsedCommand = currentTime;
-      }
-
-      static uint32_t lastMultiSpectrumRedraw = 0;
-      if((currentTime - lastMultiSpectrumRedraw) >= 60)
-      {
-        lastMultiSpectrumRedraw = currentTime;
-        needRedraw = true;
-      }
-
-      if(pb1st.wasClicked || pb1st.wasShortPressed)
-      {
-        const AudioDisplayControl::Action action = audioDisplayControl.press();
-        pb1st.wasClicked = pb1st.wasShortPressed = false;
-        needRedraw = true;
-        elapsedSleep = elapsedCommand = currentTime;
-
-        if(action == AudioDisplayControl::Action::OPEN_MAIN_MENU)
-        {
-          multiSpectrumMenuOpen = true;
-          currentCmd = CMD_MENU;
-        }
-        else if(action == AudioDisplayControl::Action::OPEN_VOLUME_POPUP)
-        {
-          currentCmd = CMD_VOLUME;
-          audioVolumePopupOpen = true;
-        }
-        else if(action == AudioDisplayControl::Action::EXIT_TO_RADIO)
-        {
-          multiSpectrumMenuOpen = false;
-          multiSpectrumCapture().end();
-          setMultiSpectrumCpuBoost(false);
-          uiLayoutIdx = lastNonMultiSpectrumLayout;
-        }
-      }
-
-      // Consume the click that starts/activates the top bar. Rotation is
-      // consumed only while choosing a button or previewing a spectrum.
-      if(currentCmd == CMD_NONE)
-      {
-        if(audioDisplayControl.state().selecting)
-          encCount = encCountAccel = 0;
-        pb1st.wasClicked = pb1st.wasShortPressed = false;
-      }
-    }
+    multiSpectrumCapture().end();
+    setMultiSpectrumCpuBoost(false);
   }
 
   // Handle HF Bandmonitor exit immediately after sampling the physical button.

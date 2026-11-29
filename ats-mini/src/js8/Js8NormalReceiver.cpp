@@ -16,5 +16,12 @@ bool Js8NormalReceiver::receive(const int16_t* slotSamples, size_t sampleCount,
       slotSamples, sampleCount, result.acquisition.frameStart,
       search.firstToneHz, result.acquisition.frequencyOffsetHz,
       result.channelLlr, result.demodulation);
-  return result.softBitsReady;
+  if (!result.softBitsReady) return false;
+
+  // This is a CRC-gated hard-decision attempt only. It does not provide
+  // LDPC error correction; frames with hard-decision bit errors are rejected.
+  result.hardDecisionFrameChecked = Js8NormalFrame::decodeHardDecision(
+      result.channelLlr, Js8NormalDemod::kCodewordBits,
+      result.hardDecisionFrame);
+  return result.hardDecisionFrameChecked;
 }

@@ -1036,3 +1036,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Offizieller Matrix-Kommentar weist die LDPC-Paritätsmatrix als aus `ldpc_174_87_params.f90` übernommen und für C++ umgeordnet aus. Keine belegte MIT-Freigabe; daher weiterhin nicht übernehmen.
 - Offen: sechs eigenständige Frame-Parser, Callsign-/Grid-Format, Huffman, JSC-Dictionary, directed commands, checksummed long messages und mehrteilige Frame-Reassembly.
 - Kein Firmware-Build, kein Actions-Run, kein Flash, kein Hardwaretest und keine Funkinteroperabilität bestätigt. Geschützte Audio-/Decoderpfade unverändert.
+
+## JS8 – Frame-Typ-Klassifizierung korrigiert (29.11.2026)
+- Die Typkennung ist `000` Heartbeat, `001` Compound, `010` Compound Directed, `011` Directed. Daten verwenden nur das 2-Bit-Präfix: `10x` Huffman, `11x` JSC/komprimiert; Bit 3 ist Dateninhalt, nicht Teil eines 3-Bit-Typs.
+- `Js8NormalFrame::classify()` folgt nun dieser Regel. `Unknown=0xFF`; 111 wird korrekt als `11x`-Datenframe erkannt. `i3` bleibt separates Flagfeld: TX_FIRST=1, TX_LAST=2, TX_DATA=4.
+- Nur `Js8NormalFrame.h/.cpp` geändert; keine geschützten Bereiche. Noch nicht kompiliert oder mit externen Testvektoren geprüft.
+- Commit dieser Korrektur: `dfe67a68ddd12d84e118fc4c8e39be068f8de841`; Handoff-Update: `24b4d27b54486f65b71a7e088d89a6591cd5b0d9`.

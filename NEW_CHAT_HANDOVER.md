@@ -1064,3 +1064,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Python-Mathematikprüfung: 32.400 von 32.400 Werten round-trip; AA00=0, EM73=8583, RR99=32399; reservierte Grenzen abgewiesen. **Kein C++-Compile/Firmware-Build.**
 - Nur JS8-Dateien plus Handoff-Dokumentation geändert. Keine Änderungen an AudioCaptureService, FT8/FT4, CW, RTTY oder `main`; kein Actions-Run/Flash/Hardwaretest.
 - Nächster Schritt: unabhängig abgesicherte 50-Bit-Compound-Callsign-Dekodierung. Callsign-Pack/Unpack aus GPL-3.0-JS8Call nicht kopieren; erst Spezifikation/Herleitung lizenzsauber absichern.
+
+
+## JS8 – Maidenhead-Grid mit echtem Referenzframe verifiziert (2026-11-29)
+- Auf `development` wurde der Longitude-Orientierungsfehler im JS8-Grid-Codec behoben. JS8 speichert Longitude west-positiv; Maidenhead-Indizes laufen ostwärts. Decode verwendet daher `179 - packedLongitudeIndex`, Encode entsprechend `179 - maidenheadLongitudeIndex`.
+- Referenzframe `0x0a2fb3a3ee2ee6ea58` (i3=3) ergibt `value16=0xDD4B`, CQ gesetzt, Grid-Rohwert 23883. Ergebnis muss `EM73` sein. Der korrigierte Codec liefert `23883 → EM73` und `EM73 → 23883`.
+- 32.400/32.400 gültige Grid-Werte bestehen den erneuten mathematischen Roundtrip. Reservierter Bereich ab 32400 wird abgewiesen.
+- Code-Commit: `66a9bae693bf3e41168735046213263c544a401e`. Handoff-Commit: siehe aktueller Branch-HEAD.
+- Kein C++-Compile/Firmware-Build/Actions/Flash/Hardwaretest. Nächster Schritt bleibt die lizenzsaubere Recherche nach einer präzisen 50-Bit-Compound-Callsign-Spezifikation und unabhängigen Testvektoren. Keine GPL-Codeübernahme.

@@ -919,3 +919,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Neon Bars verwendet jetzt ebenfalls die originale `drawBattery()`-Routine mit echter Spannungsmessung und Ladeblitz. Das zuvor eigens gezeichnete einfache Akku-Symbol wurde entfernt.
 - Die anderen Layouts verwenden bereits die Originalroutine; TinyRadio ebenso. Es waren keine weiteren Fake-/Eigenbau-Akkusymbole zu ersetzen.
 - Commit `a9556515e238b6a048dee8d2ac0a75976f90c06c`; Build/Hardwaretest noch offen.
+
+
+## TEF6686 – Einheitbox-Fix (29.11.2026)
+- FM: MHz rechts unter WEB, MO/ST links bleibt.
+- Nicht-FM: kHz in der linken bisherigen MO/ST-Box; rechte Einheitbox wird nicht gezeichnet.
+- Frequenzzeile überlappt dadurch nicht mehr mit MHz.
+- Commit `5661c3cf386ee8bbd41f9a0d2daa27561bb59935`; Build/Hardwaretest offen.

@@ -237,7 +237,7 @@ bool consumeAbortPending();
 // Battery.c
 float batteryMonitor();
 uint8_t batteryPercentage();
-bool drawBattery(int x, int y);
+bool drawBattery(int x, int y, bool showVoltage = true);
 
 // Scan.c
 void scanRun(uint16_t centerFreq, uint16_t step);

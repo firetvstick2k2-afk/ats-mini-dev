@@ -994,3 +994,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Ausschließlich `ats-mini/src/js8/Js8AudioMonitor.h/.cpp` geändert. `AudioCaptureService.*`, `src/ftx/*`, CW und RTTY wurden nicht verändert. Kein zweiter ADC-Sampler und keine zusätzliche GPIO-Nutzung.
 - Noch nicht an einen JS8-Decoder-/UI-Ablauf angeschlossen; die neue API ist zunächst die zeitlich korrekte Capture-Grundlage. Es gibt weiterhin keinen vollständigen JS8-Decoder: Die interoperable LDPC(174,87)-Graph-/Generatorinformation und CRC-/Payload-Pipeline müssen MIT-kompatibel und unabhängig abgesichert werden. Keine GPL- oder maschinell aus JS8Call/WSJT-X abgeleiteten Tabellen übernehmen.
 - Kein Build, keine GitHub Action, kein Flash und kein Hardwaretest ausgeführt. FT8/FT4 bleibt unverändert und wird erst nach abgeschlossener JS8-Integration gemeinsam mit JS8 getestet.
+
+
+## JS8 Audio-Capture – Queue-Kontinuität nachgeschärft (2026-11-29)
+- Die UTC-Zeitstempel des bestehenden Capture-Dienstes werden blockweise aus `gettimeofday()` gebildet und können kleine Laufzeit-/Scheduler-Schwankungen enthalten. Deshalb wird die Sample-Kontinuität nicht mehr anhand einer engen UTC-Toleranz bewertet.
+- Jeder JS8-Callback erhält jetzt eine fortlaufende eigene Blocksequenz. Der JS8-Worker erkennt damit zuverlässig verworfene Queue-Blöcke und setzt den Waveform-Ring zurück, ohne bei normalen Zeitstempel-Schwankungen unnötig Frames zu verlieren.
+- Sequenzzugriffe sind getrennt und korrekt synchronisiert: Callback-Sequenz unter dem Metrics-Critical-Section, Worker-Sequenz unter dem Sample-Mutex; ein separates Valid-Flag behandelt auch den uint32-Überlauf.
+- Nur `Js8AudioMonitor.h/.cpp` geändert. Kein Eingriff in `AudioCaptureService.*` oder bestehende Decoder. Kein Build/Actions/Flash/Hardwaretest.

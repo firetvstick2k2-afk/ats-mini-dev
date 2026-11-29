@@ -1,9 +1,12 @@
 #include "Common.h"
 #include "Themes.h"
 #include "Draw.h"
+#include "AudioDisplayControl.h"
 #include "MultiSpectrumCapture.h"
 #include <stdio.h>
 #include <math.h>
+
+extern AudioDisplayControl audioDisplayControl;
 
 
 namespace {

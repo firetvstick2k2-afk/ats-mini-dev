@@ -114,7 +114,7 @@ bool Js8NormalFrame::encodeMaidenhead4(const char grid[4],
 bool Js8NormalFrame::decodeCompoundCallsign50(uint64_t packed,
                                                     char callsign[12]) {
   if (!callsign) return false;
-  callsign[0] = '\\0';
+  callsign[0] = '\0';
   if (packed >= kCompoundCallsign50Limit) return false;
 
   char encoded[11]{};
@@ -142,7 +142,7 @@ bool Js8NormalFrame::decodeCompoundCallsign50(uint64_t packed,
   for (size_t i = 0; i < sizeof(encoded); ++i) {
     if (encoded[i] != ' ') callsign[output++] = encoded[i];
   }
-  callsign[output] = '\\0';
+  callsign[output] = '\0';
   return output != 0u;
 }
 

@@ -831,3 +831,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Confirm protected paths remain unchanged in the final compare: ats-mini/src/ftx, ats-mini/src/cw, ats-mini/src/rtty, ats-mini/src/audio, including AudioCaptureService.
 - Current working branch remains development only. Never change main without the exact user instruction “Bitte Main überschreiben”.
 - Multi Spectrum is not yet declared stable. Hardware verification remains pending.
+
+## Multi Spectrum refinement – 2026-11-29
+- HOME now opens the main menu without exiting Multi Spectrum. When the menu/settings close back to the radio screen, layout index 9 is restored, preserving the selected Multi Spectrum view.
+- Ridge 3D now uses 12 more widely spaced history slices, taller peaks, signal-level color changes (cyan/yellow/red), and a slower history advance (one history row per three FFT frames).
+- With spectrum mode NONE, the lower half now uses the mirrored New UI S-meter geometry/response (19 paired segments, FM max RSSI 35, other modes 45) and the HJB/default moving frequency ruler with a fixed red tuned marker. The upper radio header remains unchanged.
+- Protected decoder UI/DSP/service files remain out of scope. No firmware compile, CI run, flash, or hardware test has been performed; validate on the target board before treating this revision as tested.

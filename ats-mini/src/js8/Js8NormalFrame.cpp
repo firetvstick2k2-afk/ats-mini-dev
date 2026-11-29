@@ -1,12 +1,33 @@
 #include "Js8NormalFrame.h"
 
 #include <math.h>
-#include <string.h>
 
 namespace {
 constexpr char kJs8Alphabet[] =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-+";
 static_assert(sizeof(kJs8Alphabet) == 65, "JS8 alphabet must contain 64 symbols");
+}
+
+Js8NormalFrame::FrameType
+Js8NormalFrame::classify(const uint8_t messageBits[72]) {
+  if (!messageBits) return FrameType::Unknown;
+  const uint8_t type = static_cast<uint8_t>(
+      (messageBits[0] << 2) | (messageBits[1] << 1) | messageBits[2]);
+  switch (type) {
+    case 0: return FrameType::Heartbeat;
+    case 1: return FrameType::CompoundCallsign;
+    case 2: return FrameType::CompoundDirected;
+    case 3: return FrameType::Directed;
+    case 4: return FrameType::DataHuffman;
+    case 6: return FrameType::DataCompressed;
+    default: return FrameType::Unknown;
+  }
+}
+
+bool Js8NormalFrame::isValidTransmissionFlags(uint8_t flags) {
+  // Bit 0: first frame; bit 1: last frame; bit 2: fast-mode data marker.
+  // NORMAL mode must not silently interpret the fast-data marker.
+  return flags <= 0x07u;
 }
 
 bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,
@@ -25,12 +46,19 @@ bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,
       hardBits, llrCount, result.payloadBits, result.flags);
   if (!result.crcValid) return true;
 
+  for (size_t i = 0; i < 72; ++i)
+    result.messageBits[i] = result.payloadBits[i];
+
+  result.frameType = classify(result.messageBits);
+
+  // Keep the existing alphabet representation for diagnostics and tests.
+  // This string is deliberately not exposed as decoded user text.
   for (size_t symbol = 0; symbol < kTextSymbols; ++symbol) {
     const size_t firstBit = symbol * 6u;
     uint8_t value = 0;
     for (size_t bit = 0; bit < 6; ++bit)
       value = static_cast<uint8_t>((value << 1) |
-                                   result.payloadBits[firstBit + bit]);
+                                   result.messageBits[firstBit + bit]);
     result.encodedText[symbol] = kJs8Alphabet[value];
   }
   result.encodedText[kTextSymbols] = '\0';

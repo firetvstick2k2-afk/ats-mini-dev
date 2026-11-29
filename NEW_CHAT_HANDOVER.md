@@ -889,3 +889,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Künstliche 2,4-fache Pegelverstärkung entfernt; pro breitem Balken wird das Maximum aus zwei benachbarten FFT-Bins genutzt, damit die ursprüngliche Ausschlaghöhe erhalten bleibt.
 - Attack/Release leicht verlangsamt (45/250 ms). Breite einfarbige Balken, orange/rote Peak-Ticks und Live-Refresh bleiben.
 - Commit: `5d3ec40383f5dccaa7026a5c4a973ce446263a08`. Noch kein neuer Build/Hardwaretest.
+
+
+## Neon Bars – kräftigere und breitere Balken, dynamischere Bewegung (29.11.2026)
+- Auf 24 Balken mit 11 px Breite umgestellt; jeder Balken bündelt 2–3 FFT-Bins per Maximalwert.
+- Sichtbare Pegelhöhe 3,6x skaliert, Attack/Release 28/145 ms: soll deutlich weiter nach oben ausschlagen und wieder lebendig, aber weniger hektisch als die erste Version reagieren.
+- Einfarbig Cyan, orange/rote Peak-Hold-Ticks bleiben. Commit `3950bdcf18ef4a729c67e9fb2a7ec264e3466769`.
+- Noch kein Build/Hardwaretest.

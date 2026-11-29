@@ -37,4 +37,7 @@ private:
 
 MultiSpectrumCapture& multiSpectrumCapture();
 
+// Central guard for decoder entry while a layout owns GPIO 11.
+inline bool decoderInputBlockedByLayout() { return multiSpectrumCapture().active(); }
+
 #endif

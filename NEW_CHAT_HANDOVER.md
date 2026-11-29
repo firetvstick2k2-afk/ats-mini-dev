@@ -874,3 +874,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Kopfbereich: Band- und Modulationsbox, gültige RDS-Uhr mittig, WLAN/Batterie rechts; Frequenz/Einheit links und RDS-PS rechts. Klassischer Equalizer mit farbigen Balken und orange/roten langsam fallenden Peak-Markierungen.
 - Capture-/CPU-Lifecycle folgt Layoutindex 9. Bei Capture-Fehler oder ungültigem gespeicherten Layout Rückfall auf TinyRadio (Index 6). Layoutauswahl wird beim Bestätigen gespeichert.
 - Keine Decoder- oder AudioCaptureService-Dateien geändert. Source-only; kein Build oder Hardwaretest.
+
+
+## Neon Bars – einfarbige breite Balken / Live-Aktualisierung (29.11.2026)
+- Vierfarbige Segmente entfernt; jetzt 32 kräftige, einfarbige Cyan-Balken mit 8 px Breite und erhöhter Pegelanzeige.
+- Orange/rote langsam fallende Peak-Hold-Striche bleiben erhalten.
+- Layout 9 aktualisiert den Equalizer im normalen Radiobildschirm etwa alle 33 ms (ca. 30 FPS), statt nur mit dem statischen 5-Sekunden-Refresh.
+- Decoder- und AudioCaptureService-Dateien nicht geändert.
+- Commits: `bc035f7fbcdd2ea121281267a408caded39500f2`, `374dae0aa86bac7d8984c76686c62d41130a626c`.
+- Source-only; Build/Hardwaretest noch offen.

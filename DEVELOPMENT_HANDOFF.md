@@ -1823,9 +1823,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 
 
 ## JS8 NORMAL – CRC-12-Grundlage ergänzt (2026-11-29)
-- Neue, vollständig isolierte Dateien `ats-mini/src/js8/Js8NormalCrc12.h/.cpp` implementieren die öffentlich dokumentierten JS8-CRC-12-Parameter: 75 Payload-Bits (72 Nachrichtenbits + 3 Flags), 13 angehängte Nullbits, Polynom `0xC06`, XOR-Ausgabe `42`.
+- Neue, vollständig isolierte Dateien `ats-mini/src/js8/Js8NormalCrc12.h/.cpp` implementieren die öffentlich dokumentierten JS8-CRC-12-Parameter: 75 Payload-Bits (72 Nachrichtenbits + 3 Flags), 13 Null-Paddingbits im 88-Bit-Eingabeblock, Polynom `0xC06`, XOR-Ausgabe `42`.
 - Die Hilfsfunktion extrahiert die 87 Informationsbits aus den Kanalpositionen 87–173 eines decodierten 174-Bit-Codeworts, prüft die CRC und liefert die drei Übertragungsflags. Sie enthält keine JS8Call-/WSJT-X-Quelltexte oder kopierten Tabellen.
 - Die C++-Implementierung wurde in einem separaten Host-Harness gegen `boost::augmented_crc<12, 0xC06>` geprüft: 1.000 deterministische Payload-Vektoren stimmen exakt überein; zusätzlich bestanden 1.000 systematische Extraktions-/CRC-Prüfungen. **Kein Firmware-Build** ausgeführt.
 - Die vorhandenen Makefile-Wildcards `src/js8/*.h` und `src/js8/*.cpp` nehmen die neuen Dateien automatisch auf; keine Makefile-Änderung nötig.
 - Die CRC-Hilfe ist noch nicht mit dem Receiver verbunden, weil der interoperable LDPC(174,87)-Graph weiterhin fehlt. Keine GPL- oder aus GPL-Quellen maschinell abgeleiteten Tabellen übernommen.
-- Kein Build, keine GitHub Action, kein Flash und kein Hardwaretest. FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.
+- Kein Firmware-Build, keine GitHub Action, kein Flash und kein Hardwaretest. FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.

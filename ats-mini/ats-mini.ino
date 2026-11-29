@@ -1268,6 +1268,17 @@ void loop()
 
   needRedraw |= statusTick(millis());
 
+  // Neon Bars is a live instrument: redraw it independently of the normal
+  // five-second idle refresh used by static radio layouts.
+  static uint32_t lastNeonBarsFrame = 0;
+  const uint32_t neonBarsNow = millis();
+  if(uiLayoutIdx == 9 && currentCmd == CMD_NONE &&
+     neonBarsNow - lastNeonBarsFrame >= 33)
+  {
+    lastNeonBarsFrame = neonBarsNow;
+    needRedraw = true;
+  }
+
   if(needRedraw) {
     drawScreen();
     // Statischer Rahmen und blaue Seiten des Eco-Wasserfalls beim Redraw

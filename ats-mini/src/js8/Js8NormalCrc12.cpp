@@ -8,15 +8,14 @@ bool Js8NormalCrc12::compute(const uint8_t* payloadBits, size_t bitCount,
     if (payloadBits[i] > 1) return false;
 
   // JS8 packs the 75 payload bits MSB-first into an 11-byte block.
-  // The final 13 bits of that block are zero padding. The augmented
-  // CRC then appends another 12 zero bits before applying XOR-out 42.
-  // This is the standard MSB-first CRC-12 recurrence for polynomial 0xC06.
+  // Its remaining 13 padding bits are zero. Boost's augmented CRC update
+  // performs the polynomial division directly over that 88-bit block.
   uint16_t crc = 0;
-  for (size_t i = 0; i < 100; ++i) {
-    const bool inputBit = i < kPayloadBits && payloadBits[i] != 0;
-    const bool feedback = ((crc & 0x0800u) != 0) ^ inputBit;
-    crc = static_cast<uint16_t>((crc << 1) & 0x0FFFu);
-    if (feedback) crc ^= 0x0C06u;
+  for (size_t i = 0; i < 88; ++i) {
+    const uint8_t inputBit = i < kPayloadBits ? payloadBits[i] : 0;
+    const bool topBit = (crc & 0x0800u) != 0;
+    crc = static_cast<uint16_t>(((crc << 1) | inputBit) & 0x0FFFu);
+    if (topBit) crc ^= 0x0C06u;
   }
   crcOut = static_cast<uint16_t>(crc ^ 42u);
   return true;

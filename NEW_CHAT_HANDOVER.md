@@ -902,3 +902,8 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Balken werden nun als einzelne 5-px-Cyan-Blöcke mit 2-px-Schwarzlücken gezeichnet – bewusst pixelig wie klassische digitale Equalizer.
 - Nur geringe Glättung (Attack 18 ms / Release 95 ms); kräftige Pegel und orange/rote Peak-Hold-Ticks bleiben.
 - Commit `a67086d732b6bca6e4eaf0dfac073f02896915e1`. Build/Hardwaretest noch offen.
+
+
+## Neon Bars – einheitliche Frequenzzeile (29.11.2026)
+- MHz und Sendername jetzt beide in `FreeSansBold12pt7b`, gleiche Baseline; Frequenz und obere Kästchen unverändert.
+- Commit `25cc50596fc1ea4a1d2a4f2ed139f8e96232c498`; noch kein Build/Hardwaretest.

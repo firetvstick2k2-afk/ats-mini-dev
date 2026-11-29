@@ -1718,3 +1718,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Hardwarefoto zeigte alle Kästchen bis zum oberen Anschlag gefüllt und eine durchgehende Peak-Markierung oben. Ursache war die zu starke Pegelverstärkung `visualGain = 3.6`; die Höhenbegrenzung kappte dadurch fast alle Bins bei `maxHeight`.
 - Verstärkung auf `1.5` reduziert. Blockstil (5 px Block / 2 px Lücke), 24 Balken à 11 px, Farbe, schnelle Attack/Release-Hüllkurve sowie orange/rote Peak-Hold-Markierungen bleiben unverändert.
 - Commit: `18a4ea2279b2402ca0256209535ac4a4918ff425`. Source-only; Firmware-Build und Hardwaretest stehen aus.
+
+
+## Neon Bars – originales Akku-/Ladesymbol übernommen (29.11.2026)
+- Das selbst gezeichnete vereinfachte Akku-Rechteck wurde aus `Layout-MultiSpectrum.cpp` entfernt.
+- Stattdessen wird `drawBattery(282, 3)` verwendet. Damit nutzt Neon Bars dieselbe hardwarebasierte Spannungsmessung und originale Ladeblitz-Anzeige wie die übrigen Layouts.
+- Prüfung aller Layout-Quelldateien: Clean, DABStyle, Decoder, Default, HJB, NewUI, SMeter und TEF6686 rufen bereits `drawBattery()` auf; TinyRadio ebenfalls. Keine weiteren selbst gezeichneten Akkuanzeigen gefunden.
+- Commit: `a9556515e238b6a048dee8d2ac0a75976f90c06c`. Firmware-Build/Hardwaretest ausstehend.

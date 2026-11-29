@@ -1117,11 +1117,15 @@ void loop()
       needRedraw |= decoderFrequencyBack();
       elapsedSleep = elapsedCommand = currentTime = millis();
     }
+    // Legacy global long-press display sleep is intentionally disabled.
+    // Keep this implementation commented out so it can be restored if needed.
+    /*
     else if(pb1st.isLongPressed && !decoderMenuLongPressHandled)
     {
       sleepOn(!sleepOn());
       elapsedSleep = elapsedCommand = currentTime = millis();
     }
+    */
     else if(currentCmd == CMD_FREQ_KEYPAD && (pb1st.wasClicked || pb1st.wasShortPressed))
     {
       clickFreqKeypad(true);

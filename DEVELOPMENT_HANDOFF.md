@@ -1887,3 +1887,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Die vorherige Roundtrip-Prüfung allein war nicht ausreichend, da Encoder und Decoder denselben Orientierungsfehler teilten. Nach Korrektur erneut 32.400/32.400 mathematische Roundtrips; 0..32399 gültig, 32400..32767 reserviert.
 - Geändert: ausschließlich `ats-mini/src/js8/Js8NormalFrame.cpp`. Kein C++-Compile, Firmware-Build, GitHub Actions, Flash oder Hardwaretest.
 - Nächster Schritt: prüfen, ob weitere unabhängig belegte Callsign-50-Bit-Vektoren/Spezifikationen verfügbar sind; erst danach Compound-Callsign-Decoder implementieren. Keine GPL-Implementierung oder daraus abgeleitete Tabellen übernehmen.
+
+
+## JS8 – 50-Bit-Compound-Callsign: Spezifikationslücke dokumentiert (2026-11-29)
+- Der offizielle JS8Call User Guide spezifiziert die 50-Bit-Länge und das 11-Zeichen-Positionsmuster `[@A-Z0-9/][A-Z0-9/][A-Z0-9/][/][A-Z0-9/][A-Z0-9/][A-Z0-9/][/][A-Z0-9/][A-Z0-9/][A-Z0-9/]`, aber nicht vollständig die numerische Zeichenabbildung, Stellenradices und Padding-/Normalisierungsregeln.
+- Öffentlich gefundene Detailbeschreibungen mit exakten Packtabellen weisen darauf hin, dass diese Werte aus der GPL-3.0-JS8Call-Referenzimplementierung generiert wurden. Diese Tabellen und Implementierungsdetails werden nicht übernommen.
+- Ein einzelner Heartbeat-Referenzframe bestätigt das bereits extrahierte 50-Bit-Rohfeld für KN4CRD, reicht aber nicht aus, um einen interoperablen allgemeinen Decoder zu spezifizieren.
+- Daher noch keine Compound-Callsign-Codeänderung. Nächster Schritt: eine unabhängige, lizenzkompatible Spezifikation oder mehrere veröffentlichte Testvektoren mit eindeutigem Rohwert/Callsign-Paar finden. Erst dann implementieren.

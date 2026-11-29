@@ -803,6 +803,36 @@ void loop()
 
   if(encCount && sleepOn() && sleepModeIdx==SLEEP_LOCKED) encCount = encCountAccel = 0;
 
+  // The Quick Menu is opened by a long press from the normal radio screen.
+  // It owns encoder/button input until an item is selected or the menu closes.
+  if(quickMenuIsActive())
+  {
+    if(encCount) { quickMenuRotate(encCount); needRedraw = true; encCount = encCountAccel = 0; }
+    if(pb1st.isLongPressed && !decoderMenuLongPressHandled)
+    {
+      decoderMenuLongPressHandled = true;
+      quickMenuClose();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+      needRedraw = true;
+    }
+    else if(pb1st.wasClicked || pb1st.wasShortPressed)
+    {
+      quickMenuSelect();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+    }
+    encCount = encCountAccel = 0;
+  }
+  else if(currentCmd == CMD_NONE && pb1st.isLongPressed && !decoderMenuLongPressHandled && !sleepOn())
+  {
+    decoderMenuLongPressHandled = true;
+    quickMenuOpen();
+    pb1st.wasClicked = pb1st.wasShortPressed = false;
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime = millis();
+  }
+
   if (encCount && pb1st.isPressed) pushAndRotate = true;
 
   if(!pb1st.isPressed && pushAndRotate)

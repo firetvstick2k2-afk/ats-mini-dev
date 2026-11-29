@@ -935,3 +935,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Decoder-DSP, Decoder-Services und `AudioCaptureService` wurden nicht geändert.
 - Vier Quelldateien geändert: `MultiSpectrumCapture.h`, `src/ftx/FtxUi.cpp`, `src/cw/CwUi.cpp`, `src/rtty/RttyUi.cpp`.
 - Source-only, Build/Hardwaretest offen. Kein Build automatisch gestartet.
+
+
+## Quick Menü – erste Implementierungsstufe (29.11.2026)
+- Long-Press auf dem normalen Radio-Bildschirm öffnet das zentrierte Quick-Menü als Overlay; Radio-Layout bleibt dahinter sichtbar.
+- Short-Press bleibt unverändert. Drehgeber wählt, Druck öffnet, Long-Press schließt das Menü.
+- Sechs Einträge: Decoder, Volume, Band, Modulation, Keypad, Settings.
+- Verknüpft mit vorhandenen UI-Commands/Ansichten; Keypad bleibt Vollbild.
+- Änderungen: `ats-mini/Draw.h`, `ats-mini/Draw.cpp`, `ats-mini/ats-mini.ino`.
+- Kein Build/Hardwaretest durchgeführt. Anzeige, Position, Auswahl und Eingabeverhalten sind noch am Gerät zu prüfen.

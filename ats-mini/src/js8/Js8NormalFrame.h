@@ -36,9 +36,10 @@ public:
   };
 
   struct CompoundFields {
+    // Keep this 50-bit field raw: compound-directed frames carry a base
+    // callsign plus a separate 4-character prefix/suffix representation.
+    // The heartbeat 50-bit full-compound-call decoder is not applicable here.
     uint64_t packedCallsign50 = 0;
-    bool callsignAvailable = false;
-    char callsign[12]{};
     uint16_t value16 = 0;
     uint8_t compoundCode3 = 0;
     bool isDirected = false;

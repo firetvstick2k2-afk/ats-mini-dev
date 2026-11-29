@@ -32,6 +32,7 @@ private:
   uint8_t bins_[kBinCount]{};
   uint8_t history_[kHistoryRows][kBinCount]{};
   size_t historyHead_ = 0;
+  uint8_t historyDivider_ = 0;
 };
 
 MultiSpectrumCapture& multiSpectrumCapture();

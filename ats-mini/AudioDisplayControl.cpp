@@ -68,8 +68,9 @@ AudioDisplayControl::Action AudioDisplayControl::press()
       return Action::NONE;
 
     case Button::EXIT:
-      exitToRadio();
-      return Action::EXIT_TO_RADIO;
+      // X only leaves the top-bar selection mode; Multi Spectrum stays active.
+      clearSelection();
+      return Action::NONE;
 
     case Button::COUNT:
     default:

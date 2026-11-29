@@ -1079,3 +1079,14 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Exakte Tabellen aus öffentlich auffindbaren Implementierungsanalysen stammen laut deren eigener Dokumentation aus maschineller Ableitung der GPL-3.0-Referenzquelle; diese werden nicht kopiert oder übernommen.
 - Der bekannte Heartbeat-Referenzframe liefert ein Rohfeld für KN4CRD, aber nur ein einzelnes Paar reicht nicht für einen robusten, interoperablen Decoder.
 - Noch keine Compound-Callsign-Codeänderung. Erst unabhängige Spezifikation oder mehrere geeignete Referenzvektoren finden; MIT-Lizenz des ATS-Projekts schützen.
+
+
+## JS8 – 50-Bit-Compound-Callsign-Decodierung mit Host-C++-Test (2026-11-29)
+- `Js8NormalFrame::decodeCompoundCallsign50(uint64_t,char[12])` ergänzt; HeartbeatFields liefert jetzt `callsignAvailable` und `callsign[12]`. Extraktion aus Heartbeat füllt das Callsign direkt.
+- Gemischte Radixpositionen: 39, 38, 38, 2, 38, 38, 38, 2, 38, 38, 38; Slash-Schalter an Position 3 und 7; Leerzeichen werden beim Ausgeben entfernt. Repräsentationslimit: 678255573605376 (exklusiv).
+- Veröffentlichter Referenzframe `0x0a2fb3a3ee2ee6ea58`, `i3=3`: 50-Bit-Call-Feld `358399795381724` / `0x145F6747DC5DC` → `KN4CRD`; Zusatzwert `0xDD4B` → CQ + Grid 23883 → `EM73`.
+- Zusätzliche selbst erzeugte Testwerte: `KN4CRD/P`, `@ALLCALL`; ungültige Obergrenzen zurückgewiesen.
+- Isolierter C++-Host-Harness mit g++ C++11, `-Wall -Wextra -Werror -pedantic` bestanden. Er prüfte Callsign-Decodierung und Heartbeat-Extraktion; kein vollständiger Repository-/Firmware-Build (CRC-/Hard-decision-Abhängigkeiten nicht im Harness getestet).
+- Code-Commit: `3edc8535e23e148d7f6eb0d4b458c29ad9ef5f45`; Handoff-Updates danach auf aktuellem `development`.
+- Weiterhin keine Builds/Actions/Flash/Hardwaretests. Keine geschützten Decoder-/Audio-Dateien geändert. MIT-Lizenz schützen; keine GPL-Implementierung oder Tabellen übernehmen.
+- Nächster Schritt: weitere unabhängige Compound-/Compound-Directed-Referenzvektoren suchen und Callsign-Decoder in die nächsten JS8-Parserstufen einbinden, sobald Interoperabilität ausreichend belegt ist.

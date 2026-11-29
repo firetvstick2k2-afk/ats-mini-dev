@@ -11,23 +11,35 @@ static_assert(sizeof(kJs8Alphabet) == 65, "JS8 alphabet must contain 64 symbols"
 Js8NormalFrame::FrameType
 Js8NormalFrame::classify(const uint8_t messageBits[72]) {
   if (!messageBits) return FrameType::Unknown;
-  const uint8_t type = static_cast<uint8_t>(
+
+  // JS8Call frame identifiers are 000..011 for control frames. Data
+  // identifiers use only the two most-significant bits: 10x = Huffman,
+  // 11x = compressed/JSC. The third bit is payload for data frames.
+  for (size_t i = 0; i < 3; ++i) {
+    if (messageBits[i] > 1u) return FrameType::Unknown;
+  }
+
+  const uint8_t prefix2 =
+      static_cast<uint8_t>((messageBits[0] << 1) | messageBits[1]);
+  if (messageBits[0] == 1u) {
+    return prefix2 == 2u ? FrameType::DataHuffman
+                         : FrameType::DataCompressed;
+  }
+
+  const uint8_t prefix3 = static_cast<uint8_t>(
       (messageBits[0] << 2) | (messageBits[1] << 1) | messageBits[2]);
-  switch (type) {
+  switch (prefix3) {
     case 0: return FrameType::Heartbeat;
     case 1: return FrameType::CompoundCallsign;
     case 2: return FrameType::CompoundDirected;
     case 3: return FrameType::Directed;
-    case 4: return FrameType::DataHuffman;
-    case 6: return FrameType::DataCompressed;
     default: return FrameType::Unknown;
   }
 }
 
 bool Js8NormalFrame::isValidTransmissionFlags(uint8_t flags) {
-  // Bit 0: first frame; bit 1: last frame; bit 2: fast-mode data marker.
-  // NORMAL mode must not silently interpret the fast-data marker.
-  return flags <= 0x07u;
+  // i3 is a separate 3-bit field: TX_FIRST, TX_LAST, TX_DATA.
+  return (flags & static_cast<uint8_t>(~0x07u)) == 0u;
 }
 
 bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,

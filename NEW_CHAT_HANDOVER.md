@@ -858,3 +858,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Die Balken verwenden wieder die unverfälschten Live-Binwerte (keine zusätzliche Glättung), sind 4 Pixel breit und über die gesamte Plotbreite von 304 Pixeln verteilt. Die nutzbare Höhe wurde von 94 auf 100 Pixel erweitert.
 - Nur `ats-mini/Layout-MultiSpectrum.cpp` geändert; keine Decoder-/AudioCapture-Dateien angefasst. Commit: `639cd5b1e1b28a3393f14dbd3a6792a5b10e8976`.
 - Source change only. Noch kein Firmware-Build oder Hardware-Nachtest. Nutzer startet den nächsten Build und prüft besonders den sichtbaren Peak-Nachlauf, Farben, Balkendicke und Flächennutzung.
+
+
+## Neon Bars – EQ-artige Dynamik (29.11.2026)
+- Pro Frequenz-Bin besitzt Neon Bars jetzt eine eigene geglättete Live-Hüllkurve: schneller Anstieg (Attack ca. 35 ms), weicher/langsamer Rückgang (Release ca. 220 ms). Dadurch reagieren Balken auf Sprache/Transienten zügig, fallen in Sprachpausen aber geschmeidiger zurück.
+- Die separate orange/rote Peak-Halteanzeige bleibt erhalten und fällt weiterhin deutlich langsamer (ein Pixel je ca. 45 ms); der Live-Balken kann sie wieder einholen/überholen.
+- Originale Segmentfarben, 4-Pixel-Balken, volle Plotbreite und 100-Pixel-Höhe bleiben erhalten. Nur Neon Bars wurde geändert.
+- Commits: `654b2944ff73336eff32b60a7368e2db595837f5` (EQ-Hüllkurve), `20f535c2ca231fdecf16912af94ded09d8ebe704` (explizites math.h).
+- Source-only. Kein Firmware-Build oder Hardwaretest durch den Assistenten. Nutzer prüft beim nächsten Build Sprachdynamik, Pausen, Peak-Nachlauf und CPU-/Renderstabilität.

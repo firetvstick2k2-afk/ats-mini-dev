@@ -1732,3 +1732,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Alle Nicht-FM-Modi: kHz-Box sitzt links in der bisherigen MO/ST-Box; die separate Einheitbox rechts entfällt.
 - Damit überlappt MHz nicht mehr den Dezimal-Frequenzanteil (.xx); bei HF/AM/SSB steht kHz passend beim .000-Suffix.
 - Nur `Layout-TEF6686.cpp` geändert. Commit `5661c3cf386ee8bbd41f9a0d2daa27561bb59935`. Build/Hardwaretest ausstehend.
+
+
+## Decoder-Schutz bei GPIO-11-Konflikt mit Multi-Spectrum (29.11.2026)
+- Beim Versuch, FT8, FT4, CW oder RTTY direkt aus einem aktiven Multi-Spectrum-/Neon-Bars-Layout zu starten, wird der Decoder-Einstieg jetzt blockiert.
+- Hinweis auf dem Display: **“Please change layout first”** / **“GPIO 11 is used by Multi-Spectrum”**.
+- Gemeinsame Prüffunktion `decoderInputBlockedByLayout()` in `MultiSpectrumCapture.h`; die vier Decoder-Einstiege prüfen sie vor Netzwerk-, Audio- oder Decoder-Initialisierung.
+- Damit bleiben `AudioCaptureService`, Decoder-Services und DSP unverändert. Für weitere Layouts mit gemeinsam genutztem GPIO kann die zentrale Prüffunktion erweitert werden.
+- Geändert: `MultiSpectrumCapture.h`, `src/ftx/FtxUi.cpp`, `src/cw/CwUi.cpp`, `src/rtty/RttyUi.cpp`.
+- Source-only; kein Build und kein Hardwaretest in dieser Änderung. Erst nach Nutzerfreigabe bauen.

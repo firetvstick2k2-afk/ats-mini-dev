@@ -90,7 +90,8 @@ void drawFrequencyAndStation()
   spr.setTextColor(kWhite);
   spr.drawString(frequency, 6, 76);
   const int unitX = 8 + spr.textWidth(frequency, &lgfx::fonts::Orbitron_Light_24) + 7;
-  spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
+  // Unit and station label share one font size and baseline for a balanced second row.
+  spr.setFont(&lgfx::fonts::FreeSansBold12pt7b);
   spr.setTextDatum(BL_DATUM);
   spr.setTextColor(kCyan);
   spr.drawString(unit, unitX, 76);
@@ -98,7 +99,7 @@ void drawFrequencyAndStation()
   const char* station = getStationName();
   if(station && *station)
   {
-    spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
+    spr.setFont(&lgfx::fonts::FreeSansBold12pt7b);
     spr.setTextDatum(BR_DATUM);
     spr.setTextColor(kWhite);
     spr.drawString(station, 314, 76);

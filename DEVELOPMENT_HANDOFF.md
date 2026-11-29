@@ -1862,3 +1862,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - `decodeHardDecision()` füllt diese Felder nur nach erfolgreicher CRC-Prüfung und nur bei Frame-Typ Heartbeat. Die bisherige 12-Zeichen-Darstellung bleibt Diagnosematerial.
 - Feldaufteilung mit öffentlichem JS8-Protokollmaterial abgeglichen; die User-Guide-Übersicht bestätigt Heartbeat-Typ, Compound Callsign und Grid. Keine GPL-Implementierung oder Tabellen übernommen.
 - Nur `src/js8/Js8NormalFrame.h/.cpp` geändert. Noch kein C++-Compile, Host-Testvektor oder Firmware-Build für diesen Schritt; keine Funkinteroperabilität behauptet.
+
+## JS8 – Callsign-/Grid-Formatprüfung (29.11.2026)
+- Aktueller JS8Call User Guide bestätigt: Heartbeat besteht aus Heartbeat/CQ-Typ, zusammengesetztem Callsign und Grid. Compound Callsigns verwenden ein 50-Bit-Feld für bis zu 11 Zeichen im Format `[@A-Z0-9/][A-Z0-9/][A-Z0-9/][/][A-Z0-9/][A-Z0-9/][A-Z0-9/][/][A-Z0-9/][A-Z0-9/][A-Z0-9/]`. Maidenhead-Grids werden mit 15 Bit übertragen.
+- Wichtig: Der 16-Bit-Rohwert im Heartbeat ist nicht pauschal als numerischer SNR-/PWR-Wert zu interpretieren. Die offizielle Übersicht ordnet dem Heartbeat den Gridwert zu; Grid-/SNR-/PWR-Sonderwerte gehören abhängig vom Frame-Typ in andere Compound-Teilframes. Das bestehende `value16`, `isCq` und `grid15` bleiben daher zunächst unveränderte Roh-/Bitfeldansichten, bis sämtliche Sonderwerte sauber spezifiziert sind.
+- Die ältere Beschreibung weiter oben, nach der die Typen `100` und `110` als einzelne Typen gelten und `101/111` unbekannt seien, ist überholt. Maßgeblich ist die spätere Korrektur: `10x` = Huffman, `11x` = JSC/komprimiert.
+- Die veröffentlichte JS8Call-Implementierung steht unter GPL-3.0. Die dortige konkrete Callsign-Pack-/Unpack-Implementierung wird nicht übernommen. Für die ATS-MIT-Version wird nur auf Basis ausreichend detaillierter, unabhängig nutzbarer Protokollspezifikationen bzw. eigener mathematischer Herleitung weitergearbeitet; keine GPL-Code- oder Tabellenableitung.
+- Quellen: offizieller JS8Call User Guide (Callsings/Grids/Heartbeat und Lizenzhinweis); WSJT-X User Guide (15-Bit-/32.400-Werte-Grundlage für 4-stellige Maidenhead-Grids). Die unabhängige technische Analyse dient nur als Gegenprüfung, nicht als Lizenzfreigabe.
+- Keine Firmware-Dateien geändert. Kein Build, Actions-Run, Flash oder Hardwaretest.

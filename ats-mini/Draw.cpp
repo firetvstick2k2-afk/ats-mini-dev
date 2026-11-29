@@ -13,6 +13,62 @@
 #include "FreqKeypad.h" // <--- Eingebundenes Keypad-Modul
 #include "SpectrumScanner.h"
 #include "AllBandSpectrum.h"
+
+// Quick Menu state is kept separate from the radio command state so the
+// selected radio layout remains visible behind the centered overlay.
+static bool quickMenuActive = false;
+static uint8_t quickMenuSelection = 0;
+static const char *quickMenuLabels[] = {"Decoder", "Volume", "Band", "Modulation", "Keypad", "Settings"};
+static constexpr uint8_t QUICK_MENU_ITEMS = sizeof(quickMenuLabels) / sizeof(quickMenuLabels[0]);
+
+void quickMenuOpen() { quickMenuActive = true; quickMenuSelection = 0; }
+bool quickMenuIsActive() { return quickMenuActive; }
+void quickMenuRotate(int16_t steps)
+{
+  while(steps > 0) { quickMenuSelection = (quickMenuSelection + 1) % QUICK_MENU_ITEMS; --steps; }
+  while(steps < 0) { quickMenuSelection = (quickMenuSelection + QUICK_MENU_ITEMS - 1) % QUICK_MENU_ITEMS; ++steps; }
+}
+void quickMenuClose() { quickMenuActive = false; }
+void quickMenuSelect()
+{
+  quickMenuActive = false;
+  switch(quickMenuSelection)
+  {
+    case 0: currentCmd = CMD_DECODER_MENU; break;
+    case 1: currentCmd = CMD_VOLUME; break;
+    case 2: currentCmd = CMD_BAND; break;
+    case 3: currentCmd = CMD_MODE; break;
+    case 4: currentCmd = CMD_FREQ_KEYPAD; freqKeypadReset(); break;
+    case 5: currentCmd = CMD_SETTINGS; break;
+  }
+}
+
+static void drawQuickMenuOverlay()
+{
+  if(!quickMenuActive) return;
+  const int panelW = 224, panelH = 154;
+  const int x = (spr.width() - panelW) / 2;
+  const int y = (spr.height() - panelH) / 2;
+  spr.fillRoundRect(x, y, panelW, panelH, 10, DARK);
+  spr.drawRoundRect(x, y, panelW, panelH, 10, WHITE);
+  spr.setTextDatum(MC_DATUM);
+  spr.setFont(&lgfx::fonts::Font0);
+  spr.setTextColor(WHITE, DARK);
+  spr.drawString("QUICK MENU", x + panelW / 2, y + 13);
+  for(uint8_t i = 0; i < QUICK_MENU_ITEMS; ++i)
+  {
+    const int rowY = y + 27 + i * 20;
+    if(i == quickMenuSelection)
+    {
+      spr.fillRoundRect(x + 8, rowY, panelW - 16, 19, 4, BLUE);
+      spr.setTextColor(WHITE, BLUE);
+    }
+    else spr.setTextColor(GREY, DARK);
+    spr.drawString(quickMenuLabels[i], x + panelW / 2, rowY + 9);
+  }
+  spr.setTextColor(GREY, DARK);
+  spr.drawString("Rotate: select   Press: open", x + panelW / 2, y + panelH - 8);
+}
 #include <WiFi.h>
 
 // Layout-Prototypen
@@ -980,5 +1036,6 @@ void drawScreen()
 
   drawStatusOverlay();
   if(currentCmd == CMD_WIFI_INFO) drawWiFiInfoOverlay();
+  drawQuickMenuOverlay();
   spr.pushSprite(0, 0);
 }

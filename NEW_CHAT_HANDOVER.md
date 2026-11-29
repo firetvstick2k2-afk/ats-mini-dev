@@ -907,3 +907,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 ## Neon Bars – einheitliche Frequenzzeile (29.11.2026)
 - MHz und Sendername jetzt beide in `FreeSansBold12pt7b`, gleiche Baseline; Frequenz und obere Kästchen unverändert.
 - Commit `25cc50596fc1ea4a1d2a4f2ed139f8e96232c498`; noch kein Build/Hardwaretest.
+
+
+## Neon Bars – kein Festkleben am oberen Anschlag (29.11.2026)
+- Foto zeigte Pegel-Sättigung: alle Balken und Peak-Ticks am Maximalwert. Ursache war visuelle Verstärkung 3,6 mit anschließender Höhenbegrenzung.
+- `visualGain` auf 1,5 reduziert; Retro-Kästchen, Breite, schnelle Reaktion und Peak-Hold-Stil bleiben erhalten.
+- Commit `18a4ea2279b2402ca0256209535ac4a4918ff425`; Build/Hardwaretest offen.

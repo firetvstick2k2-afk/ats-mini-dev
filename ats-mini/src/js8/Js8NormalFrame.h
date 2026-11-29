@@ -9,19 +9,35 @@
 class Js8NormalFrame {
 public:
   static constexpr size_t kTextSymbols = 12;
+  static constexpr uint8_t kTxFirst = 0x01;
+  static constexpr uint8_t kTxLast = 0x02;
+  static constexpr uint8_t kTxData = 0x04;
+
+  enum class FrameType : uint8_t {
+    Heartbeat = 0,
+    CompoundCallsign = 1,
+    CompoundDirected = 2,
+    Directed = 3,
+    DataHuffman = 4,
+    DataCompressed = 6,
+    Unknown = 7
+  };
 
   struct Result {
     bool crcValid = false;
     bool fecApplied = false;
     uint8_t flags = 0;
+    FrameType frameType = FrameType::Unknown;
     uint8_t payloadBits[Js8NormalCrc12::kPayloadBits]{};
+    uint8_t messageBits[72]{};
     char encodedText[kTextSymbols + 1]{};
   };
 
-  // Converts soft bits to hard decisions using the receiver's convention
-  // (positive LLR favors zero), verifies the JS8 CRC, and formats the 72-bit
-  // message field as twelve 6-bit JS8 alphabet symbols.
-  // Returns false only for invalid input. A CRC failure is a valid no-frame result.
+  // Decodes transport bits only. The twelve 6-bit alphabet symbols are a
+  // printable representation of msg72, not the final user message text.
   static bool decodeHardDecision(const float* channelLlr, size_t llrCount,
                                  Result& result);
+
+  static FrameType classify(const uint8_t messageBits[72]);
+  static bool isValidTransmissionFlags(uint8_t flags);
 };

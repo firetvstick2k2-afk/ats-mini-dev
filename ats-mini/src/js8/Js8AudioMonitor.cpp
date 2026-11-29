@@ -10,7 +10,6 @@ constexpr UBaseType_t kWorkerPriority = 1;
 constexpr BaseType_t kWorkerCore = 1;
 constexpr uint32_t kPublishSamples = 4000;
 constexpr int64_t kSamplePeriodMicros = 1000000LL / AudioCaptureService::kSampleRate;
-constexpr int64_t kBlockContinuityToleranceMicros = 3000LL;
 constexpr int64_t kNormalStartDelayMicros = 500000LL;
 }
 
@@ -58,7 +57,8 @@ bool Js8AudioMonitor::begin(AudioCaptureService& capture) {
   sampleWrite_ = 0;
   sampleCount_ = 0;
   ringStartUtcMicros_ = 0;
-  expectedNextBlockUtcMicros_ = 0;
+  callbackSequence_ = 0;
+  expectedWorkerSequence_ = 0;
   xSemaphoreGive(sampleMutex_);
   active_ = true;
   if (!capture.subscribe(this, onAudioSamples)) {
@@ -137,6 +137,9 @@ void Js8AudioMonitor::onAudioSamples(void* context, const int16_t* samples,
   block.count = static_cast<uint8_t>(count);
   block.utcStartMicros = utcStartMicros;
   portENTER_CRITICAL(&self->metricsMux_);
+  block.sequence = ++self->callbackSequence_;
+  portEXIT_CRITICAL(&self->metricsMux_);
+  portENTER_CRITICAL(&self->metricsMux_);
   ++self->callbackBlocks_;
   portEXIT_CRITICAL(&self->metricsMux_);
   if (xQueueSend(self->queue_, &block, 0) != pdTRUE) {
@@ -161,16 +164,13 @@ void Js8AudioMonitor::workerTask() {
 void Js8AudioMonitor::processBlock(const AudioBlock& block) {
   if (!active_ || !block.count || !sampleRing_ || block.utcStartMicros <= 0) return;
   xSemaphoreTake(sampleMutex_, portMAX_DELAY);
-  if (expectedNextBlockUtcMicros_ &&
-      (block.utcStartMicros - expectedNextBlockUtcMicros_ > kBlockContinuityToleranceMicros ||
-       expectedNextBlockUtcMicros_ - block.utcStartMicros > kBlockContinuityToleranceMicros)) {
+  if (expectedWorkerSequence_ && block.sequence != expectedWorkerSequence_) {
     // A dropped/late block breaks waveform continuity; never join samples across a gap.
     sampleWrite_ = 0;
     sampleCount_ = 0;
     ringStartUtcMicros_ = 0;
   }
-  expectedNextBlockUtcMicros_ = block.utcStartMicros +
-      static_cast<int64_t>(block.count) * kSamplePeriodMicros;
+  expectedWorkerSequence_ = block.sequence + 1;
   for (size_t i = 0; i < block.count; ++i) {
     const int16_t sample = block.samples[i];
     const int64_t sampleUtcMicros = block.utcStartMicros +

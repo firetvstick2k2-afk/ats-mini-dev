@@ -1788,3 +1788,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Kleine Thread-Sicherheitskorrektur im JS8-Audiomonitor: Zähler-/Snapshot-Metriken werden synchronisiert gelesen und geschrieben.
 - Weiterhin keine UI-/Menüintegration und kein Nachrichten-Decodierer. Keine Änderung an FT8, AudioCaptureService, CW oder RTTY.
 - Kein Build, Actions-Run oder Hardwaretest gestartet.
+
+
+## JS8 – Soft-Demodulation und generischer FEC-Kern (29.11.2026)
+- Ergänzt: `Js8NormalDemod.h/.cpp` für 58 NORMAL-Datensymbole und 174 Soft-Bit-LLRs. Die Implementierung wurde eigenständig geschrieben; keine GPL-Dateien oder -Tabellen übernommen.
+- Ergänzt: `Js8SparseLdpc.h/.cpp`, ein generischer normalisierter Min-Sum-Decoder für eine vom Aufrufer bereitgestellte Sparse-Parity-Check-Graphstruktur. Er enthält ausdrücklich keine JS8-spezifische LDPC-Matrix, Permutation oder Protokolltabelle.
+- Damit sind Audioaufnahme, NORMAL-Pilotmetrik, begrenzte Akquisition und generische Soft-/FEC-Verarbeitung als getrennte JS8-Module vorhanden. Die interoperable JS8-Matrix-/Bitreihenfolge und CRC-/Payload-Decodierung bleiben offen, bis eine MIT-kompatible Spezifikation oder ausdrückliche Lizenzfreigabe vorliegt.
+- Kein Build, Actions-Run oder Hardwaretest. FT8 und AudioCaptureService weiterhin unverändert.

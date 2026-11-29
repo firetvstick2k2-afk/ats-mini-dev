@@ -977,3 +977,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Sucht nur eine begrenzte Anzahl Kandidaten und meldet ausdrücklich nur Synchronisationskandidaten; kein Text wird ohne gültige FEC-/CRC-Decodierung ausgegeben.
 - JS8-Monitor-Metrikzugriffe zusätzlich synchronisiert.
 - Noch keine UI und kein vollständiger Nachrichten-Decoder. Keine Änderungen an FT8 oder AudioCaptureService. Kein Build/Hardwaretest.
+
+
+## JS8 – Softbits und generischer LDPC-Kern (29.11.2026)
+- `Js8NormalDemod.h/.cpp`: unabhängige NORMAL-8-FSK-Auswertung in 174 Soft-Bit-LLRs.
+- `Js8SparseLdpc.h/.cpp`: generischer normalisierter Min-Sum-Decoder mit caller-supplied Sparse-Graph; keine JS8-Matrix oder JS8-Tabelle enthalten.
+- Noch offen: rechtmäßig belegte interoperable JS8-Parity-Check-Matrix/Permutation sowie CRC-/Payload-Decoder. Ohne diese werden keine echten JS8-Nachrichten veröffentlicht.
+- Kein Build/Hardwaretest; FT8 und AudioCaptureService unangetastet.

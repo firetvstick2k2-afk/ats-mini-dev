@@ -122,6 +122,10 @@ void drawNeonBars(const uint8_t* bins)
   static bool envelopeInitialized = false;
   static uint32_t lastEnvelopeUpdate = 0;
 
+  // Retain the slow-falling orange/red peak markers above the live bars.
+  static uint8_t heldPeaks[MultiSpectrumCapture::kBinCount]{};
+  static uint32_t lastPeakDecay = 0;
+
   const uint32_t now = millis();
 
   if(!envelopeInitialized)
@@ -130,6 +134,7 @@ void drawNeonBars(const uint8_t* bins)
       liveLevels[bin] = bins[bin];
     envelopeInitialized = true;
     lastEnvelopeUpdate = now;
+    lastPeakDecay = now;
   }
 
   uint32_t elapsed = now - lastEnvelopeUpdate;
@@ -140,6 +145,18 @@ void drawNeonBars(const uint8_t* bins)
   const float attack = 1.0f - expf(-dt / attackMs);
   const float release = 1.0f - expf(-dt / releaseMs);
 
+  if(now - lastPeakDecay >= 45)
+  {
+    const uint32_t decaySteps = (now - lastPeakDecay) / 45;
+    lastPeakDecay += decaySteps * 45;
+    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
+    {
+      const uint32_t drop = decaySteps > 255 ? 255 : decaySteps;
+      heldPeaks[bin] = heldPeaks[bin] > drop ?
+        static_cast<uint8_t>(heldPeaks[bin] - drop) : 0;
+    }
+  }
+
   const uint16_t bands[] = {0x001F, 0x07FF, 0x05B6, 0x07E0};
   for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
   {
@@ -149,6 +166,8 @@ void drawNeonBars(const uint8_t* bins)
 
     int height = static_cast<int>(liveLevels[bin] * maxHeight / 255.0f + 0.5f);
     height = constrain(height, 0, maxHeight);
+    if(height > heldPeaks[bin])
+      heldPeaks[bin] = static_cast<uint8_t>(height);
 
     const int x = left + static_cast<int>(bin) * (plotWidth - barWidth) /
       static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
@@ -163,7 +182,11 @@ void drawNeonBars(const uint8_t* bins)
       remaining -= segment;
     }
 
-
+    // Thin orange/red peak tick with a deliberately slow fall.
+    const int peakHeight = heldPeaks[bin];
+    if(peakHeight >= 15)
+      spr.fillRect(x, baseline - peakHeight, barWidth, 3,
+        peakHeight >= 48 ? 0xF800 : 0xFD20);
   }
 }
 

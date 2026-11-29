@@ -57,6 +57,7 @@ private:
   int64_t ringStartUtcMicros_ = 0;
   uint32_t callbackSequence_ = 0;
   uint32_t expectedWorkerSequence_ = 0;
+  bool expectedWorkerSequenceValid_ = false;
   volatile bool active_ = false;
   bool initialized_ = false;
 

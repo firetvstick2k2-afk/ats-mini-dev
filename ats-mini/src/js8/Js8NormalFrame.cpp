@@ -54,6 +54,45 @@ bool Js8NormalFrame::isValidTransmissionFlags(uint8_t flags) {
   return (flags & static_cast<uint8_t>(~0x07u)) == 0u;
 }
 
+bool Js8NormalFrame::decodeMaidenhead4(uint16_t value, char grid[5]) {
+  if (!grid) return false;
+  grid[0] = '\0';
+  if (value >= 32400u) return false;
+
+  const uint16_t longitudeIndex = value / 180u;
+  const uint16_t latitudeIndex = value % 180u;
+  grid[0] = static_cast<char>('A' + longitudeIndex / 10u);
+  grid[1] = static_cast<char>('A' + latitudeIndex / 10u);
+  grid[2] = static_cast<char>('0' + longitudeIndex % 10u);
+  grid[3] = static_cast<char>('0' + latitudeIndex % 10u);
+  grid[4] = '\0';
+  return true;
+}
+
+bool Js8NormalFrame::encodeMaidenhead4(const char grid[4],
+                                       uint16_t& value) {
+  value = 0;
+  if (!grid) return false;
+
+  const char lonField = grid[0];
+  const char latField = grid[1];
+  const char lonSquare = grid[2];
+  const char latSquare = grid[3];
+  if (lonField < 'A' || lonField > 'R' ||
+      latField < 'A' || latField > 'R' ||
+      lonSquare < '0' || lonSquare > '9' ||
+      latSquare < '0' || latSquare > '9') {
+    return false;
+  }
+
+  const uint16_t longitudeIndex =
+      static_cast<uint16_t>((lonField - 'A') * 10 + (lonSquare - '0'));
+  const uint16_t latitudeIndex =
+      static_cast<uint16_t>((latField - 'A') * 10 + (latSquare - '0'));
+  value = static_cast<uint16_t>(longitudeIndex * 180u + latitudeIndex);
+  return value < 32400u;
+}
+
 bool Js8NormalFrame::extractHeartbeat(const uint8_t messageBits[72],
                                       HeartbeatFields& fields) {
   fields = HeartbeatFields{};
@@ -72,6 +111,7 @@ bool Js8NormalFrame::extractHeartbeat(const uint8_t messageBits[72],
   fields.value16 = static_cast<uint16_t>(value);
   fields.isCq = (fields.value16 & 0x8000u) != 0u;
   fields.grid15 = static_cast<uint16_t>(fields.value16 & 0x7FFFu);
+  fields.gridAvailable = decodeMaidenhead4(fields.grid15, fields.grid);
   fields.heartbeatCode3 = static_cast<uint8_t>(heartbeatCode);
   return true;
 }

@@ -118,7 +118,7 @@ void drawNeonBars(const uint8_t* bins)
   constexpr size_t visibleBars = 24;
   constexpr float attackMs = 18.0f;
   constexpr float releaseMs = 95.0f;
-  constexpr float visualGain = 3.6f;
+  constexpr float visualGain = 1.5f;
 
   static float liveLevels[visibleBars]{};
   static bool envelopeInitialized = false;

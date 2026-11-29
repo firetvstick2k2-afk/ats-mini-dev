@@ -135,7 +135,9 @@ void Js8AudioMonitor::processBlock(const AudioBlock& block) {
     ++windowSamples_;
   }
   xSemaphoreGive(sampleMutex_);
+  portENTER_CRITICAL(&metricsMux_);
   ++processedBlocks_;
+  portEXIT_CRITICAL(&metricsMux_);
   if (windowSamples_ >= kPublishSamples) publishMetrics();
 }
 
@@ -147,7 +149,9 @@ void Js8AudioMonitor::publishMetrics() {
   Metrics next{};
   next.valid = true;
   next.processedBlocks = processedBlocks_;
+  xSemaphoreTake(sampleMutex_, portMAX_DELAY);
   next.snapshotSamples = static_cast<uint32_t>(sampleCount_);
+  xSemaphoreGive(sampleMutex_);
   next.adcMin = windowMin_;
   next.adcMax = windowMax_;
   next.adcMean = static_cast<float>(mean);

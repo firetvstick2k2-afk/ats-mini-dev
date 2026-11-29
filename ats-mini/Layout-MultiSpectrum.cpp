@@ -111,22 +111,30 @@ void drawNeonBars(const uint8_t* bins)
   constexpr int plotWidth = 304;
   constexpr int baseline = 168;
   constexpr int maxHeight = 84;
-  constexpr int barWidth = 8;
-  constexpr size_t visibleBars = MultiSpectrumCapture::kBinCount / 2;
-  constexpr float attackMs = 45.0f;
-  constexpr float releaseMs = 250.0f;
+  constexpr int barWidth = 11;
+  constexpr size_t visibleBars = 24;
+  constexpr float attackMs = 28.0f;
+  constexpr float releaseMs = 145.0f;
+  constexpr float visualGain = 3.6f;
 
-  static float liveLevels[MultiSpectrumCapture::kBinCount]{};
+  static float liveLevels[visibleBars]{};
   static bool envelopeInitialized = false;
   static uint32_t lastEnvelopeUpdate = 0;
-  static uint8_t heldPeaks[MultiSpectrumCapture::kBinCount]{};
+  static uint8_t heldPeaks[visibleBars]{};
   static uint32_t lastPeakDecay = 0;
 
   const uint32_t now = millis();
   if(!envelopeInitialized)
   {
-    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
-      liveLevels[bin] = bins[bin];
+    for(size_t bar = 0; bar < visibleBars; ++bar)
+    {
+      const size_t firstBin = bar * MultiSpectrumCapture::kBinCount / visibleBars;
+      const size_t lastBin = (bar + 1) * MultiSpectrumCapture::kBinCount / visibleBars;
+      uint8_t peak = 0;
+      for(size_t bin = firstBin; bin < lastBin; ++bin)
+        if(bins[bin] > peak) peak = bins[bin];
+      liveLevels[bar] = peak;
+    }
     envelopeInitialized = true;
     lastEnvelopeUpdate = now;
     lastPeakDecay = now;
@@ -139,38 +147,43 @@ void drawNeonBars(const uint8_t* bins)
   const float attack = 1.0f - expf(-dt / attackMs);
   const float release = 1.0f - expf(-dt / releaseMs);
 
-  if(now - lastPeakDecay >= 45)
+  if(now - lastPeakDecay >= 38)
   {
-    const uint32_t decaySteps = (now - lastPeakDecay) / 45;
-    lastPeakDecay += decaySteps * 45;
-    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
+    const uint32_t decaySteps = (now - lastPeakDecay) / 38;
+    lastPeakDecay += decaySteps * 38;
+    for(size_t bar = 0; bar < visibleBars; ++bar)
     {
       const uint32_t drop = decaySteps > 255 ? 255 : decaySteps;
-      heldPeaks[bin] = heldPeaks[bin] > drop ?
-        static_cast<uint8_t>(heldPeaks[bin] - drop) : 0;
+      heldPeaks[bar] = heldPeaks[bar] > drop ?
+        static_cast<uint8_t>(heldPeaks[bar] - drop) : 0;
     }
   }
 
   for(size_t bar = 0; bar < visibleBars; ++bar)
   {
-    const size_t bin = bar * 2;
-    const float target = static_cast<float>(bins[bin] > bins[bin + 1] ? bins[bin] : bins[bin + 1]);
-    const float coefficient = target > liveLevels[bin] ? attack : release;
-    liveLevels[bin] += (target - liveLevels[bin]) * coefficient;
+    const size_t firstBin = bar * MultiSpectrumCapture::kBinCount / visibleBars;
+    const size_t lastBin = (bar + 1) * MultiSpectrumCapture::kBinCount / visibleBars;
+    uint8_t binPeak = 0;
+    for(size_t bin = firstBin; bin < lastBin; ++bin)
+      if(bins[bin] > binPeak) binPeak = bins[bin];
 
-    int height = static_cast<int>(liveLevels[bin] * maxHeight / 255.0f + 0.5f);
+    const float target = static_cast<float>(binPeak);
+    const float coefficient = target > liveLevels[bar] ? attack : release;
+    liveLevels[bar] += (target - liveLevels[bar]) * coefficient;
+
+    int height = static_cast<int>(liveLevels[bar] * visualGain * maxHeight / 255.0f + 0.5f);
     height = constrain(height, 0, maxHeight);
-    if(height > heldPeaks[bin]) heldPeaks[bin] = static_cast<uint8_t>(height);
+    if(height > heldPeaks[bar]) heldPeaks[bar] = static_cast<uint8_t>(height);
 
     const int x = left + static_cast<int>(bar) * (plotWidth - barWidth) /
       static_cast<int>(visibleBars - 1);
 
-    // Classic single-colour equalizer bars: solid, thick columns rising from black.
+    // Bold, solid single-colour columns with natural, responsive rise and fall.
     if(height > 0)
       spr.fillRect(x, baseline - height, barWidth, height, kCyan);
 
-    // Keep the requested orange/red peak-hold ticks and their slow downward fall.
-    const int peakHeight = heldPeaks[bin];
+    // Preserve the classic orange/red peak-hold ticks and their slow downward drift.
+    const int peakHeight = heldPeaks[bar];
     if(peakHeight >= 12)
       spr.fillRect(x, baseline - peakHeight, barWidth, 3,
         peakHeight >= 42 ? kRed : kOrange);

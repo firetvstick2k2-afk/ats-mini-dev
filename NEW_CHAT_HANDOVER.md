@@ -883,3 +883,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Decoder- und AudioCaptureService-Dateien nicht geändert.
 - Commits: `bc035f7fbcdd2ea121281267a408caded39500f2`, `374dae0aa86bac7d8984c76686c62d41130a626c`.
 - Source-only; Build/Hardwaretest noch offen.
+
+
+## Neon Bars – Signalpegel wie ursprünglich, Animation leicht langsamer (29.11.2026)
+- Künstliche 2,4-fache Pegelverstärkung entfernt; pro breitem Balken wird das Maximum aus zwei benachbarten FFT-Bins genutzt, damit die ursprüngliche Ausschlaghöhe erhalten bleibt.
+- Attack/Release leicht verlangsamt (45/250 ms). Breite einfarbige Balken, orange/rote Peak-Ticks und Live-Refresh bleiben.
+- Commit: `5d3ec40383f5dccaa7026a5c4a973ce446263a08`. Noch kein neuer Build/Hardwaretest.

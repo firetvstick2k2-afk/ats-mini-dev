@@ -1685,3 +1685,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Änderungen: `ats-mini/Layout-MultiSpectrum.cpp`, `ats-mini/ats-mini.ino`. Decoder und AudioCaptureService unverändert.
 - Commits: `bc035f7fbcdd2ea121281267a408caded39500f2`, `374dae0aa86bac7d8984c76686c62d41130a626c`.
 - Source-only; neuer Firmware-Build und Hardwaretest stehen noch aus.
+
+
+## Neon Bars – Pegel wie beim ersten Equalizer, etwas ruhigere Reaktion (29.11.2026)
+- Nutzerpräzisierung: ursprüngliche kräftige Pegel-/Ausschlaghöhe beibehalten, Animation nur leicht verlangsamen.
+- Künstliche Pegelverstärkung (2,4x) entfernt. Bei den 32 breiten Balken wird pro Balken der höhere Wert des zugehörigen Bin-Paars verwendet, damit keine Spitzen durch das Halbieren der Balkenzahl verloren gehen.
+- Attack/Release leicht ruhiger auf 45/250 ms angepasst; 8-px-Cyan-Balken, orange/rote Peak-Hold-Markierungen und 33-ms-Live-Refresh bleiben.
+- Commit: `5d3ec40383f5dccaa7026a5c4a973ce446263a08`. Source-only; Build und Hardwaretest offen.

@@ -1829,3 +1829,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Die vorhandenen Makefile-Wildcards `src/js8/*.h` und `src/js8/*.cpp` nehmen die neuen Dateien automatisch auf; keine Makefile-Änderung nötig.
 - Die CRC-Hilfe ist noch nicht mit dem Receiver verbunden, weil der interoperable LDPC(174,87)-Graph weiterhin fehlt. Keine GPL- oder aus GPL-Quellen maschinell abgeleiteten Tabellen übernommen.
 - Kein Firmware-Build, keine GitHub Action, kein Flash und kein Hardwaretest. FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.
+
+
+## JS8 NORMAL – CRC-geprüfter Direktpfad (2026-11-29)
+- Neue isolierte `Js8NormalFrame.h/.cpp` wandeln die 174 Soft-LLRs gemäß der bestehenden Konvention (positiv = Bit 0) in harte Bits um, extrahieren die systematischen Informationsbits aus Kanalposition 87–173, prüfen CRC-12 und formatieren die 72 Nachrichtenbits als zwölf 6-Bit-JS8-Alphabetzeichen.
+- `Js8NormalReceiver` ruft diesen Direktpfad nach erfolgreicher Synchronisation/Demodulation auf und liefert `hardDecisionFrameChecked` plus `hardDecisionFrame.crcValid`, Flags und die zwölf codierten Zeichen.
+- **Wichtig:** Das ist ausdrücklich ein No-FEC-/Hard-Decision-Fallback. Es korrigiert keine Bitfehler; fehlerhafte Nutzbits werden durch die CRC normalerweise verworfen. `fecApplied` bleibt immer false. Die 12 Zeichen sind noch kein vollständig interpretierter JS8-Nachrichtentext; Frame-Typen/Kompression fehlen.
+- Separater Host-C++-Harness bestanden: 1.000 synthetische gültige Frames korrekt extrahiert, 1.000 Ein-Bit-Korruptionen abgewiesen, nicht-endliche LLRs abgewiesen. Kein Firmware-Build und kein Hardwaretest.
+- Die Makefile-Wildcards nehmen die neuen Dateien automatisch auf. Ausschließlich JS8-eigene Dateien plus Handoff-Dokumentation betroffen; FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.

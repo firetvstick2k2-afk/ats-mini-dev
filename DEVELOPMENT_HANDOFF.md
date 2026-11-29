@@ -1855,3 +1855,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Transmission flags `i3` bleiben getrennt: TX_FIRST=0x01, TX_LAST=0x02, TX_DATA=0x04. Flagvalidierung weist Werte außerhalb der drei Bits zurück.
 - Quelle für die Typsemantik: JS8Call-Varicode-Dokumentation (`000..011`, `1XX`, `10X`, `11X`); zusätzlich aktueller JS8Call User Guide. Keine GPL-Quelltextblöcke oder Tabellen übernommen.
 - Änderung ausschließlich in `src/js8/Js8NormalFrame.h/.cpp`. Kein Build und kein Testlauf; die Klassifikation muss noch mit unabhängigen Testvektoren verifiziert werden. Geschützte Decoderbereiche unverändert.
+
+## JS8 – Heartbeat-Rohfelder extrahieren (29.11.2026)
+- `Js8NormalFrame::extractHeartbeat()` ergänzt eine reine Feldextraktion für Heartbeat-Frames: 3 Bit Frame-Präfix, 50 Bit gepacktes Callsign-Feld, 16 Bit Zusatzwert und 3 Bit Heartbeat-Kennung (MSB-first).
+- Der 16-Bit-Zusatzwert wird verlustfrei als `value16` ausgegeben; zusätzlich wird Bit 15 als CQ-Markierung und der untere 15-Bit-Wert separat als `grid15` bereitgestellt. Das 50-Bit-Callsign bleibt absichtlich numerisch; kein Callsign-Alphabetdecoder und keine Grid-Koordinatenumrechnung wurden hinzugefügt.
+- `decodeHardDecision()` füllt diese Felder nur nach erfolgreicher CRC-Prüfung und nur bei Frame-Typ Heartbeat. Die bisherige 12-Zeichen-Darstellung bleibt Diagnosematerial.
+- Feldaufteilung mit öffentlichem JS8-Protokollmaterial abgeglichen; die User-Guide-Übersicht bestätigt Heartbeat-Typ, Compound Callsign und Grid. Keine GPL-Implementierung oder Tabellen übernommen.
+- Nur `src/js8/Js8NormalFrame.h/.cpp` geändert. Noch kein C++-Compile, Host-Testvektor oder Firmware-Build für diesen Schritt; keine Funkinteroperabilität behauptet.

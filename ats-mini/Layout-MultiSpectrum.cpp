@@ -242,25 +242,40 @@ void drawNeonBars(const uint8_t* bins)
 {
   constexpr int left = 8;
   constexpr int plotWidth = 304;
-  constexpr int baseline = 166;
-  constexpr int maxHeight = 94;
-  constexpr int barWidth = 3;
+  constexpr int baseline = 168;
+  constexpr int maxHeight = 100;
+  constexpr int barWidth = 4;
 
+  // The orange/red peak markers deliberately fall more slowly than the live bars.
+  static uint8_t heldPeaks[MultiSpectrumCapture::kBinCount]{};
+  static uint32_t lastPeakDecay = 0;
+  const uint32_t now = millis();
+  if(lastPeakDecay == 0)
+    lastPeakDecay = now;
+  if(now - lastPeakDecay >= 45)
+  {
+    const uint32_t decaySteps = (now - lastPeakDecay) / 45;
+    lastPeakDecay += decaySteps * 45;
+    for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
+    {
+      const uint32_t drop = decaySteps > 255 ? 255 : decaySteps;
+      heldPeaks[bin] = heldPeaks[bin] > drop ?
+        static_cast<uint8_t>(heldPeaks[bin] - drop) : 0;
+    }
+  }
+
+  const uint16_t bands[] = {0x001F, 0x07FF, 0x05B6, 0x07E0};
   for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
   {
-    const uint8_t prev = bins[bin > 0 ? bin - 1 : bin];
-    const uint8_t current = bins[bin];
-    const uint8_t next = bins[bin + 1 < MultiSpectrumCapture::kBinCount ? bin + 1 : bin];
-    const int smoothed = (static_cast<int>(prev) + 2 * current + next) / 4;
-    const int height = smoothed * maxHeight / 255;
+    const int height = static_cast<int>(bins[bin]) * maxHeight / 255;
+    if(height > heldPeaks[bin])
+      heldPeaks[bin] = static_cast<uint8_t>(height);
+
     const int x = left + static_cast<int>(bin) * (plotWidth - barWidth) /
       static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
-    if(height <= 0) continue;
 
     int y = baseline;
     int remaining = height;
-    // Neon Bars owns a cool blue/cyan palette; Ridge warm colors stay separate.
-    const uint16_t bands[] = {0x001F, 0x039F, 0x07FF, 0x05B6};
     for(size_t band = 0; band < 4 && remaining > 0; ++band)
     {
       const int segment = remaining > 12 ? 12 : remaining;
@@ -269,8 +284,11 @@ void drawNeonBars(const uint8_t* bins)
       remaining -= segment;
     }
 
-    if(height >= 15)
-      spr.fillRect(x, baseline - height, barWidth, 2, kCyan);
+    // A 3-pixel horizontal marker tracks the peak and slowly falls after it.
+    const int peakHeight = heldPeaks[bin];
+    if(peakHeight >= 15)
+      spr.fillRect(x, baseline - peakHeight, barWidth, 3,
+        peakHeight >= 48 ? kRed : kOrange);
   }
 }
 

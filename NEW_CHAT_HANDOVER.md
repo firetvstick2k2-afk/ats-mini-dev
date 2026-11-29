@@ -961,3 +961,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Geändert: ausschließlich `ats-mini/Draw.cpp` für die Fehlerbehebung; keine Decoder-, DSP-, AudioCaptureService- oder Funklogik geändert.
 - Fix-Commit: `f68b4b43d2096cfc825d91a07fdee61cc6055a15` auf `development`.
 - Noch kein neuer Build und kein Hardwaretest. Build 113 kann nach dieser Korrektur manuell gestartet werden.
+
+
+## JS8 – Integrationsstand 29.11.2026
+- Erste isolierte Empfangsgrundlage: eigener JS8-Audio-Subscriber, PSRAM-Ringpuffer für 79 NORMAL-Symbole, eigene Worker-Task und unabhängige NORMAL-Costas-Pilotmetrik.
+- Nur `sharedAudioCapture()` wird abonniert; AudioCaptureService bleibt unverändert und es gibt keinen zweiten ADC-Sampler.
+- Neue Dateien: `ats-mini/src/js8/Js8AudioMonitor.h/.cpp`, `ats-mini/src/js8/Js8NormalSync.h/.cpp`. Makefile-Wildcards um `src/js8/*.h/.cpp` erweitert.
+- Noch nicht vorhanden: JS8-Menü/UI, Timing-/Frequenz-Akquisition, vollständiger 8-FSK-Soft-Demodulator und interoperable LDPC/CRC-Nachrichtendecodierung. Keine GPL-Codeübernahme.
+- FT8-Dateien und `AudioCaptureService.*` wurden nicht geändert.
+- Kein Build, kein Actions-Run, kein Flash, kein Hardwaretest. Nutzer möchte erst nach kompletter JS8-Integration FT8 und JS8 gemeinsam testen.

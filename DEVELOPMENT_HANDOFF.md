@@ -1769,3 +1769,14 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Geändert: ausschließlich `ats-mini/Draw.cpp` für die Fehlerbehebung; keine Decoder-, DSP-, AudioCaptureService- oder Funklogik geändert.
 - Fix-Commit: `f68b4b43d2096cfc825d91a07fdee61cc6055a15` auf `development`.
 - Noch kein neuer Build und kein Hardwaretest. Build 113 kann nach dieser Korrektur manuell gestartet werden.
+
+
+## JS8 – isolierte Empfangsgrundlage (29.11.2026)
+- Neue eigene Module: `src/js8/Js8AudioMonitor.h/.cpp` und `src/js8/Js8NormalSync.h/.cpp`.
+- AudioMonitor abonniert ausschließlich den bestehenden `sharedAudioCapture()`-Datenstrom. Kein eigener ADC-Sampler, keine GPIO-Konfiguration, keine Änderung an `AudioCaptureService.*`. Der Subscriber-Callback kopiert nur den kleinen Block in eine eigene Queue; Ringpuffer und Kennwerte werden in einer eigenen Worker-Task verarbeitet.
+- Der vollständige JS8-NORMAL-Rahmen (50.560 Samples) wird ausschließlich im PSRAM gepuffert. Bei fehlendem PSRAM schlägt die Initialisierung kontrolliert fehl.
+- Js8NormalSync enthält eine unabhängige Goertzel-Auswertung der 21 NORMAL-Costas-Piloten. Das ist eine Synchronisationsmetrik, noch keine Nachrichten-Decodierung.
+- Makefile nimmt `src/js8/*.h/.cpp` auf. Noch keine UI-/Menüintegration und kein LDPC-/CRC-Nachrichtendecoder.
+- Keine GPL-3.0-only Demodulator-/LDPC-Komponenten übernommen; keine aus JS8Call extrahierten Matrizen oder Tabellen.
+- Geschützte Pfade `src/audio/AudioCaptureService.cpp/.h` und alle `src/ftx/*` blieben unverändert.
+- Source review only. Kein Build, kein Actions-Run, kein Flash und kein Hardwaretest. Nutzer testet FT8 und JS8 gemeinsam erst nach vollständiger Integration.

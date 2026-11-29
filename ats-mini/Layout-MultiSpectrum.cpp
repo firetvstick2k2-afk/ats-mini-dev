@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Menu.h"
 #include "Themes.h"
 #include "Draw.h"
 #include "MultiSpectrumCapture.h"

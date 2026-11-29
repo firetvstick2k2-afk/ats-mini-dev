@@ -1042,3 +1042,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - `Js8NormalFrame::classify()` folgt nun dieser Regel. `Unknown=0xFF`; 111 wird korrekt als `11x`-Datenframe erkannt. `i3` bleibt separates Flagfeld: TX_FIRST=1, TX_LAST=2, TX_DATA=4.
 - Nur `Js8NormalFrame.h/.cpp` geändert; keine geschützten Bereiche. Noch nicht kompiliert oder mit externen Testvektoren geprüft.
 - Commit dieser Korrektur: `dfe67a68ddd12d84e118fc4c8e39be068f8de841`; Handoff-Update: `24b4d27b54486f65b71a7e088d89a6591cd5b0d9`.
+
+## JS8 – Heartbeat-Rohfelder extrahieren (29.11.2026)
+- `Js8NormalFrame::extractHeartbeat()` extrahiert nach Frame-Klassifizierung die dokumentierte Feldstruktur MSB-first: 3 Typbits, 50 Bit Callsign-Packfeld, 16 Bit Zusatzwert, 3 Bit Heartbeat-Kennung.
+- `HeartbeatFields` liefert `packedCallsign50`, `value16`, `grid15` (untere 15 Bits), `isCq` (Bit 15) und `heartbeatCode3`. Die Felder sind Rohwerte; Callsign-Alphabet und Grid-Koordinatenmapping sind noch nicht decodiert.
+- Der Receiver-Framepfad füllt die Heartbeat-Felder nur nach CRC-gültigem Hard-Decision-Frame. Keine FEC-Korrektur; noch kein Compile/Test/Firmware-Build.
+- Nur `Js8NormalFrame.h/.cpp` geändert. Nächster Schritt: unabhängige Testvektoren für die Bitfeldextraktion und danach rechtlich saubere Callsign-/Grid-Dekodierung.

@@ -896,3 +896,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Sichtbare Pegelhöhe 3,6x skaliert, Attack/Release 28/145 ms: soll deutlich weiter nach oben ausschlagen und wieder lebendig, aber weniger hektisch als die erste Version reagieren.
 - Einfarbig Cyan, orange/rote Peak-Hold-Ticks bleiben. Commit `3950bdcf18ef4a729c67e9fb2a7ec264e3466769`.
 - Noch kein Build/Hardwaretest.
+
+
+## Neon Bars – Retro Equalizer aus digitalen Kästchen (29.11.2026)
+- Balken werden nun als einzelne 5-px-Cyan-Blöcke mit 2-px-Schwarzlücken gezeichnet – bewusst pixelig wie klassische digitale Equalizer.
+- Nur geringe Glättung (Attack 18 ms / Release 95 ms); kräftige Pegel und orange/rote Peak-Hold-Ticks bleiben.
+- Commit `a67086d732b6bca6e4eaf0dfac073f02896915e1`. Build/Hardwaretest noch offen.

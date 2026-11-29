@@ -1055,3 +1055,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Frühere Handoff-Zeilen mit `100`/ `110` als eigenständigen Datentypen sind veraltet. Gültige Klassifikation in der aktuellen Implementierung: `10x` Huffman und `11x` JSC/komprimiert.
 - Keine Callsign-Pack-/Unpack-Logik aus GPL-3.0-JS8Call übernommen. Die MIT-kompatible, unabhängig belegte Spezifikation/Herleitung muss vor Implementierung vollständig sein. Die LDPC-Matrix bleibt weiterhin gesperrt.
 - Kein Code, Build, Actions-Run, Flash oder Hardwaretest in diesem Prüfschritt. Geschützte Audio-/FT8-/CW-/RTTY-Bereiche unverändert.
+
+
+## JS8 NORMAL – Maidenhead-Grid-Codec (29.11.2026)
+- In `Js8NormalFrame.h/.cpp` ergänzt: `decodeMaidenhead4(uint16_t,char[5])` und `encodeMaidenhead4(const char[4],uint16_t&)`.
+- 15-Bit-Gridwert 0–32399 wird in das reguläre Vier-Zeichen-Maidenhead-Format umgerechnet: `value = longitudeIndex * 180 + latitudeIndex`, Index 0–179 je Achse. Heartbeat-Felder liefern `gridAvailable` plus `grid[5]`.
+- 32400–32767 werden bewusst nicht als Grid decodiert (reservierte Werte inkl. No-Grid). Sonderwerte werden nicht als Standort missinterpretiert.
+- Python-Mathematikprüfung: 32.400 von 32.400 Werten round-trip; AA00=0, EM73=8583, RR99=32399; reservierte Grenzen abgewiesen. **Kein C++-Compile/Firmware-Build.**
+- Nur JS8-Dateien plus Handoff-Dokumentation geändert. Keine Änderungen an AudioCaptureService, FT8/FT4, CW, RTTY oder `main`; kein Actions-Run/Flash/Hardwaretest.
+- Nächster Schritt: unabhängig abgesicherte 50-Bit-Compound-Callsign-Dekodierung. Callsign-Pack/Unpack aus GPL-3.0-JS8Call nicht kopieren; erst Spezifikation/Herleitung lizenzsauber absichern.

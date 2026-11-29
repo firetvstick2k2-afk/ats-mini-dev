@@ -9,7 +9,8 @@
 
 class Js8AudioMonitor {
 public:
-  static constexpr size_t kSnapshotSamples = 50560; // JS8 NORMAL: 79 x 640 samples
+  static constexpr size_t kSignalSamples = 50560; // JS8 NORMAL: 79 x 640 samples
+  static constexpr size_t kSlotSamples = 60000; // 15-second NORMAL receive slot at 4 kHz
   static constexpr size_t kQueueDepth = 96;
 
   struct Metrics {
@@ -28,11 +29,14 @@ public:
   void stop();
   bool copyMetrics(Metrics& out) const;
   size_t copyRecentSamples(int16_t* out, size_t capacity) const;
+  // Copies the waveform beginning 500 ms after a UTC 15-second slot boundary.
+  size_t copySlotSamples(int64_t slotStartUtcMicros, int16_t* out, size_t capacity) const;
 
 private:
   struct AudioBlock {
     int16_t samples[AudioCaptureService::kBlockSamples]{};
     uint8_t count = 0;
+    int64_t utcStartMicros = 0;
   };
 
   static void onAudioSamples(void* context, const int16_t* samples,
@@ -49,6 +53,8 @@ private:
   int16_t* sampleRing_ = nullptr;
   size_t sampleWrite_ = 0;
   size_t sampleCount_ = 0;
+  int64_t ringStartUtcMicros_ = 0;
+  int64_t expectedNextBlockUtcMicros_ = 0;
   volatile bool active_ = false;
   bool initialized_ = false;
 

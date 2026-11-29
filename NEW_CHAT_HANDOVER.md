@@ -1009,3 +1009,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Die Klasse stoppt ausdrücklich vor LDPC/CRC/Nachrichtenparser. Der fehlende, lizenzrechtlich sauber belegte JS8-Codegraph bleibt die harte Interoperabilitätsgrenze. Keine aus GPL-Quellen oder daraus maschinell abgeleiteten Tabellen übernommen.
 - Die neuen `src/js8/*.cpp/.h`-Dateien werden bereits durch die bestehenden Makefile-Wildcards erfasst. Keine Menü-/UI-Einbindung und kein Build ausgeführt.
 - Nur JS8-eigene Dateien und Handoff-Dokumentation betroffen; FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.
+
+
+## JS8 NORMAL – CRC-12 ergänzt (2026-11-29)
+- Neu: `ats-mini/src/js8/Js8NormalCrc12.h/.cpp` – eigene CRC-12-Berechnung und Extraktion/Prüfung der 75 Payload-Bits plus 3 Flags aus dem decodierten 174-Bit-Codewort.
+- Verwendete veröffentlichte Parameter: Polynom `0xC06`, 13 Nullbits am Ende des 88-Bit-CRC-Blocks, XOR 42. Referenzbeispiel rechnerisch gegengeprüft (CRC `0x1DE`); C++ nicht kompiliert.
+- Keine Quelltexte oder Tabellen aus JS8Call/WSJT-X übernommen. Die neuen Dateien werden durch Makefile-Wildcards automatisch berücksichtigt.
+- Noch nicht in `Js8NormalReceiver` integriert: der interoperable LDPC(174,87)-Graph fehlt weiterhin. Die nächste harte Grenze ist eine rechtlich sauber belegte, interoperable LDPC-Matrix/Generatorbasis.
+- Keine Builds/Actions/Flash/Hardwaretests. AudioCaptureService, FT8/FT4, CW, RTTY und `main` unverändert.

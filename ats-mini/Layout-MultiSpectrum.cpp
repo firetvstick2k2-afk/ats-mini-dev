@@ -4,6 +4,7 @@
 #include "AudioDisplayControl.h"
 #include "MultiSpectrumCapture.h"
 #include <stdio.h>
+#include <math.h>
 
 extern AudioDisplayControl audioDisplayControl;
 

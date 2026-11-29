@@ -3,6 +3,7 @@
 #include "../DecoderPageLayout.h"
 #include "RttyService.h"
 #include "Common.h"
+#include "../../MultiSpectrumCapture.h"
 #include "Menu.h"
 #include "Utils.h"
 #include "../radio/DecoderFrequencyList.h"
@@ -238,6 +239,10 @@ void acceptRttyPreset() {
 }
 
 bool rttyUiOpen(float initialBaud) {
+  if(decoderInputBlockedByLayout()) {
+    statusShow("Please change layout first", "GPIO 11 is used by Multi-Spectrum");
+    return false;
+  }
   restoreNetworkMode=wifiModeIdx;
   netStop();
   if(getWiFiStatus()!=0 || !service.enter()) {

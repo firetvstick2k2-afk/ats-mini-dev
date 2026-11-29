@@ -37,6 +37,7 @@ private:
     int16_t samples[AudioCaptureService::kBlockSamples]{};
     uint8_t count = 0;
     int64_t utcStartMicros = 0;
+    uint32_t sequence = 0;
   };
 
   static void onAudioSamples(void* context, const int16_t* samples,
@@ -54,7 +55,8 @@ private:
   size_t sampleWrite_ = 0;
   size_t sampleCount_ = 0;
   int64_t ringStartUtcMicros_ = 0;
-  int64_t expectedNextBlockUtcMicros_ = 0;
+  uint32_t callbackSequence_ = 0;
+  uint32_t expectedWorkerSequence_ = 0;
   volatile bool active_ = false;
   bool initialized_ = false;
 

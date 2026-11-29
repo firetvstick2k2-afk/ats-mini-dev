@@ -1025,3 +1025,14 @@ The user's device videos and final design decisions supersede earlier provisiona
 - **Kein FEC:** Es gibt keine LDPC-Fehlerkorrektur; `fecApplied=false`. Starke, bitfehlerfreie Frames können so bereits CRC-geprüft extrahiert werden. Die zwölf Zeichen sind zunächst nur das codierte 72-Bit-Feld; Frame-Typ-/Text-/Kompressionsparser fehlen.
 - Host-C++-Test bestanden: 1.000 gültige synthetische Frames korrekt, 1.000 Ein-Bit-Fehler verworfen, NaN-LLR verworfen. Kein Firmware-Build/Hardwaretest.
 - Keine Änderungen an FT8/FT4, AudioCaptureService, CW, RTTY oder `main`. LDPC-Matrix bleibt wegen fehlender MIT-kompatibel belegter Herkunft offen.
+
+
+## JS8 Nachrichtenebene – Frame-Grundlagen und Lizenzprüfung (29.11.2026)
+- `Js8NormalFrame.h/.cpp` klassifizieren den 3-Bit-Frame-Typ aus `msg72[0..2]`: 000 Heartbeat, 001 Compound Callsign, 010 Compound Directed, 011 Directed, 100 Data Huffman, 110 Data Dictionary/JSC. 101 und 111 bleiben Unknown.
+- Die drei separaten Flags `i3` sind TX_FIRST=0x01, TX_LAST=0x02 und TX_DATA=0x04. TX_DATA markiert Fast-Mode-Daten; Frame-Typ und Übertragungsflags sind unterschiedliche Felder.
+- Zwölf 6-Bit-Alphabetzeichen sind nur die Diagnose-/Transportdarstellung des 72-Bit-Felds, nicht der fertige JS8-Text.
+- Protokollquellen geprüft: JS8Call User Guide, offizielles `Varicode.h` und `JS8.cpp`; keine Quelltextblöcke oder Tabellen kopiert.
+- Lizenzbefund: JS8Call ist GPL-3.0. Separates JSC-Tooling wird als MIT geführt, was keine pauschale MIT-Lizenz für sämtliche Huffman-/Dictionarytabellen darstellt. Konkrete Tabellen benötigen je eigene Provenienz-/Lizenzprüfung.
+- Offizieller Matrix-Kommentar weist die LDPC-Paritätsmatrix als aus `ldpc_174_87_params.f90` übernommen und für C++ umgeordnet aus. Keine belegte MIT-Freigabe; daher weiterhin nicht übernehmen.
+- Offen: sechs eigenständige Frame-Parser, Callsign-/Grid-Format, Huffman, JSC-Dictionary, directed commands, checksummed long messages und mehrteilige Frame-Reassembly.
+- Kein Firmware-Build, kein Actions-Run, kein Flash, kein Hardwaretest und keine Funkinteroperabilität bestätigt. Geschützte Audio-/Decoderpfade unverändert.

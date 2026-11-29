@@ -1780,3 +1780,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Keine GPL-3.0-only Demodulator-/LDPC-Komponenten übernommen; keine aus JS8Call extrahierten Matrizen oder Tabellen.
 - Geschützte Pfade `src/audio/AudioCaptureService.cpp/.h` und alle `src/ftx/*` blieben unverändert.
 - Source review only. Kein Build, kein Actions-Run, kein Flash und kein Hardwaretest. Nutzer testet FT8 und JS8 gemeinsam erst nach vollständiger Integration.
+
+
+## JS8 – begrenzte NORMAL-Akquisition (29.11.2026)
+- Eigenes `Js8NormalAcquire.h/.cpp` ergänzt: begrenzte Suche über Zeit-/Frequenzkandidaten, mit konfigurierbarer Kandidatenobergrenze und Ranking anhand der zuvor implementierten NORMAL-Costas-Metrik.
+- Das Ergebnis ist ausdrücklich nur ein Synchronisationskandidat, kein gültig decodierter JS8-Frame. Eine spätere Veröffentlichung von Text muss weiterhin an eine rechtmäßige, interoperable FEC-/CRC-Prüfung gebunden sein.
+- Kleine Thread-Sicherheitskorrektur im JS8-Audiomonitor: Zähler-/Snapshot-Metriken werden synchronisiert gelesen und geschrieben.
+- Weiterhin keine UI-/Menüintegration und kein Nachrichten-Decodierer. Keine Änderung an FT8, AudioCaptureService, CW oder RTTY.
+- Kein Build, Actions-Run oder Hardwaretest gestartet.

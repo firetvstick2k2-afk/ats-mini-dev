@@ -970,3 +970,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Noch nicht vorhanden: JS8-Menü/UI, Timing-/Frequenz-Akquisition, vollständiger 8-FSK-Soft-Demodulator und interoperable LDPC/CRC-Nachrichtendecodierung. Keine GPL-Codeübernahme.
 - FT8-Dateien und `AudioCaptureService.*` wurden nicht geändert.
 - Kein Build, kein Actions-Run, kein Flash, kein Hardwaretest. Nutzer möchte erst nach kompletter JS8-Integration FT8 und JS8 gemeinsam testen.
+
+
+## JS8 – NORMAL-Kandidatensuche (29.11.2026)
+- Ergänzt: `Js8NormalAcquire.h/.cpp`, begrenzte Zeit-/Frequenzsuche auf Basis der JS8-eigenen Costas-Metrik.
+- Sucht nur eine begrenzte Anzahl Kandidaten und meldet ausdrücklich nur Synchronisationskandidaten; kein Text wird ohne gültige FEC-/CRC-Decodierung ausgegeben.
+- JS8-Monitor-Metrikzugriffe zusätzlich synchronisiert.
+- Noch keine UI und kein vollständiger Nachrichten-Decoder. Keine Änderungen an FT8 oder AudioCaptureService. Kein Build/Hardwaretest.

@@ -148,7 +148,6 @@ void Js8AudioMonitor::publishMetrics() {
   if (variance < 0.0) variance = 0.0;
   Metrics next{};
   next.valid = true;
-  next.processedBlocks = processedBlocks_;
   xSemaphoreTake(sampleMutex_, portMAX_DELAY);
   next.snapshotSamples = static_cast<uint32_t>(sampleCount_);
   xSemaphoreGive(sampleMutex_);

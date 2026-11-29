@@ -1752,3 +1752,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Multi-Spectrum bleibt ein normales Radio-Layout; das Quick-Menü liegt auch dort als Overlay über dem Layout. Keypad bleibt wie vereinbart eine Vollbildansicht.
 - Geändert: `ats-mini/Draw.h`, `ats-mini/Draw.cpp`, `ats-mini/ats-mini.ino`.
 - Source-only; kein Build und kein Hardwaretest. Encoder-/Button-Verhalten und die optische Darstellung müssen am Gerät geprüft werden.
+
+
+## Neon Bars – Spannungszahl bei aktivem WLAN ausblenden (29.11.2026)
+- In Layout 9 bleibt das originale Batteriesymbol inklusive Ladeanzeige sichtbar.
+- Die Voltzahl wird nur dann gezeichnet, wenn WLAN ausgeschaltet ist. Bei aktivem WLAN wird sie ausgeblendet, damit das WLAN-Symbol rechts oben Platz hat.
+- Die eigentliche Spannungsmessung und Akku-Füllstandsermittlung bleiben unverändert. Andere Layouts behalten das bisherige Verhalten (`drawBattery()` nutzt standardmäßig weiterhin die Spannungsanzeige).
+- Geändert: `Battery.cpp`, `Common.h`, `Layout-MultiSpectrum.cpp`.
+- Source-only; kein Build und kein Hardwaretest durchgeführt.

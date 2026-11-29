@@ -4,6 +4,7 @@
 #include "CwDecoderService.h"
 #include "../audio/AudioCaptureService.h"
 #include "Common.h"
+#include "../../MultiSpectrumCapture.h"
 #include <esp32-hal-cpu.h>
 #include "Menu.h"
 #include "Utils.h"
@@ -122,6 +123,10 @@ void commitCwPreview() {
 }
 
 bool cwUiOpen() {
+  if(decoderInputBlockedByLayout()) {
+    statusShow("Please change layout first", "GPIO 11 is used by Multi-Spectrum");
+    return false;
+  }
   restoreNetworkMode = wifiModeIdx;
   netStop();
   volumeBeforeCw = volume;

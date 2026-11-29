@@ -57,9 +57,12 @@ bool Js8AudioMonitor::begin(AudioCaptureService& capture) {
   sampleWrite_ = 0;
   sampleCount_ = 0;
   ringStartUtcMicros_ = 0;
-  callbackSequence_ = 0;
   expectedWorkerSequence_ = 0;
+  expectedWorkerSequenceValid_ = false;
   xSemaphoreGive(sampleMutex_);
+  portENTER_CRITICAL(&metricsMux_);
+  callbackSequence_ = 0;
+  portEXIT_CRITICAL(&metricsMux_);
   active_ = true;
   if (!capture.subscribe(this, onAudioSamples)) {
     active_ = false;
@@ -138,8 +141,6 @@ void Js8AudioMonitor::onAudioSamples(void* context, const int16_t* samples,
   block.utcStartMicros = utcStartMicros;
   portENTER_CRITICAL(&self->metricsMux_);
   block.sequence = ++self->callbackSequence_;
-  portEXIT_CRITICAL(&self->metricsMux_);
-  portENTER_CRITICAL(&self->metricsMux_);
   ++self->callbackBlocks_;
   portEXIT_CRITICAL(&self->metricsMux_);
   if (xQueueSend(self->queue_, &block, 0) != pdTRUE) {
@@ -164,13 +165,14 @@ void Js8AudioMonitor::workerTask() {
 void Js8AudioMonitor::processBlock(const AudioBlock& block) {
   if (!active_ || !block.count || !sampleRing_ || block.utcStartMicros <= 0) return;
   xSemaphoreTake(sampleMutex_, portMAX_DELAY);
-  if (expectedWorkerSequence_ && block.sequence != expectedWorkerSequence_) {
+  if (expectedWorkerSequenceValid_ && block.sequence != expectedWorkerSequence_) {
     // A dropped/late block breaks waveform continuity; never join samples across a gap.
     sampleWrite_ = 0;
     sampleCount_ = 0;
     ringStartUtcMicros_ = 0;
   }
   expectedWorkerSequence_ = block.sequence + 1;
+  expectedWorkerSequenceValid_ = true;
   for (size_t i = 0; i < block.count; ++i) {
     const int16_t sample = block.samples[i];
     const int64_t sampleUtcMicros = block.utcStartMicros +

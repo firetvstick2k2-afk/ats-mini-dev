@@ -1725,3 +1725,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Stattdessen wird `drawBattery(282, 3)` verwendet. Damit nutzt Neon Bars dieselbe hardwarebasierte Spannungsmessung und originale Ladeblitz-Anzeige wie die übrigen Layouts.
 - Prüfung aller Layout-Quelldateien: Clean, DABStyle, Decoder, Default, HJB, NewUI, SMeter und TEF6686 rufen bereits `drawBattery()` auf; TinyRadio ebenfalls. Keine weiteren selbst gezeichneten Akkuanzeigen gefunden.
 - Commit: `a9556515e238b6a048dee8d2ac0a75976f90c06c`. Firmware-Build/Hardwaretest ausstehend.
+
+
+## TEF6686 – MHz/kHz-Einheitenbox neu positioniert (29.11.2026)
+- FM: MHz-Box sitzt rechts direkt unter WEB; linke Box bleibt für MO/ST.
+- Alle Nicht-FM-Modi: kHz-Box sitzt links in der bisherigen MO/ST-Box; die separate Einheitbox rechts entfällt.
+- Damit überlappt MHz nicht mehr den Dezimal-Frequenzanteil (.xx); bei HF/AM/SSB steht kHz passend beim .000-Suffix.
+- Nur `Layout-TEF6686.cpp` geändert. Commit `5661c3cf386ee8bbd41f9a0d2daa27561bb59935`. Build/Hardwaretest ausstehend.

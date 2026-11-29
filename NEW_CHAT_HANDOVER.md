@@ -913,3 +913,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Foto zeigte Pegel-Sättigung: alle Balken und Peak-Ticks am Maximalwert. Ursache war visuelle Verstärkung 3,6 mit anschließender Höhenbegrenzung.
 - `visualGain` auf 1,5 reduziert; Retro-Kästchen, Breite, schnelle Reaktion und Peak-Hold-Stil bleiben erhalten.
 - Commit `18a4ea2279b2402ca0256209535ac4a4918ff425`; Build/Hardwaretest offen.
+
+
+## Akkuanzeige vereinheitlicht (29.11.2026)
+- Neon Bars verwendet jetzt ebenfalls die originale `drawBattery()`-Routine mit echter Spannungsmessung und Ladeblitz. Das zuvor eigens gezeichnete einfache Akku-Symbol wurde entfernt.
+- Die anderen Layouts verwenden bereits die Originalroutine; TinyRadio ebenso. Es waren keine weiteren Fake-/Eigenbau-Akkusymbole zu ersetzen.
+- Commit `a9556515e238b6a048dee8d2ac0a75976f90c06c`; Build/Hardwaretest noch offen.

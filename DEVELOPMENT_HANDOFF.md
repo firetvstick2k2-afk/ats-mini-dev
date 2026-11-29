@@ -1812,3 +1812,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Jeder JS8-Callback erhält jetzt eine fortlaufende eigene Blocksequenz. Der JS8-Worker erkennt damit zuverlässig verworfene Queue-Blöcke und setzt den Waveform-Ring zurück, ohne bei normalen Zeitstempel-Schwankungen unnötig Frames zu verlieren.
 - Sequenzzugriffe sind getrennt und korrekt synchronisiert: Callback-Sequenz unter dem Metrics-Critical-Section, Worker-Sequenz unter dem Sample-Mutex; ein separates Valid-Flag behandelt auch den uint32-Überlauf.
 - Nur `Js8AudioMonitor.h/.cpp` geändert. Kein Eingriff in `AudioCaptureService.*` oder bestehende Decoder. Kein Build/Actions/Flash/Hardwaretest.
+
+
+## JS8 NORMAL – Empfangskette verbunden (2026-11-29)
+- Neue `Js8NormalReceiver.h/.cpp` verbindet den eigenen NORMAL-Sync-/Kandidatenfinder mit dem Soft-Demodulator.
+- Ablauf: kontinuierliches Slot-Samplefenster → begrenzte Zeit-/Frequenzsuche → Costas-Sync-Prüfung → 174 Soft-LLR-Werte. Schwache/unsynchronisierte Slots werden als gültiges „kein Decode“-Ergebnis zurückgegeben; ungültige Eingaben separat als Fehler.
+- Die Klasse stoppt ausdrücklich vor LDPC/CRC/Nachrichtenparser. Der fehlende, lizenzrechtlich sauber belegte JS8-Codegraph bleibt die harte Interoperabilitätsgrenze. Keine aus GPL-Quellen oder daraus maschinell abgeleiteten Tabellen übernommen.
+- Die neuen `src/js8/*.cpp/.h`-Dateien werden bereits durch die bestehenden Makefile-Wildcards erfasst. Keine Menü-/UI-Einbindung und kein Build ausgeführt.
+- Nur JS8-eigene Dateien und Handoff-Dokumentation betroffen; FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.

@@ -153,24 +153,29 @@ void drawFilledSpectrum(const uint8_t* bins)
   }
 }
 
+uint16_t ridgeSignalColor(uint8_t value)
+{
+  if(value >= 176) return kRed;
+  if(value >= 88) return 0xFFE0;
+  return kCyan;
+}
+
 void drawRidge3D(const uint8_t* history)
 {
-  constexpr int left = 9;
-  constexpr int width = 292;
-  constexpr int rows = 20;
-  constexpr int firstBase = 92;
-  constexpr int rowDepth = 3;
-  constexpr int maxHeight = 16;
+  constexpr int left = 10;
+  constexpr int width = 296;
+  constexpr int rows = 12;
+  constexpr int firstBase = 91;
+  constexpr int rowDepth = 6;
+  constexpr int maxHeight = 35;
 
-  // Old frames sit at the back; the newest frames form the bright front ridge.
+  // Fewer, more widely spaced time slices make the waterfall depth visible.
   for(int row = 0; row < rows; ++row)
   {
     const size_t historyRow = static_cast<size_t>(row) *
       (MultiSpectrumCapture::kHistoryRows - 1) / (rows - 1);
     const int base = firstBase + row * rowDepth;
-    const int xOffset = (rows - row - 1) / 2;
-    const uint16_t surface = row < 5 ? 0x021F : (row < 11 ? 0x03B7 : 0x04FF);
-    const uint16_t crest = row < 5 ? 0x039F : (row < 11 ? kTeal : kCyan);
+    const int xOffset = (rows - row - 1) / 3;
 
     for(size_t bin = 1; bin < MultiSpectrumCapture::kBinCount; ++bin)
     {
@@ -182,12 +187,67 @@ void drawRidge3D(const uint8_t* history)
         static_cast<int>(MultiSpectrumCapture::kBinCount - 1) + xOffset;
       const int y1 = base - static_cast<int>(a) * maxHeight / 255;
       const int y2 = base - static_cast<int>(b) * maxHeight / 255;
+      const uint16_t surface = ridgeSignalColor(static_cast<uint8_t>((static_cast<unsigned>(a) + b) / 2));
+      const uint16_t crest = ridgeSignalColor(a > b ? a : b);
 
       spr.fillTriangle(x1, base, x1, y1, x2, y2, surface);
       spr.fillTriangle(x1, base, x2, y2, x2, base, surface);
       spr.drawLine(x1, y1, x2, y2, crest);
     }
   }
+}
+
+void drawNormalSpectrumLowerArea()
+{
+  spr.setFont(FONT_SMALL);
+  spr.setTextColor(kCyan);
+  spr.setTextDatum(TL_DATUM);
+  spr.drawString("S", 10, 91);
+  const int activeBars = constrain(map(static_cast<int>(rssi), 0, 60, 0, 20), 0, 20);
+  for(int i = 0; i < 20; ++i)
+  {
+    const int x = 27 + i * 13;
+    const uint16_t color = i >= activeBars ? 0x2104 : (i < 12 ? kCyan : (i < 17 ? 0xFFE0 : kRed));
+    spr.fillRoundRect(x, 94, 9, 10, 2, color);
+  }
+  char level[12];
+  snprintf(level, sizeof(level), "S%u", static_cast<unsigned>(rssi / 6));
+  spr.setTextDatum(TR_DATUM);
+  spr.setTextColor(kWhite);
+  spr.drawString(level, 310, 91);
+
+  const Band* band = getCurrentBand();
+  if(!band || band->maximumFreq <= band->minimumFreq) return;
+  const uint32_t tuned = isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency;
+  constexpr int x0 = 18, x1 = 302, y = 145;
+  spr.drawFastHLine(x0, y, x1 - x0, kCyan);
+  for(int tick = 0; tick <= 20; ++tick)
+  {
+    const int x = x0 + (x1 - x0) * tick / 20;
+    const int h = (tick % 5 == 0) ? 13 : 6;
+    spr.drawFastVLine(x, y - h / 2, h, kCyan);
+  }
+  const uint32_t clamped = constrain(tuned, band->minimumFreq, band->maximumFreq);
+  const int markerX = x0 + static_cast<uint32_t>(x1 - x0) *
+    (clamped - band->minimumFreq) / (band->maximumFreq - band->minimumFreq);
+  spr.fillTriangle(markerX - 5, y - 15, markerX + 5, y - 15, markerX, y - 7, kRed);
+  spr.drawFastVLine(markerX, y - 7, 15, kRed);
+  char minLabel[16], maxLabel[16];
+  if(band->bandType == FM_BAND_TYPE)
+  {
+    snprintf(minLabel, sizeof(minLabel), "%.1f", band->minimumFreq / 100.0f);
+    snprintf(maxLabel, sizeof(maxLabel), "%.1f", band->maximumFreq / 100.0f);
+  }
+  else
+  {
+    snprintf(minLabel, sizeof(minLabel), "%u", band->minimumFreq);
+    snprintf(maxLabel, sizeof(maxLabel), "%u", band->maximumFreq);
+  }
+  spr.setTextColor(kDim);
+  spr.setTextDatum(TL_DATUM);
+  spr.drawString(minLabel, x0, 157);
+  spr.setTextDatum(TR_DATUM);
+  spr.drawString(maxLabel, x1, 157);
 }
 
 void drawNeonBars(const uint8_t* bins)
@@ -254,39 +314,32 @@ void drawLayoutMultiSpectrum()
   spr.drawFastHLine(4, 27, 312, kBlue);
   drawRadioHeader(expandedLayout);
 
-  const char* title = "SPECTRUM";
-  if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
-    title = "RIDGE 3D";
-  else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED)
-    title = "FILLED SPECTRUM";
-  else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::NEON_BARS)
-    title = "NEON BARS";
-  if(state.selectingSpectrum)
-    title = "SELECT SPECTRUM - TURN TO PREVIEW";
-
-  drawSpectrumFrame(title, expandedLayout);
-
-  if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
-    drawRidge3D(history);
-  else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED)
-    drawFilledSpectrum(bins);
-  else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::NEON_BARS)
-    drawNeonBars(bins);
+  if(state.spectrumMode == AudioDisplayControl::SpectrumMode::NONE)
+  {
+    drawNormalSpectrumLowerArea();
+  }
   else
   {
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(kDim);
-    spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-    spr.drawString("TURN TO SPEC, CLICK TO CONFIRM", 160, 113);
-  }
+    const char* title = state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D ? "RIDGE 3D" :
+      (state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED ? "FILLED SPECTRUM" : "NEON BARS");
+    if(state.selectingSpectrum) title = "SELECT SPECTRUM - TURN TO PREVIEW";
+    drawSpectrumFrame(title, expandedLayout);
 
-  if(!expandedLayout)
-  {
-    spr.setFont(FONT_SMALL);
-    spr.setTextDatum(TL_DATUM);
-    spr.setTextColor(kCyan);
-    spr.drawString("LIVE AUDIO", 8, 160);
-    spr.setTextDatum(TR_DATUM);
-    spr.drawString("250-3400 Hz", 312, 160);
+    if(state.spectrumMode == AudioDisplayControl::SpectrumMode::RIDGE_3D)
+      drawRidge3D(history);
+    else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::FILLED)
+      drawFilledSpectrum(bins);
+    else if(state.spectrumMode == AudioDisplayControl::SpectrumMode::NEON_BARS)
+      drawNeonBars(bins);
+
+    if(!expandedLayout)
+    {
+      spr.setFont(FONT_SMALL);
+      spr.setTextDatum(TL_DATUM);
+      spr.setTextColor(kCyan);
+      spr.drawString("LIVE AUDIO", 8, 160);
+      spr.setTextDatum(TR_DATUM);
+      spr.drawString("250-3400 Hz", 312, 160);
+    }
   }
 }

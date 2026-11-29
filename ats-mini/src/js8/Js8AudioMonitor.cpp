@@ -9,6 +9,9 @@ constexpr uint32_t kWorkerStackBytes = 4096;
 constexpr UBaseType_t kWorkerPriority = 1;
 constexpr BaseType_t kWorkerCore = 1;
 constexpr uint32_t kPublishSamples = 4000;
+constexpr int64_t kSamplePeriodMicros = 1000000LL / AudioCaptureService::kSampleRate;
+constexpr int64_t kBlockContinuityToleranceMicros = 3000LL;
+constexpr int64_t kNormalStartDelayMicros = 500000LL;
 }
 
 bool Js8AudioMonitor::begin(AudioCaptureService& capture) {
@@ -23,7 +26,7 @@ bool Js8AudioMonitor::begin(AudioCaptureService& capture) {
     queue_ = xQueueCreate(kQueueDepth, sizeof(AudioBlock));
     sampleMutex_ = xSemaphoreCreateMutex();
     sampleRing_ = static_cast<int16_t*>(heap_caps_malloc(
-      kSnapshotSamples * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+      kSlotSamples * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     if (!queue_ || !sampleMutex_ || !sampleRing_) {
       if (queue_) vQueueDelete(queue_);
       if (sampleMutex_) vSemaphoreDelete(sampleMutex_);
@@ -51,6 +54,12 @@ bool Js8AudioMonitor::begin(AudioCaptureService& capture) {
 
   if (!capture.begin()) return false;
   xQueueReset(queue_);
+  xSemaphoreTake(sampleMutex_, portMAX_DELAY);
+  sampleWrite_ = 0;
+  sampleCount_ = 0;
+  ringStartUtcMicros_ = 0;
+  expectedNextBlockUtcMicros_ = 0;
+  xSemaphoreGive(sampleMutex_);
   active_ = true;
   if (!capture.subscribe(this, onAudioSamples)) {
     active_ = false;
@@ -81,23 +90,52 @@ size_t Js8AudioMonitor::copyRecentSamples(int16_t* out, size_t capacity) const {
   if (!out || !capacity || !sampleMutex_ || !sampleRing_) return 0;
   xSemaphoreTake(sampleMutex_, portMAX_DELAY);
   const size_t count = capacity < sampleCount_ ? capacity : sampleCount_;
-  const size_t oldest = (sampleWrite_ + kSnapshotSamples - sampleCount_) % kSnapshotSamples;
-  const size_t start = (oldest + sampleCount_ - count) % kSnapshotSamples;
+  const size_t oldest = (sampleWrite_ + kSlotSamples - sampleCount_) % kSlotSamples;
+  const size_t start = (oldest + sampleCount_ - count) % kSlotSamples;
   for (size_t i = 0; i < count; ++i)
-    out[i] = sampleRing_[(start + i) % kSnapshotSamples];
+    out[i] = sampleRing_[(start + i) % kSlotSamples];
   xSemaphoreGive(sampleMutex_);
   return count;
 }
 
+size_t Js8AudioMonitor::copySlotSamples(int64_t slotStartUtcMicros,
+                                        int16_t* out, size_t capacity) const {
+  if (!out || capacity < kSignalSamples || slotStartUtcMicros <= 0 ||
+      !sampleMutex_ || !sampleRing_) return 0;
+  xSemaphoreTake(sampleMutex_, portMAX_DELAY);
+  if (sampleCount_ < kSignalSamples || !ringStartUtcMicros_) {
+    xSemaphoreGive(sampleMutex_);
+    return 0;
+  }
+  const int64_t waveformStartUtc = slotStartUtcMicros + kNormalStartDelayMicros;
+  const int64_t deltaMicros = waveformStartUtc - ringStartUtcMicros_;
+  if (deltaMicros < 0) {
+    xSemaphoreGive(sampleMutex_);
+    return 0;
+  }
+  const uint64_t offsetSamples =
+      (static_cast<uint64_t>(deltaMicros) * AudioCaptureService::kSampleRate + 500000ULL) / 1000000ULL;
+  if (offsetSamples + kSignalSamples > sampleCount_) {
+    xSemaphoreGive(sampleMutex_);
+    return 0;
+  }
+  const size_t oldest = (sampleWrite_ + kSlotSamples - sampleCount_) % kSlotSamples;
+  const size_t start = (oldest + static_cast<size_t>(offsetSamples)) % kSlotSamples;
+  for (size_t i = 0; i < kSignalSamples; ++i)
+    out[i] = sampleRing_[(start + i) % kSlotSamples];
+  xSemaphoreGive(sampleMutex_);
+  return kSignalSamples;
+}
+
 void Js8AudioMonitor::onAudioSamples(void* context, const int16_t* samples,
                                      size_t count, int64_t utcStartMicros) {
-  (void)utcStartMicros;
   auto* self = static_cast<Js8AudioMonitor*>(context);
   if (!self || !self->active_ || !self->queue_ || !samples ||
       count == 0 || count > AudioCaptureService::kBlockSamples) return;
   AudioBlock block{};
   memcpy(block.samples, samples, count * sizeof(int16_t));
   block.count = static_cast<uint8_t>(count);
+  block.utcStartMicros = utcStartMicros;
   portENTER_CRITICAL(&self->metricsMux_);
   ++self->callbackBlocks_;
   portEXIT_CRITICAL(&self->metricsMux_);
@@ -121,13 +159,30 @@ void Js8AudioMonitor::workerTask() {
 }
 
 void Js8AudioMonitor::processBlock(const AudioBlock& block) {
-  if (!active_ || !block.count || !sampleRing_) return;
+  if (!active_ || !block.count || !sampleRing_ || block.utcStartMicros <= 0) return;
   xSemaphoreTake(sampleMutex_, portMAX_DELAY);
+  if (expectedNextBlockUtcMicros_ &&
+      (block.utcStartMicros - expectedNextBlockUtcMicros_ > kBlockContinuityToleranceMicros ||
+       expectedNextBlockUtcMicros_ - block.utcStartMicros > kBlockContinuityToleranceMicros)) {
+    // A dropped/late block breaks waveform continuity; never join samples across a gap.
+    sampleWrite_ = 0;
+    sampleCount_ = 0;
+    ringStartUtcMicros_ = 0;
+  }
+  expectedNextBlockUtcMicros_ = block.utcStartMicros +
+      static_cast<int64_t>(block.count) * kSamplePeriodMicros;
   for (size_t i = 0; i < block.count; ++i) {
     const int16_t sample = block.samples[i];
+    const int64_t sampleUtcMicros = block.utcStartMicros +
+        static_cast<int64_t>(i) * kSamplePeriodMicros;
+    if (sampleCount_ == kSlotSamples) {
+      ringStartUtcMicros_ += kSamplePeriodMicros;
+    } else {
+      ++sampleCount_;
+      if (sampleCount_ == 1) ringStartUtcMicros_ = sampleUtcMicros;
+    }
     sampleRing_[sampleWrite_] = sample;
-    sampleWrite_ = (sampleWrite_ + 1) % kSnapshotSamples;
-    if (sampleCount_ < kSnapshotSamples) ++sampleCount_;
+    sampleWrite_ = (sampleWrite_ + 1) % kSlotSamples;
     if (sample < windowMin_) windowMin_ = sample;
     if (sample > windowMax_) windowMax_ = sample;
     windowSum_ += sample;

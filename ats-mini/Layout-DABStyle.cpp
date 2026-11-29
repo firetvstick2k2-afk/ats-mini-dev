@@ -75,8 +75,9 @@ void drawLayoutDABStyle()
     spr.setFont(&lgfx::fonts::Font2);
     spr.drawString(getRdsTime(), w/2, 13);
   }
-  bool hasVoltage=drawBattery(w-43, 3);
-  drawWiFiIndicator(hasVoltage ? w-100 : w-43, 3);
+  // Match the original layout's shared battery/Wi-Fi offsets exactly.
+  const bool hasVoltage = drawBattery(BATT_OFFSET_X, BATT_OFFSET_Y);
+  drawWiFiIndicator(hasVoltage ? WIFI_OFFSET_X : BATT_OFFSET_X - 13, WIFI_OFFSET_Y);
   spr.drawFastHLine(8,25,w-16,BLUE);
 
   // Sender name, with a reserved logo column on the left.

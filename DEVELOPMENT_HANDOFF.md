@@ -1643,3 +1643,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 ## DAB status indicator alignment – 2026-11-29
 - DAB Style now uses the exact original-layout battery and Wi-Fi position constants (`BATT_OFFSET_*` and `WIFI_OFFSET_*`), including the original fallback Wi-Fi position when no battery voltage is shown. Only the DAB header icon placement changed; original layout and radio/decoder behavior are untouched.
 - No firmware build or hardware test has been performed for this adjustment.
+
+## Multi Spectrum – Korrekturen nach Hardwaretest (29.11.2026)
+- X in der oberen Multi-Spectrum-Leiste beendet ausschließlich den Auswahlmodus. Es beendet nicht mehr Multi Spectrum und wechselt nicht das UI-Layout; der normale Frequenzbetrieb wird wieder freigegeben.
+- Die globale alte Long-Press-Aktion zum Ein-/Ausschalten des Display-Dunkelmodus wurde im generischen Encoder-Zweig auskommentiert, nicht gelöscht. Spezielle Long-Press-Aktionen einzelner Modi (z. B. Dual RX/Decoder-Exit) wurden nicht pauschal verändert.
+- Frequenz, MHz und Modulation verwenden im Multi-Spectrum-Header jetzt eine gemeinsame Text-Baseline.
+- Neon Bars verteilt die Balken nun über die gesamte Plotbreite, glättet einzelne Bin-Spitzen leicht und verwendet eine eigene kühle Blau/Cyan-Palette statt der warmen Ridge-Farben.
+- Filled Spectrum erhält eine kurze gewichtete Glättung benachbarter Bins, um isolierte Ein-Bin-Spitzen zu reduzieren.
+- Ridge 3D verwendet die warmen Gelb/Rot-Farben erst bei höheren Signalwerten; die Darstellung wurde damit farblich zurückhaltender abgestimmt.
+- Diese Änderungen sind Quellcodeänderungen auf `development`. Noch kein Firmware-Build und kein Hardware-Nachtest bestätigt. Die sichtbaren Effekte müssen im nächsten Build geprüft und bei Bedarf weiter angepasst werden.

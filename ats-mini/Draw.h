@@ -37,6 +37,13 @@ void drawZoomedMenu(const char *text, bool force = false);
 void drawScanGraphs(uint32_t freq);
 void drawScreen();
 
+// Quick Menu overlay controls.
+void quickMenuOpen();
+bool quickMenuIsActive();
+void quickMenuRotate(int16_t steps);
+void quickMenuSelect();
+void quickMenuClose();
+
 void drawWiFiIndicator(int x, int y);
 void drawSaveIndicator(int x, int y);
 void drawBleIndicator(int x, int y);

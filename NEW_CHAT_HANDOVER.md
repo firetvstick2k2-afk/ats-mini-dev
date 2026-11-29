@@ -1072,3 +1072,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - 32.400/32.400 gültige Grid-Werte bestehen den erneuten mathematischen Roundtrip. Reservierter Bereich ab 32400 wird abgewiesen.
 - Code-Commit: `66a9bae693bf3e41168735046213263c544a401e`. Handoff-Commit: siehe aktueller Branch-HEAD.
 - Kein C++-Compile/Firmware-Build/Actions/Flash/Hardwaretest. Nächster Schritt bleibt die lizenzsaubere Recherche nach einer präzisen 50-Bit-Compound-Callsign-Spezifikation und unabhängigen Testvektoren. Keine GPL-Codeübernahme.
+
+
+## JS8 – Compound-Callsign-Decodierung noch nicht freigegeben (2026-11-29)
+- Der offizielle JS8Call User Guide nennt 50 Bit und das 11-Zeichen-Positionsmuster, legt aber die exakte numerische Zeichenabbildung/Radix-/Padding-Regeln nicht vollständig offen.
+- Exakte Tabellen aus öffentlich auffindbaren Implementierungsanalysen stammen laut deren eigener Dokumentation aus maschineller Ableitung der GPL-3.0-Referenzquelle; diese werden nicht kopiert oder übernommen.
+- Der bekannte Heartbeat-Referenzframe liefert ein Rohfeld für KN4CRD, aber nur ein einzelnes Paar reicht nicht für einen robusten, interoperablen Decoder.
+- Noch keine Compound-Callsign-Codeänderung. Erst unabhängige Spezifikation oder mehrere geeignete Referenzvektoren finden; MIT-Lizenz des ATS-Projekts schützen.

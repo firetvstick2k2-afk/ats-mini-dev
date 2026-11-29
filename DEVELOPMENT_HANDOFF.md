@@ -1894,3 +1894,14 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Öffentlich gefundene Detailbeschreibungen mit exakten Packtabellen weisen darauf hin, dass diese Werte aus der GPL-3.0-JS8Call-Referenzimplementierung generiert wurden. Diese Tabellen und Implementierungsdetails werden nicht übernommen.
 - Ein einzelner Heartbeat-Referenzframe bestätigt das bereits extrahierte 50-Bit-Rohfeld für KN4CRD, reicht aber nicht aus, um einen interoperablen allgemeinen Decoder zu spezifizieren.
 - Daher noch keine Compound-Callsign-Codeänderung. Nächster Schritt: eine unabhängige, lizenzkompatible Spezifikation oder mehrere veröffentlichte Testvektoren mit eindeutigem Rohwert/Callsign-Paar finden. Erst dann implementieren.
+
+
+## JS8 NORMAL – 50-Bit-Compound-Callsign-Decoder erster Host-Test (2026-11-29)
+- In `Js8NormalFrame.h/.cpp` ergänzt: `decodeCompoundCallsign50(uint64_t,char[12])`. Die gemischte Radixstruktur dekodiert die elf Positionsstellen (Radices 39, 38, 38, 2, 38, 38, 38, 2, 38, 38, 38); die beiden Slash-Positionen sind jeweils Space oder Slash. Leerzeichen werden aus der kompakten Callsign-Ausgabe entfernt. Werte ab `678255573605376` werden abgewiesen.
+- `HeartbeatFields` liefert zusätzlich `callsignAvailable` und `callsign[12]`; `extractHeartbeat()` füllt diese Felder direkt aus dem bereits extrahierten 50-Bit-Rohwert.
+- Referenzframe: `msg72=0x0a2fb3a3ee2ee6ea58`, `i3=3`; erwartete und erhaltene Callsign-Zahl `358399795381724` (`0x145F6747DC5DC`) → `KN4CRD`. Derselbe Frame liefert `value16=0xDD4B`, CQ gesetzt, Grid-Rohwert 23883 → `EM73`.
+- Zusätzliche Host-Harness-Fälle: `KN4CRD/P` und `@ALLCALL` (selbst erzeugte Roundtrip-Testwerte); Werte an/oberhalb der Repräsentationsgrenze abgewiesen.
+- Standalone Host-C++-Harness mit `g++ -std=c++11 -Wall -Wextra -Werror -pedantic` bestanden: Compound-Call-Decodierung und Heartbeat-Feldextraktion. Dies war kein vollständiger Repo-Build: CRC-/Hard-decision-Abhängigkeiten wurden im isolierten Harness ersetzt bzw. nicht getestet.
+- Kein Firmware-Build, GitHub Actions, Flash oder Hardwaretest. Keine Änderungen an AudioCaptureService, FT8/FT4, CW oder RTTY.
+- Lizenz-/Provenienzgrenze: keine GPL-Implementierung oder Quelltext-/Tabellenkopie übernommen; die ATS-Implementierung ist eine eigenständige arithmetische Dekodierung. Der öffentlich dokumentierte Feldaufbau und ein veröffentlichter Referenzframe wurden zum Abgleich verwendet. Vor einer breiteren Interoperabilitätsbehauptung sind weitere unabhängige Callsign-Referenzvektoren erforderlich.
+- Nächster Schritt: weitere Compound- und Compound-Directed-Frames/Testvektoren absichern; danach Frame-Reassembly bzw. Einbindung des Callsign-Decoders in die JS8-Nachrichtenebene planen.

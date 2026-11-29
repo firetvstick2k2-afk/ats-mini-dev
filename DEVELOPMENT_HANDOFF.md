@@ -1652,3 +1652,11 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Filled Spectrum erhält eine kurze gewichtete Glättung benachbarter Bins, um isolierte Ein-Bin-Spitzen zu reduzieren.
 - Ridge 3D verwendet die warmen Gelb/Rot-Farben erst bei höheren Signalwerten; die Darstellung wurde damit farblich zurückhaltender abgestimmt.
 - Diese Änderungen sind Quellcodeänderungen auf `development`. Noch kein Firmware-Build und kein Hardware-Nachtest bestätigt. Die sichtbaren Effekte müssen im nächsten Build geprüft und bei Bedarf weiter angepasst werden.
+
+
+## Neon Bars – Originalfarben und langsamer Peak-Nachlauf (29.11.2026)
+- Nach Nutzerklarstellung wurde der ursprüngliche Neon-Bars-Farbcharakter wiederhergestellt: Segmentfarben Blau/Cyan/Türkis/Grün sowie orange/rote horizontale Peak-Markierungen.
+- Die Peak-Markierungen werden jetzt pro Frequenz-Bin gehalten und fallen zeitverzögert ab (ca. ein Höhenpixel je 45 ms); schnelle Balken können sie dadurch wieder überholen bzw. nach oben schlagen. Das ist der ausdrücklich gewünschte Nachlaufeffekt.
+- Die Balken verwenden wieder die unverfälschten Live-Binwerte (keine zusätzliche Glättung), sind 4 Pixel breit und über die gesamte Plotbreite von 304 Pixeln verteilt. Die nutzbare Höhe wurde von 94 auf 100 Pixel erweitert.
+- Nur `ats-mini/Layout-MultiSpectrum.cpp` geändert; keine Decoder-/AudioCapture-Dateien angefasst. Commit: `639cd5b1e1b28a3393f14dbd3a6792a5b10e8976`.
+- Source change only. Noch kein Firmware-Build oder Hardware-Nachtest. Nutzer startet den nächsten Build und prüft besonders den sichtbaren Peak-Nachlauf, Farben, Balkendicke und Flächennutzung.

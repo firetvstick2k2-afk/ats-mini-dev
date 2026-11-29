@@ -1086,7 +1086,7 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Gemischte Radixpositionen: 39, 38, 38, 2, 38, 38, 38, 2, 38, 38, 38; Slash-Schalter an Position 3 und 7; Leerzeichen werden beim Ausgeben entfernt. Repräsentationslimit: 678255573605376 (exklusiv).
 - Veröffentlichter Referenzframe `0x0a2fb3a3ee2ee6ea58`, `i3=3`: 50-Bit-Call-Feld `358399795381724` / `0x145F6747DC5DC` → `KN4CRD`; Zusatzwert `0xDD4B` → CQ + Grid 23883 → `EM73`.
 - Zusätzliche selbst erzeugte Testwerte: `KN4CRD/P`, `@ALLCALL`; ungültige Obergrenzen zurückgewiesen.
-- Isolierter C++-Host-Harness mit g++ C++11, `-Wall -Wextra -Werror -pedantic` bestanden. Er prüfte Callsign-Decodierung und Heartbeat-Extraktion; kein vollständiger Repository-/Firmware-Build (CRC-/Hard-decision-Abhängigkeiten nicht im Harness getestet).
+- Erweiterter C++-Host-Harness mit g++ C++11, `-Wall -Wextra -Werror -pedantic` bestanden: 72-Bit-Referenzframe → Hard-Decision → CRC-12 `0x1DE` → Heartbeat → `KN4CRD`, CQ, `EM73`. Das synthetische systematische Codewort hatte keine validierten LDPC-Paritätsbits; kein vollständiger Repo-/Firmware-Build.
 - Code-Commit: `3edc8535e23e148d7f6eb0d4b458c29ad9ef5f45`; Handoff-Updates danach auf aktuellem `development`.
 - Weiterhin keine Builds/Actions/Flash/Hardwaretests. Keine geschützten Decoder-/Audio-Dateien geändert. MIT-Lizenz schützen; keine GPL-Implementierung oder Tabellen übernehmen.
 - Nächster Schritt: weitere unabhängige Compound-/Compound-Directed-Referenzvektoren suchen und Callsign-Decoder in die nächsten JS8-Parserstufen einbinden, sobald Interoperabilität ausreichend belegt ist.

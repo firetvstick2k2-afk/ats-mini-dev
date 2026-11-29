@@ -56,6 +56,7 @@ bool MultiSpectrumCapture::begin()
   memset(bins_, 0, sizeof(bins_));
   memset(history_, 0, sizeof(history_));
   historyHead_ = 0;
+  historyDivider_ = 0;
   active_ = true;
   portEXIT_CRITICAL(&mux_);
   return true;
@@ -148,8 +149,13 @@ void MultiSpectrumCapture::publishFrame(const uint8_t* values)
 {
   portENTER_CRITICAL(&mux_);
   memcpy(bins_, values, kBinCount);
-  memcpy(history_[historyHead_], values, kBinCount);
-  historyHead_ = (historyHead_ + 1) % kHistoryRows;
+  // Keep live bins responsive, but advance the waterfall only every third frame.
+  if(++historyDivider_ >= 3)
+  {
+    historyDivider_ = 0;
+    memcpy(history_[historyHead_], values, kBinCount);
+    historyHead_ = (historyHead_ + 1) % kHistoryRows;
+  }
   portEXIT_CRITICAL(&mux_);
 }
 

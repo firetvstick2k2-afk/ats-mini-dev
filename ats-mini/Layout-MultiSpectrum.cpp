@@ -81,27 +81,29 @@ void drawRadioHeader(bool neonBars)
   else
     snprintf(frequency, sizeof(frequency), "%u", static_cast<unsigned>(currentFrequency));
 
+  // Keep frequency, unit and modulation on one shared visual baseline.
+  constexpr int headerBaseline = 53;
   spr.setFont(&lgfx::fonts::Orbitron_Light_24);
-  spr.setTextDatum(TL_DATUM);
+  spr.setTextDatum(BL_DATUM);
   spr.setTextColor(kWhite);
-  spr.drawString(frequency, 7, 28);
+  spr.drawString(frequency, 7, headerBaseline);
 
   const int unitX = 8 + spr.textWidth(frequency, &lgfx::fonts::Orbitron_Light_24) + 4;
   spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-  spr.setTextDatum(neonBars ? BL_DATUM : TL_DATUM);
+  spr.setTextDatum(BL_DATUM);
   spr.setTextColor(kCyan);
-  spr.drawString(unit, unitX, neonBars ? 55 : 42);
+  spr.drawString(unit, unitX, headerBaseline);
 
   const char* mode = "AM";
   if(currentMode == FM) mode = "FM";
   else if(currentMode == USB) mode = "USB";
   else if(currentMode == LSB) mode = "LSB";
 
-  spr.setTextDatum(neonBars ? BR_DATUM : TR_DATUM);
+  spr.setTextDatum(BR_DATUM);
   spr.setTextColor(kCyan);
-  spr.drawString(mode, 314, neonBars ? 55 : 43);
+  spr.drawString(mode, 314, headerBaseline);
 
-  spr.drawFastHLine(5, neonBars ? 58 : 55, 310, kBlue);
+  spr.drawFastHLine(5, 57, 310, kBlue);
 }
 
 void drawSpectrumFrame(const char* title, bool neonBars)
@@ -145,8 +147,15 @@ void drawFilledSpectrum(const uint8_t* bins)
       static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
     const int x2 = left + static_cast<int>(bin) * width /
       static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
-    const int y1 = baseline - static_cast<int>(bins[bin - 1]) * maxHeight / 255;
-    const int y2 = baseline - static_cast<int>(bins[bin]) * maxHeight / 255;
+    // A short weighted average suppresses isolated one-bin ADC/FFT spikes.
+    const uint8_t prev = bins[bin > 1 ? bin - 2 : bin - 1];
+    const uint8_t currentA = bins[bin - 1];
+    const uint8_t currentB = bins[bin];
+    const uint8_t next = bins[bin + 1 < MultiSpectrumCapture::kBinCount ? bin + 1 : bin];
+    const int smoothA = (static_cast<int>(prev) + 2 * currentA + currentB) / 4;
+    const int smoothB = (static_cast<int>(currentA) + 2 * currentB + next) / 4;
+    const int y1 = baseline - smoothA * maxHeight / 255;
+    const int y2 = baseline - smoothB * maxHeight / 255;
     spr.fillTriangle(x1, baseline, x1, y1, x2, y2, kTeal);
     spr.fillTriangle(x1, baseline, x2, y2, x2, baseline, kCyan);
     spr.drawLine(x1, y1, x2, y2, kCyan);
@@ -155,8 +164,9 @@ void drawFilledSpectrum(const uint8_t* bins)
 
 uint16_t ridgeSignalColor(uint8_t value)
 {
-  if(value >= 176) return kRed;
-  if(value >= 88) return 0xFFE0;
+  // Keep the 3D surface restrained; reserve warm colors for strong crests.
+  if(value >= 220) return kRed;
+  if(value >= 155) return 0xFFE0;
   return kCyan;
 }
 
@@ -230,21 +240,27 @@ void drawNormalSpectrumLowerArea()
 }
 void drawNeonBars(const uint8_t* bins)
 {
-  constexpr int left = 10;
+  constexpr int left = 8;
+  constexpr int plotWidth = 304;
   constexpr int baseline = 166;
   constexpr int maxHeight = 94;
-  constexpr int barWidth = 4;
-  constexpr int step = 4;
+  constexpr int barWidth = 3;
 
   for(size_t bin = 0; bin < MultiSpectrumCapture::kBinCount; ++bin)
   {
-    const int height = static_cast<int>(bins[bin]) * maxHeight / 255;
-    const int x = left + static_cast<int>(bin) * step;
+    const uint8_t prev = bins[bin > 0 ? bin - 1 : bin];
+    const uint8_t current = bins[bin];
+    const uint8_t next = bins[bin + 1 < MultiSpectrumCapture::kBinCount ? bin + 1 : bin];
+    const int smoothed = (static_cast<int>(prev) + 2 * current + next) / 4;
+    const int height = smoothed * maxHeight / 255;
+    const int x = left + static_cast<int>(bin) * (plotWidth - barWidth) /
+      static_cast<int>(MultiSpectrumCapture::kBinCount - 1);
     if(height <= 0) continue;
 
     int y = baseline;
     int remaining = height;
-    const uint16_t bands[] = {0x001F, 0x07FF, 0x05B6, 0x07E0};
+    // Neon Bars owns a cool blue/cyan palette; Ridge warm colors stay separate.
+    const uint16_t bands[] = {0x001F, 0x039F, 0x07FF, 0x05B6};
     for(size_t band = 0; band < 4 && remaining > 0; ++band)
     {
       const int segment = remaining > 12 ? 12 : remaining;
@@ -254,7 +270,7 @@ void drawNeonBars(const uint8_t* bins)
     }
 
     if(height >= 15)
-      spr.fillRect(x, baseline - height, barWidth, 3, height >= 48 ? kRed : kOrange);
+      spr.fillRect(x, baseline - height, barWidth, 2, kCyan);
   }
 }
 

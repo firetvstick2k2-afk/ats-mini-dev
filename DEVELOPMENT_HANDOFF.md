@@ -1741,3 +1741,14 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Damit bleiben `AudioCaptureService`, Decoder-Services und DSP unverändert. Für weitere Layouts mit gemeinsam genutztem GPIO kann die zentrale Prüffunktion erweitert werden.
 - Geändert: `MultiSpectrumCapture.h`, `src/ftx/FtxUi.cpp`, `src/cw/CwUi.cpp`, `src/rtty/RttyUi.cpp`.
 - Source-only; kein Build und kein Hardwaretest in dieser Änderung. Erst nach Nutzerfreigabe bauen.
+
+
+## Quick Menü – erste Implementierungsstufe (29.11.2026)
+- Long-Press aus dem normalen Radio-Bildschirm öffnet ein zentriertes Quick-Menü als Overlay; das aktive Radio-Layout bleibt sichtbar im Hintergrund.
+- Short-Press-Verhalten des normalen Radio-Bildschirms bleibt unverändert.
+- Auswahl per Drehgeber, Öffnen per Druck; erneuter Long-Press schließt das Quick-Menü.
+- Einträge: Decoder, Volume, Band, Modulation, Keypad, Settings.
+- Die Auswahl übergibt an bestehende Ansichten/Commands: Decoder-Menü, Volume-Popup, Band-Popup, Modulations-Popup, Frequenz-Keypad, Settings-Menü.
+- Multi-Spectrum bleibt ein normales Radio-Layout; das Quick-Menü liegt auch dort als Overlay über dem Layout. Keypad bleibt wie vereinbart eine Vollbildansicht.
+- Geändert: `ats-mini/Draw.h`, `ats-mini/Draw.cpp`, `ats-mini/ats-mini.ino`.
+- Source-only; kein Build und kein Hardwaretest. Encoder-/Button-Verhalten und die optische Darstellung müssen am Gerät geprüft werden.

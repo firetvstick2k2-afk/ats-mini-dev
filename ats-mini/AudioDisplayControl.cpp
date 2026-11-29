@@ -52,7 +52,9 @@ AudioDisplayControl::Action AudioDisplayControl::press()
   switch(selectedButton_)
   {
     case Button::HOME:
-      exitToRadio();
+      // Keep Multi Spectrum active while the main menu is open so returning
+      // from Wi-Fi or radio settings restores this exact layout and mode.
+      clearSelection();
       return Action::OPEN_MAIN_MENU;
 
     case Button::VOLUME:

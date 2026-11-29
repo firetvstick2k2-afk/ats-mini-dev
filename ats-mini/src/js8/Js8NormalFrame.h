@@ -25,6 +25,8 @@ public:
 
   struct HeartbeatFields {
     uint64_t packedCallsign50 = 0;
+    bool callsignAvailable = false;
+    char callsign[12]{};
     uint16_t value16 = 0;
     uint16_t grid15 = 0;
     uint8_t heartbeatCode3 = 0;
@@ -57,6 +59,10 @@ public:
   // 0..32399 are reserved and are not rendered as a locator.
   static bool decodeMaidenhead4(uint16_t value, char grid[5]);
   static bool encodeMaidenhead4(const char grid[4], uint16_t& value);
+
+  // Decodes the 50-bit mixed-radix compound callsign field into its compact
+  // printable form. Returns false for values outside the representable range.
+  static bool decodeCompoundCallsign50(uint64_t packed, char callsign[12]);
 
   // Extracts the documented heartbeat field boundaries and decodes a standard
   // four-character grid when the 15-bit value is in the regular grid range.

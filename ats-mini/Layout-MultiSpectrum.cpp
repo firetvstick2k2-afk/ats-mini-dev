@@ -50,8 +50,8 @@ void drawTopStatus()
   }
 
   drawWiFiIndicator(258, 3);
-  // Use the shared hardware-backed battery indicator, including its charging bolt.
-  drawBattery(282, 3);
+  // Keep the battery icon, but hide voltage text while Wi-Fi is active.
+  drawBattery(282, 3, getWiFiStatus() == 0);
 }
 
 void drawFrequencyAndStation()

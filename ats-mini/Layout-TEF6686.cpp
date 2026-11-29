@@ -275,46 +275,38 @@ void drawLayoutTEF6686()
     modeY + modeH / 2
   );
 
-  // 4a. Mono / Stereo indicator
+  // 4a. Audio mode / unit box.
+  // FM keeps MO/ST at the left; non-FM uses this same box for the kHz unit.
   const int audioX = 10;
   const int audioY = 48;
   const int audioW = 48;
   const int audioH = 20;
 
-  spr.drawRoundRect(
-    audioX, audioY, audioW, audioH, 3, COLOR_BLUE
-  );
-
-  bool stereoActive =
-    (currentMode == FM) &&
-    (fmStereoIdx != FM_STEREO_MONO) &&
-    rx.getCurrentPilot();
+  spr.drawRoundRect(audioX, audioY, audioW, audioH, 3, COLOR_BLUE);
 
   spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
   spr.setTextDatum(MC_DATUM);
 
-  if (stereoActive)
+  if (currentMode == FM)
   {
-    spr.setTextColor(COLOR_RED);
+    const bool stereoActive =
+      (fmStereoIdx != FM_STEREO_MONO) && rx.getCurrentPilot();
+    spr.setTextColor(stereoActive ? COLOR_RED : TFT_WHITE);
     spr.drawString(
-      "ST",
+      stereoActive ? "ST" : "MO",
       audioX + audioW / 2,
       audioY + audioH / 2
     );
   }
   else
   {
-    spr.setTextColor(TFT_WHITE);
-    spr.drawString(
-      "MO",
-      audioX + audioW / 2,
-      audioY + audioH / 2
-    );
+    spr.setTextColor(COLOR_GREEN);
+    spr.drawString("kHz", audioX + audioW / 2, audioY + audioH / 2);
   }
 
-  // 5. Right-side status boxes: WEB above the untouched MHz/kHz unit box.
+  // 5. WEB stays top-right. FM places MHz directly below WEB;
+  // on all non-FM bands the kHz unit occupies the former MO/ST box.
   const int statusX = 242;
-  const int unitX = 166;
   const int statusW = 68;
   const int statusH = 20;
   const int webY = 24;
@@ -330,14 +322,12 @@ void drawLayoutTEF6686()
   spr.setTextColor(webEnabled ? COLOR_GREEN : COLOR_RED);
   spr.drawString("WEB", statusX + statusW / 2, webY + statusH / 2);
 
-  // Keep the unit box left of WEB so the SSB .000 suffix sits below WEB.
-  spr.drawRoundRect(unitX, unitY, statusW, statusH, 3, COLOR_BLUE);
-  spr.setTextColor(COLOR_GREEN);
-  spr.drawString(
-    currentMode == FM ? "MHz" : "kHz",
-    unitX + statusW / 2,
-    unitY + statusH / 2
-  );
+  if (currentMode == FM)
+  {
+    spr.drawRoundRect(statusX, unitY, statusW, statusH, 3, COLOR_BLUE);
+    spr.setTextColor(COLOR_GREEN);
+    spr.drawString("MHz", statusX + statusW / 2, unitY + statusH / 2);
+  }
 
   // 6. Main readout: use the exact original Main frequency anchor.
   // drawFrequency uses right-aligned FONT_DIGITS at x=230, y=45.

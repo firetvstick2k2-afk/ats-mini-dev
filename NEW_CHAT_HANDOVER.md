@@ -1048,3 +1048,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - `HeartbeatFields` liefert `packedCallsign50`, `value16`, `grid15` (untere 15 Bits), `isCq` (Bit 15) und `heartbeatCode3`. Die Felder sind Rohwerte; Callsign-Alphabet und Grid-Koordinatenmapping sind noch nicht decodiert.
 - Der Receiver-Framepfad füllt die Heartbeat-Felder nur nach CRC-gültigem Hard-Decision-Frame. Keine FEC-Korrektur; noch kein Compile/Test/Firmware-Build.
 - Nur `Js8NormalFrame.h/.cpp` geändert. Nächster Schritt: unabhängige Testvektoren für die Bitfeldextraktion und danach rechtlich saubere Callsign-/Grid-Dekodierung.
+
+## JS8 – Callsign-/Grid-Formatprüfung (29.11.2026)
+- Der aktuelle offizielle JS8Call User Guide bestätigt Heartbeat/CQ + 50-Bit-Compound-Callsign + 15-Bit-Maidenhead-Grid. Das 50-Bit-Callsignfeld kodiert bis zu 11 Zeichen mit optionalem `@` und zwei Slash-Positionen. Ein zusammengesetztes Callsign in einer gerichteten Nachricht benötigt einen 2-Frame-Ablauf.
+- Die extrahierten 16 Bits im Heartbeat bleiben vorerst Rohwert: Bit 15 ist CQ-Markierung, Bits 0–14 werden als Grid-Rohwert geführt. SNR-/PWR-Sonderwerte gehören zu passenden Compound-Teilframes und dürfen nicht pauschal als Heartbeat-Grid interpretiert werden.
+- Frühere Handoff-Zeilen mit `100`/ `110` als eigenständigen Datentypen sind veraltet. Gültige Klassifikation in der aktuellen Implementierung: `10x` Huffman und `11x` JSC/komprimiert.
+- Keine Callsign-Pack-/Unpack-Logik aus GPL-3.0-JS8Call übernommen. Die MIT-kompatible, unabhängig belegte Spezifikation/Herleitung muss vor Implementierung vollständig sein. Die LDPC-Matrix bleibt weiterhin gesperrt.
+- Kein Code, Build, Actions-Run, Flash oder Hardwaretest in diesem Prüfschritt. Geschützte Audio-/FT8-/CW-/RTTY-Bereiche unverändert.

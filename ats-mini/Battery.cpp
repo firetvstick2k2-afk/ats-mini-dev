@@ -75,7 +75,7 @@ uint8_t batteryPercentage()
 // Show last measured battery voltage and status at given screen
 // coordinates. Return true if voltage was drawn.
 //
-bool drawBattery(int x, int y)
+bool drawBattery(int x, int y, bool showVoltage)
 {
   if(sleepOn()) return false;
 
@@ -147,7 +147,7 @@ bool drawBattery(int x, int y)
     }
 
     spr.fillRoundRect(x + 2, y + 3, level, 10, 2, color);
-    spr.drawString(voltage, x - 3, y, FONT_SMALL);
-    return true;
+    if(showVoltage) spr.drawString(voltage, x - 3, y, FONT_SMALL);
+    return showVoltage;
   }
 }

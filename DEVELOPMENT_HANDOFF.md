@@ -1920,3 +1920,37 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Deshalb wird das 50-Bit-Feld in `CompoundFields` ab jetzt nur noch roh gespeichert. Die bisherige 50-Bit-Vollcallsign-Dekodierung wird dort ausdrücklich nicht mehr angewendet; sie bleibt nur für Heartbeat-Felder bestehen.
 - Exakte interne Bitgrenzen und die Zusammenführung des Basis-Calls mit Prefix/Suffix bleiben offen, bis sie unabhängig und lizenzsauber belegt sind. Keine GPL-Quelltexte oder daraus generierten Tabellen übernommen.
 - Geändert: `ats-mini/src/js8/Js8NormalFrame.h/.cpp` plus beide Handoff-Dateien. Kein Build/Actions/Flash/Hardwaretest.
+
+
+## Zukunftsidee: Mini-OS-Control-Center für Android (Ideensammlung, 2026-11-30)
+Status: ausdrücklich nur vorgemerkt / Konzept. Keine Implementierung beauftragt oder begonnen. Dieses Vorhaben gehört als spätere, separate Android-Begleit-App zum ATS Mini Ökosystem; es ist nicht Teil der aktuellen Firmware-/Decoder-Arbeit.
+
+### Grundidee
+- Eine eigenständige Android-App soll den ATS Mini später lokal über WLAN koppeln und als Live-Anzeige sowie optionale Fernbedienung dienen.
+- Die bestehende Kurzwellenfreunde-App bleibt davon getrennt: sie ist Empfangsberater/Senderdatenbank. Eine direkte Frequenzübernahme in den ATS Mini ist dort ausdrücklich nicht erforderlich.
+- Eine spätere Mini-OS-Control-Center-App kann dagegen gezielt mit der Firmware kommunizieren. Kopplung und Fernsteuerung sind Zukunftsfunktionen, keine aktuelle Anforderung an Kurzwellenfreunde.
+
+### Vorgemerkte Ansichten und Funktionen
+1. **Live-Radio-/Statusansicht:** aktuellen Zustand des Mini anzeigen, z. B. Frequenz, Band, Betriebsart und relevante Empfangswerte.
+2. **FT8-Live-Ansicht:** auf dem Handy möglichst live sichtbar machen, was der ATS Mini im FT8-Bildschirm darstellt – insbesondere dekodierte Stationen, Rufzeichen, Locator, SNR, Frequenz und Zeit. Ein Wasserfall-/Spektrum-Bild wäre optional, sofern ein geeigneter und ressourcenschonender Datenstrom technisch sinnvoll bereitgestellt werden kann.
+3. **Locator-/DX-Karte:** einen im Decoder angezeigten Locator oder ein Rufzeichen antippen und die Station auf einer Karte darstellen. Eigener Standort/Locator und Gegenstation verbinden; Entfernung in km sowie Richtung anzeigen. Bei Bedarf Maidenhead-Locatorfelder/Grids visualisieren.
+4. **Weitere Decoder-Ansichten:** perspektivisch Live-Ergebnisse für CW, RTTY und weitere digitale Betriebsarten anzeigen. Keine neuen Decoder voraussetzen, solange die jeweilige Firmware-Funktion nicht stabil vorhanden ist.
+5. **Optionale Fernsteuerung:** Frequenz, Band und Betriebsart später über eine ausdrücklich freigegebene Schnittstelle ändern. Diese Funktion ist getrennt von der reinen Live-Anzeige zu planen und benötigt klare Zustands-/Fehlerbehandlung.
+
+### Architektur- und Sicherheitsleitplanken
+- Bevorzugt lokale Kommunikation im selben WLAN; Protokoll/API erst nach Prüfung der bestehenden Firmware-Architektur festlegen.
+- Firmware soll nur strukturierte, versionierte Status-/Decoderereignisse bereitstellen. Keine dauerhafte Übertragung eines kompletten Bildschirms als erste Wahl; echte Datenereignisse sind effizienter. Wasserfall-/Spektrumdaten nur bei Bedarf und mit begrenzter Datenrate.
+- Zunächst read-only Live-Anzeige und Locator-Karte planen. Schreibende Fernsteuerbefehle später separat, mit Bestätigung, Statusrückmeldung und sicherem Verhalten bei Verbindungsabbruch.
+- Keine Decoder/DSP-Implementierungen oder AudioCaptureService für die Android-Anbindung umbauen. Bestehende FT8/FT4-, CW- und RTTY-Pfade bleiben geschützt. Falls Telemetrie nötig ist, ausschließlich eine isolierte, nicht-invasive Ausgabeschnittstelle prüfen.
+- Keine Änderung an main; Entwicklung ausschließlich auf development gemäß Projektregeln.
+- Lizenzregeln bleiben verbindlich: MIT-Kompatibilität und Herkunft jeder übernommenen Bibliothek/Protokollimplementierung prüfen; keine GPL-Codeübernahme.
+
+### Sinnvolle spätere Reihenfolge (noch nicht gestartet)
+1. Bestehende Firmware-Kommunikationsmöglichkeiten und Datenmodell untersuchen.
+2. Read-only WLAN-Kopplung und Statusanzeige entwerfen.
+3. FT8-Dekodierereignisse als strukturierte Live-Daten anzeigen.
+4. Locator-Auflösung und Kartenansicht mit Entfernung/Richtung ergänzen.
+5. Weitere Decoder-Ansichten ergänzen.
+6. Fernsteuerung erst danach und nur mit expliziter, abgesicherter API planen.
+
+Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, geschützte Decoder- oder Audio-Komponenten zu ändern. Bestehende Firmware-Aufgaben und aktuelle Build-/Testprioritäten haben Vorrang.

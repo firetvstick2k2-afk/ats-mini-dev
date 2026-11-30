@@ -1105,3 +1105,9 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Deshalb wird das 50-Bit-Feld in `CompoundFields` ab jetzt nur noch roh gespeichert. Die bisherige 50-Bit-Vollcallsign-Dekodierung wird dort ausdrücklich nicht mehr angewendet; sie bleibt nur für Heartbeat-Felder bestehen.
 - Exakte interne Bitgrenzen und die Zusammenführung des Basis-Calls mit Prefix/Suffix bleiben offen, bis sie unabhängig und lizenzsauber belegt sind. Keine GPL-Quelltexte oder daraus generierten Tabellen übernommen.
 - Geändert: `ats-mini/src/js8/Js8NormalFrame.h/.cpp` plus beide Handoff-Dateien. Kein Build/Actions/Flash/Hardwaretest.
+
+
+## Neue Zukunftsidee – Android Mini-OS-Control-Center (30.11.2026)
+Nur als spätere Idee vorgemerkt, noch nicht implementiert: eine separate Android-Begleit-App, die den ATS Mini lokal per WLAN koppelt. Vorgesehen sind eine Live-Statusansicht, ein FT8-Bildschirm mit live übertragenen Dekodierereignissen (Rufzeichen, Locator, SNR, Frequenz, Zeit; Wasserfall optional), eine Locator-/DX-Karte mit Station, Entfernung und Richtung sowie später Ansichten für CW/RTTY. Ein Locator/Rufzeichen soll antippbar sein und die Gegenstation auf der Karte mit Verbindungslinie zum eigenen Standort zeigen. Fernsteuerung (Frequenz/Band/Modulation) ist optional und erst in einer späteren Phase vorgesehen.
+
+Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfangsberater und benötigt keine direkte Frequenzübergabe an das Radio. Die Mini-OS-Control-Center-App wäre ein separates späteres Projekt. Zunächst read-only Status-/Decoderdaten; Fernsteuerung erst nach separater API-Planung. Keine Änderungen an FT8/FT4-, CW-, RTTY-Decoder/DSP oder AudioCaptureService; MIT-Lizenz und Herkunft jeder Abhängigkeit wahren. Ausschließlich development, main bleibt unangetastet.

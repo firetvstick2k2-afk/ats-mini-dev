@@ -19,7 +19,7 @@
 - Auf dem Display war der Sender **„Dorozhnoe Tikhvin“** zu sehen.
 - Angezeigter WLAN-Wert beim Test: **−69 dBm**.
 - Die Wiedergabe funktionierte auf der vorhandenen Hardware, ohne Hardware-Modifikation.
-- Während der Wiedergabe wurde ein leichtes/g geringfügiges Rauschen wahrgenommen. Ursache noch unbekannt; nicht als bestätigter Firmware- oder Hardwarefehler bewerten.
+- Während der Wiedergabe wurde ein leichtes bzw. geringfügiges Rauschen wahrgenommen. Ursache noch unbekannt; nicht als bestätigter Firmware- oder Hardwarefehler bewerten.
 - Laut Diamond-Radio-Anleitung soll die Teleskopantenne während des Internet-Radio-Betriebs entfernt werden, um mögliche Störungen durch lokale Radio-/UKW-Signale zu reduzieren. Für normalen Radioempfang wird sie wieder angeschraubt.
 - Der Nutzer beobachtete das leichte Rauschen im laufenden Stream. Es ist noch nicht geklärt, ob es bei abgezogener Antenne ebenfalls auftritt oder aus Netzwerk, Decoder, Audioausgabe, Versorgung oder HF-Einstrahlung stammt.
 

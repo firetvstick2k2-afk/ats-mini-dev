@@ -110,3 +110,43 @@
 - [ ] Eigene ATS-Mini-V4-Implementierung geplant und implementiert.
 
 **Nächster Meilenstein:** JS8-NORMAL abschließen. Danach dieses Handoff wieder aufnehmen und Diamond-Radio-Internetradio als technische Referenz vertiefen.
+
+
+## 7. Zusätzliche Live-Beobachtungen – Stream-Info und Change Local FM
+
+**Vom Nutzer während weiterer Tests beobachtet:**
+
+### Stream-Informationen – Sender RNZ National
+- Sender: **RNZ National**
+- Status: PLAYING
+- Angezeigte lokale FM-Frequenz: **63.58 MHz**
+- MP3-Bitrate: **64 kbps**
+- Samplingrate laut Display: **24.000 Hz (24 kHz)**
+- Lautstärke: 20
+- Angezeigter Buffer: **4814 ms**
+- Reconnects: **0**
+- Underruns zunächst: **2**, später während fortgesetzter Wiedergabe auf **6** gestiegen.
+- Noch nicht geklärt, ob die Underruns hörbare Aussetzer verursachen oder ob sie sich auf die wahrgenommene leichte Rauschkulisse auswirken.
+
+### Funktion „Change Local FM“
+- Im Internet-Radio-Aktions-/Einstellungsmenü gibt es die Funktion **Change Local FM**.
+- Nach Auswahl wird keine weitere Frequenzliste angezeigt; stattdessen ändert sich die Local-FM-Frequenz im Stream-Infofenster.
+- Die Umstellung dauert nach Nutzerbeobachtung ungefähr **2–3 Sekunden**.
+- Der Internet-Radio-Stream scheint dabei weiterzulaufen.
+- Nach der Frequenzänderung verändert sich das hörbare Rauschen: je nach gewählter Frequenz ist es anschließend stärker oder schwächer.
+- Der Nutzer beobachtet damit einen zeitlichen und frequenzabhängigen Zusammenhang zwischen der Local-FM-Einstellung und dem Rauschen im laufenden Internet-Radio.
+
+### Antennenhinweis / mögliche Erklärung
+- Für den Internet-Radio-Betrieb soll die Teleskopantenne laut Anleitung **abgeschraubt** werden, um mögliche HF-Einstrahlung bzw. Störungen durch den normalen Radioempfang zu reduzieren.
+- Die frequenzabhängige Änderung des Rauschens nach „Change Local FM“ könnte darauf hindeuten, dass der FM-Tuner bzw. ein FM-bezogener Signalpfad während des Internet-Radio-Betriebs weiterhin aktiv ist oder Einfluss auf den Audiopfad hat.
+- Dies ist ausdrücklich nur eine **Arbeitshypothese**. Die Anzeige könnte auch lediglich eine virtuelle/gespeicherte Frequenzzuordnung ändern. Weder ein parallel aktiver Tuner noch eine konkrete HF-Einkopplung ist bislang nachgewiesen.
+- Der Zusammenhang zwischen Antennenanschluss, Local-FM-Frequenz und Rauschen muss mit kontrollierten Vergleichstests überprüft werden.
+
+### Konsequenzen für unsere spätere Analyse
+1. Prüfen, ob beim Internet-Radio der SI4732/FM-Tuner tatsächlich weiter abgestimmt wird oder ob „Local FM“ nur einen Anzeigewert setzt.
+2. Beobachten, ob sich die Rauschänderung unmittelbar nach Frequenzwechsel reproduzieren lässt und ob sie mit Antenne abgeschraubt bestehen bleibt.
+3. Underrun-Zähler über längere Wiedergabe beobachten und mit hörbaren Aussetzern vergleichen.
+4. Bufferanzeige (4814 ms) und Zählerstände mit unterschiedlichen Sendern/Bitraten vergleichen.
+5. Audioausgabe und FM-Empfangspfad in der eigenen Implementierung möglichst sauber voneinander isolieren.
+
+**Wichtig:** Die angezeigten 4814 ms sind eine vom Gerät gemeldete Buffer-Zeit. Daraus allein lässt sich keine konkrete RAM-Puffergröße in Bytes ableiten.

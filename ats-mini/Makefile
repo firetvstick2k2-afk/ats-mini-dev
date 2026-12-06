@@ -18,6 +18,13 @@ ifdef LILYGO_SI473X
         DEFINES += -DLILYGO_SI473X
 endif
 
+# JS8 NORMAL is temporarily gated during the phys1cs r0.13 port.
+# Set ENABLE_JS8_NORMAL=1 to re-enable the preserved implementation.
+ENABLE_JS8_NORMAL ?= 0
+ifeq ($(ENABLE_JS8_NORMAL),1)
+        DEFINES += -DATS_ENABLE_JS8_NORMAL=1
+endif
+
 ifdef BLE_POWER_LEVEL
         DEFINES += -DBLE_POWER_LEVEL=$(BLE_POWER_LEVEL)
 endif

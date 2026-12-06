@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8NormalFrame.h"
 
 #include <math.h>
@@ -241,3 +244,5 @@ bool Js8NormalFrame::decodeHardDecision(const float* channelLlr,
   result.encodedText[kTextSymbols] = '\0';
   return true;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

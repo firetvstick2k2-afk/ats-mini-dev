@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8NormalDemod.h"
 
 #include <math.h>
@@ -76,3 +79,5 @@ bool Js8NormalDemod::demodulate(const int16_t* samples, size_t sampleCount,
   result.totalToneEnergy = energySum;
   return true;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

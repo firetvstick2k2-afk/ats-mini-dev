@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8NormalAcquire.h"
 
 #include <math.h>
@@ -56,3 +59,5 @@ bool Js8NormalAcquire::search(const int16_t* samples, size_t sampleCount,
       result.sync.meanExpectedToBest >= cfg.minimumMeanExpectedToBest;
   return result.candidateFound;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

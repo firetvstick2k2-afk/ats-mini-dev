@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8NormalCrc12.h"
 
 bool Js8NormalCrc12::compute(const uint8_t* payloadBits, size_t bitCount,
@@ -50,3 +53,5 @@ bool Js8NormalCrc12::extractAndVerify(const uint8_t* codewordBits,
       (payloadOut[72] << 2) | (payloadOut[73] << 1) | payloadOut[74]);
   return true;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

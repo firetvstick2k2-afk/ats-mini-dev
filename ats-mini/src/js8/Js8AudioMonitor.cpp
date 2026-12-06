@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8AudioMonitor.h"
 
 #include <esp_heap_caps.h>
@@ -224,3 +227,5 @@ void Js8AudioMonitor::publishMetrics() {
   windowSum_ = 0;
   windowSquareSum_ = 0;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

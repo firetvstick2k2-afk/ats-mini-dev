@@ -1954,3 +1954,50 @@ Status: ausdrücklich nur vorgemerkt / Konzept. Keine Implementierung beauftragt
 6. Fernsteuerung erst danach und nur mit expliziter, abgesicherter API planen.
 
 Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, geschützte Decoder- oder Audio-Komponenten zu ändern. Bestehende Firmware-Aufgaben und aktuelle Build-/Testprioritäten haben Vorrang.
+
+
+## Aktueller Port-Handoff: phys1cs.com RADIO r0.13 (2026-12-07)
+
+### Verbindlicher Arbeitsrahmen
+- Quelle: Benutzerarchiv `phys1cs.com-RADIO-r0.13-source.zip`.
+- Ziel: `firetvstick2k2-afk/ats-mini-dev`, ausschließlich Branch `development`.
+- phys1cs-Oberfläche als zusätzlich auswählbares Layout; bestehende Layouts, Indizes und gespeicherte Auswahl bleiben erhalten.
+- Bestehende Decoder-Oberflächen und Programme bleiben erhalten. phys1cs-Funktionen kommen ergänzend hinzu; vorhandene Implementierungen werden nur nach Funktionsvergleich und ohne Regression ersetzt/wiederverwendet.
+- JS8-NORMAL-Arbeiten sind bis zum Abschluss dieses Ports pausiert.
+
+### Zentraler JS8-Testschalter
+- JS8 NORMAL wird für die phys1cs-Port-Testphase standardmäßig aus dem Build ausgeschlossen, ohne Quelldateien zu löschen.
+- Neuer Schalter: `ats-mini/src/js8/Js8BuildConfig.h`, Makro `ATS_ENABLE_JS8_NORMAL`, Standardwert `0`.
+- Alle JS8-`.cpp`-Übersetzungseinheiten sind durch diesen Schalter geschützt. Dateien und Header bleiben erhalten.
+- Wiederaktivierung für spätere Tests über `-DATS_ENABLE_JS8_NORMAL=1` (Arduino-CLI: `compiler.cpp.extra_flags=-DATS_ENABLE_JS8_NORMAL=1`).
+- Dies ist eine temporäre Port-Testkonfiguration, keine Entfernung von JS8. Vor Wiederaktivierung Abhängigkeiten gemeinsam prüfen.
+- Build und Hardwarevalidierung stehen aus; nicht als erfolgreich getestet darstellen.
+
+### Port-Reihenfolge und Funktionsumfang
+1. Boardprofile, Pinbelegung, Displaybus, PSRAM/DRAM, Speicher- und CPU-Verhalten gegen ATS Mini V4 OSPI/QSPI abgleichen. Keine Änderungen an Partitionierung, OTA-Layout oder Boardkonfiguration ohne zwingenden Grund.
+2. phys1cs-Layout als zusätzliche auswählbare Layoutoption integrieren; vorhandene Layouts unverändert lassen.
+3. RF-Waterfall und BandMonitor sind Pflichtumfang: Darstellung und zugrunde liegende RF-Historie/Erfassung übernehmen, soweit ATS-Mini-Hardware dies unterstützt.
+4. phys1cs-Decoder/DSP einzeln portieren (CW/Morse, RTTY, SSTV, Wetterfax, NAVTEX und zugehörige DSP-Bausteine) und Status als funktioniert / teilweise portiert / benötigt Anpassung dokumentieren.
+5. Audio-Eingang separat behandeln: r0.13 dokumentiert noch keinen aktivierten Live-Audio-Capture-Treiber für ATS Mini. Decoder-Algorithmen allein bedeuten keine Live-Decodierung. GPIO11/Audio-Brücke und V4-Adapter nur anhand verifizierter Hardwareunterlagen und gezielter Tests anbinden; keine T-Embed-I2S-Pins auf Mini übernehmen.
+6. Eigenständiges Zusatzprogramm unter Hauptmenü PROGRAMME, vorläufig **„Ausbreitung & Informationen“**. Es ersetzt keine vorhandenen Einträge. Inhalt: NOAA-Kp, SFI/Solar Flux, Weltraumwetter, UTC-Uhr, ungefähre Empfangszeiten/Ausbreitungsfenster, Wetter, Nachrichten und EiBi „What’s On“.
+7. Vorhandene Funktionen möglichst wiederverwenden: insbesondere `BandOpeningService`, EiBi-Daten/Abfragen und bestehende Netzwerk-/NTP-Dienste. Keine unnötigen Doppelimplementierungen.
+8. Port-Testmatrix und offene Hardwareabhängigkeiten laufend fortschreiben.
+
+### Erhaltenswerte bestehende Funktionen
+- PROGRAMME enthält aktuell DECODER, HF BANDMONITOR, FM-DX und ZURÜCK; neues Informationsprogramm zusätzlich ergänzen.
+- Vorhandener HF Bandmonitor/`BandOpeningService`, EiBi-Integration und Frequenz-/Programmsuche.
+- Bestehende Decoder-Menüs und Decoder-Layouts.
+- Vorhandene Layouts einschließlich TEF6686, Clean, DABStyle, HJB, TinyRadio und Multi Spectrum.
+- JS8-Dateien und Implementierung bleiben vollständig erhalten; nur temporär aus dem Test-Build ausgeschlossen.
+
+### Bekannte Portgrenze aus phys1cs r0.13
+- Laut `ATS-MINI-PORT-GUIDE.txt` und `BUILD-AND-VALIDATION.txt` enthält der Quellstand Decoder und DSP, aber Live-Audio-Capture auf ATS Mini ist noch nicht aktiviert.
+- Dokumentierte Builds für OSPI, QSPI und T-Embed bestätigen keine Live-Empfangsfunktion auf ATS Mini V4.
+- NOAA/SFI, Wetter, News, UTC und EiBi-Übersichten sind Netzwerk-/Datenfunktionen und getrennt vom Live-Audioeingang zu bewerten.
+- Keine Hardwaretests oder Firmware-Builds behaupten, solange sie nicht tatsächlich ausgeführt und bestätigt wurden.
+
+### Stand bei diesem Handoff-Update
+- Entwicklungsregeln und `docs/source/development.md` gelesen.
+- Branch-HEAD vor den Änderungen: `575d539769c7a0a858091ac72aeefb4da4368f55`.
+- JS8-Quellpfade ermittelt; Implementierung bleibt erhalten.
+- Zentraler JS8-Schalter in die Port-Testkonfiguration aufgenommen; Build- und Hardwarevalidierung ausstehend.

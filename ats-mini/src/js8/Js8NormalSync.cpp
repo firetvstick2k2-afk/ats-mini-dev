@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8NormalSync.h"
 
 #include <math.h>
@@ -70,3 +73,5 @@ bool Js8NormalSync::evaluate(const int16_t* samples, size_t sampleCount,
   result.meanPilotEnergy = pilotEnergySum / kSyncSymbols;
   return true;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

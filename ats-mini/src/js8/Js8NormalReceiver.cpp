@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8NormalReceiver.h"
 
 bool Js8NormalReceiver::receive(const int16_t* slotSamples, size_t sampleCount,
@@ -25,3 +28,5 @@ bool Js8NormalReceiver::receive(const int16_t* slotSamples, size_t sampleCount,
       result.hardDecisionFrame);
   return result.hardDecisionFrameChecked;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

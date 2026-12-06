@@ -1,3 +1,6 @@
+#include "Js8BuildConfig.h"
+
+#if ATS_ENABLE_JS8_NORMAL
 #include "Js8SparseLdpc.h"
 
 #include <math.h>
@@ -114,3 +117,5 @@ bool Js8SparseLdpc::decode(const Graph& graph, const float* channelLlr,
   memcpy(decodedBits, workspace.hardBits, graph.variableCount);
   return true;
 }
+
+#endif // ATS_ENABLE_JS8_NORMAL

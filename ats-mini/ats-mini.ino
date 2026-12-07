@@ -996,6 +996,14 @@ void loop()
       switch(currentCmd)
       {
         case CMD_NONE:
+          if(uiLayoutIdx == UI_PHYS1CS)
+            needRedraw |= phys1csBrowse(encCount);
+          else
+          {
+            needRedraw |= doTune(encCountAccel);
+            prefsRequestSave(SAVE_CUR_BAND);
+          }
+          break;
         case CMD_SCAN:
           needRedraw |= doTune(encCountAccel);
           prefsRequestSave(SAVE_CUR_BAND);

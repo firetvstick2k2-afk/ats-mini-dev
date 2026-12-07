@@ -72,8 +72,8 @@ void drawLayoutPhys1cs()
   const int mainX = compact ? 97 : 72;
   const uint16_t bg = TH.bg;
 
-  phys1csText(RECEIVER_NAME, 8, 5, PHYS_BODY, TH.text_muted, bg);
-  phys1csText("PHYS1CS", 151, 7, PHYS_SMALL, TH.text_muted, bg);
+  phys1csText("MINI-OS", 8, 5, PHYS_BODY, TH.text_muted, bg);
+  phys1csText("13HN2709", 151, 7, PHYS_SMALL, TH.text_muted, bg);
   drawSaveIndicator(190, 0);
   drawBleIndicator(207, 0);
   drawWiFiIndicator(233, 0);

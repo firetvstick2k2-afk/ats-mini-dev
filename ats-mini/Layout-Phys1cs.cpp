@@ -4,6 +4,7 @@
 #include "Utils.h"
 #include "Draw.h"
 #include "Phys1csGraphics.h"
+#include "Phys1cs.h"
 
 // ATS Mini adaptation of the phys1cs r0.13 seven-area radio layout.
 // Input handling remains with the existing ATS Mini menu/encoder code.
@@ -16,6 +17,7 @@ static int physDigitX(uint8_t digit, bool compact)
 void drawLayoutPhys1cs()
 {
   const bool menuOpen = (currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH &&
+                         currentCmd != CMD_VOLUME && currentCmd != CMD_SEEK &&
                          currentCmd != CMD_SCAN) || currentCmd == CMD_BFO;
   const bool compact = menuOpen;
   const int mainX = compact ? 97 : 72;
@@ -101,11 +103,18 @@ void drawLayoutPhys1cs()
 
   spr.fillRect(8, 151, 306, 12, bg);
   drawRadioText(151, 163);
+  const int selectedArea = phys1csSelection();
+  const bool editingArea = phys1csEditing();
   for(uint8_t area = 0; area < 7; ++area)
   {
     const int x = area == 0 ? 8 : area == 6 ? 264 : physDigitX(area - 1, compact);
     const int width = area == 0 ? 43 : area == 6 ? 50 : compact ? 25 : 28;
-    spr.fillRoundRect(x, 165, width, 4, 1, TH.smeter_bar_empty);
+    if(selectedArea == area && !editingArea)
+      spr.drawRoundRect(x, 164, width, 6, 1, TH.scale_pointer);
+    else
+      spr.fillRoundRect(x, selectedArea == area ? 164 : 165, width,
+                        selectedArea == area ? 5 : 4, 1,
+                        selectedArea == area ? TH.scale_pointer : TH.smeter_bar_empty);
   }
   if(menuOpen) drawSideBar(currentCmd, MENU_OFFSET_X, MENU_OFFSET_Y, MENU_DELTA_X);
 }

@@ -280,6 +280,7 @@ bool rfMonitorClick(bool shortPress)
         sweepSpeed = pendingSpeed; spanIndex = pendingSpan;
         const uint32_t center = cursorFrequency;
         scanning = waiting = false; restoreReceiver();
+        updateFrequency(center, false);
         calculateBounds();
         cursorFrequency = std::max(startFreq, std::min(endFreq, center));
         memset(image, RF_EMPTY, RF_WIDTH * RF_HEIGHT);
@@ -309,8 +310,6 @@ bool rfMonitorClick(bool shortPress)
     else if(selectedTool != RF_MONITOR_HISTORY) beginSweep();
     return true;
   }
-  closeInternal(true);
-  return true;
 }
 
 static uint16_t rfSignalColor(uint8_t value)

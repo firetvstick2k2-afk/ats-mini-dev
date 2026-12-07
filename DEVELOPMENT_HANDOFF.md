@@ -2096,3 +2096,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Typografie, Schriftgrößen, Positionen, Layoutgeometrie sowie die MINI-OS/13HN2709-Kopfzeile bleiben unverändert.
 - Commit: `c97c81a5405370252110e0ab5d54b5ae85c6f8f7` (`Apply original phys1cs palette locally to layout`).
 - Noch kein Build und kein Gerätetest für diesen Commit bestätigt.
+
+
+## phys1cs r0.13 – Frequenz-/BFO-Anzeige und VOL-Menü korrigiert (2026-12-07)
+- Die fünf Frequenzziffern zeigen jetzt direkt `currentFrequency` in den ATS-Mini-Einheiten an: kHz für AM/SSB und 10-kHz-Schritte für FM. Die zusätzliche Division, die aus 7074 fälschlich `00007` machte, ist entfernt.
+- Die kleine SSB-Nebenanzeige verwendet ausschließlich `currentBFO`; der Rest der Hauptfrequenz wird nicht mehr als vermeintlicher BFO angezeigt. Negative BFO-Werte behalten ihr Vorzeichen.
+- Die Auswahl der fünf sichtbaren Stellen wird auf die vorhandenen `getFreqInputStep()`-/`doSelectDigit()`-Schritte abgestimmt. Die eigentliche Abstimmung bleibt bei `CMD_FREQ` und dem ATS-Mini-Encoderpfad (`doDigit()`).
+- Der VOL-Bereich öffnet jetzt mit `CMD_MENU` das vollständige ATS-Mini-Hauptmenü statt des Lautstärke-Popups. Von dort bleiben die vorhandene Frequenz-Tastatur und der BFO-Menüpunkt erreichbar.
+- Geändert: `ats-mini/Phys1cs.cpp`, `ats-mini/Layout-Phys1cs.cpp`.
+- Commits: `cc0018119d5b1df4685e4cd74dcd0bd6f08cd396`, `240d5128cd2e01539e59c3693ab1f2f66117fb94`.
+- **Noch nicht gebaut und nicht am Gerät getestet.** Besonders FM-Ziffernauswahl sowie positiver/negativer BFO müssen im nächsten Build und am ATS Mini geprüft werden.

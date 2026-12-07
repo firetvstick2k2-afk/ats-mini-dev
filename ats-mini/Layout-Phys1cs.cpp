@@ -29,6 +29,19 @@ void drawLayoutPhys1cs()
   drawBleIndicator(207, 0);
   drawWiFiIndicator(233, 0);
 
+  // Battery/USB indicator adapted from the original r0.13 layout.
+  float batteryVoltage = batteryMonitor();
+  char batteryText[8];
+  if(batteryVoltage > 4.3f) strlcpy(batteryText, "USB", sizeof(batteryText));
+  else snprintf(batteryText, sizeof(batteryText), "%.2f", batteryVoltage);
+  phys1csText(batteryText, 283, 6, PHYS_SMALL, TH.batt_voltage, bg, 1);
+  spr.drawRoundRect(289, 4, 24, 12, 1, TH.batt_border);
+  spr.fillRect(314, 7, 2, 6, TH.batt_border);
+  int batteryLevel = batteryVoltage > 3.88f ? 20 : batteryVoltage > 3.78f ? 15 :
+                     batteryVoltage > 3.68f ? 10 : 5;
+  spr.fillRect(291, 6, batteryLevel, 8,
+               batteryVoltage < 3.68f ? TH.batt_low : TH.batt_full);
+
   phys1csText("MODE", 8, 31, PHYS_SMALL, TH.mode_text, bg);
   phys1csText(currentMode == FM ? "FM" : currentMode == AM ? "AM" :
               currentMode == LSB ? "LSB" : "USB", 54, 22, PHYS_LARGE, TH.mode_text, bg);
@@ -74,8 +87,15 @@ void drawLayoutPhys1cs()
   for(uint8_t digit = 0; digit < 5; ++digit)
   {
     char glyph[2] = {digits[digit], 0};
-    phys1csText(glyph, physDigitX(digit, compact), 99,
-      compact ? PHYS_COMPACT : PHYS_DIGITS, TH.freq_text, bg);
+    const int digitX = physDigitX(digit, compact);
+    const bool digitEditing = currentCmd == CMD_FREQ &&
+                              phys1csSelection() == digit + 1;
+    if(digitEditing)
+      spr.fillRoundRect(digitX - 2, 97, compact ? 29 : 32, 52, 2, TH.freq_hl);
+    phys1csText(glyph, digitX, 99,
+      compact ? PHYS_COMPACT : PHYS_DIGITS,
+      digitEditing ? TH.bg : TH.freq_text,
+      digitEditing ? TH.freq_hl : bg);
     if(currentMode == FM && digit == 2)
       spr.fillSmoothRoundRect(physDigitX(digit, compact) + (compact ? 26 : 29),
                               143, 3, 4, 1, TH.freq_text);

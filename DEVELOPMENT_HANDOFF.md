@@ -17,6 +17,13 @@ Current development HEAD at handoff update: see current GitHub branch ref.
 - Host-side controller logic was exercised with a standalone C++ test harness. This is not a firmware compile or hardware test.
 - **No firmware compile, prek check, GitHub Actions run, flash, or hardware test has been performed.** User starts the Run and reports its result. Do not claim the feature is build-verified or device-verified yet.
 
+## Binding menu-language parity rule (2026-12-07)
+
+- Every menu change must be applied to **all three** source templates in the same development change: `ats-mini/Menu_german.cpp.src`, `ats-mini/Menu_english.cpp.src`, and `ats-mini/Menu_italian.cpp.src`.
+- The three templates must remain structurally and behaviorally identical: same menu entries, ordering, item counts, indices, submenus, command routing, encoder/click handling, guards, and back-navigation. Only user-visible strings may differ by translation.
+- Never implement or expose a menu feature in only one language. Do not treat the currently narrowed OSPI-DE routine build matrix as permission to omit EN/IT source updates; all three language files remain maintained even when only German is built for routine testing.
+- For every menu feature, review the three templates together before committing and record parity/source review in this handoff. If a language-specific build is not part of the current CI matrix, state that explicitly rather than implying it was compiled.
+
 ## Non-negotiable project rules
 
 - Work only on `development`; no new branches. Never modify `main` unless the user explicitly says **“Bitte Main überschreiben”**.

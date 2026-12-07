@@ -8,5 +8,6 @@ bool phys1csClick(bool shortPress);
 bool phys1csEditing();
 int phys1csSelection();
 uint32_t phys1csDigitStep(int selection);
+bool phys1csDoDigit(int16_t enc);
 
 #endif

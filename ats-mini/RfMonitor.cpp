@@ -49,13 +49,16 @@ static void restoreReceiver()
 {
   if(!rawTuned) return;
   rx.setMaxDelaySetFrequency(30);
-  rx.setFrequency(getReceiverFrequency(currentFrequency));
-  updateFrequency(currentFrequency, false);
-  if(isSSB()) doAgc(0);
+  rx.setFrequency(currentFrequency);
+  if(isSSB())
+  {
+    rx.setSSBBfo(currentBFO);
+    doAgc(0);
+  }
   clearStationInfo();
   rssi = snr = 0;
   rawTuned = waiting = false;
-  muteOn(MUTE_TEMP, false, !audioClamp);
+  muteOn(MUTE_TEMP, false);
 }
 
 static void closeInternal(bool restore)
@@ -97,7 +100,7 @@ static void beginSweep()
   scanning = true;
   waiting = false;
   memset(sweepValues, RF_EMPTY, sizeof(sweepValues));
-  if(!rawTuned) muteOn(MUTE_TEMP, true, !audioClamp);
+  if(!rawTuned) muteOn(MUTE_TEMP, true);
   rawTuned = true;
   rx.setMaxDelaySetFrequency(0);
   if(isSSB()) rx.setSSBBfo(0);
@@ -234,7 +237,10 @@ bool rfMonitorRotate(int16_t encoder)
   if(paused)
   {
     restoreReceiver();
-    updateFrequency(cursorFrequency, false);
+    rx.setFrequency(cursorFrequency);
+    currentFrequency = rx.getFrequency();
+    if(isSSB()) rx.setSSBBfo(currentBFO);
+    getCurrentBand()->currentFreq = currentFrequency + currentBFO / 1000;
   }
   return true;
 }

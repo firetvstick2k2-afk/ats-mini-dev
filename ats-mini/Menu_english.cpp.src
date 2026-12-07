@@ -1948,7 +1948,7 @@ void drawFullScreenMenu(uint16_t cmd)
     snprintf(number, sizeof(number), "%02d", item + 1);
     drawXXLText(number, 18, y + 8, active ? white : cyan, FONT_SMALL);
     drawXXLText(label, 52, y + 8, white, FONT_SMALL);
-    if(!settingsPage && !decoderPage && !spectrumPage && !programmesPage) {
+    if(!settingsPage && !decoderPage && !spectrumPage && !programmesPage && !rfMonitorMenuPage) {
       char value[24] = "";
       switch(item) {
         case MENU_VOLUME: snprintf(value, sizeof(value), "%u", volume); break;

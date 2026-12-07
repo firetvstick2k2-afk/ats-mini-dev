@@ -21,6 +21,7 @@ static bool rawTuned = false;
 static bool waiting = false;
 static bool scanning = false;
 static uint32_t nextPass = 0;
+static uint8_t spanIndex = 2;
 static RfMonitorTool selectedTool = RF_MONITOR_WATERFALL;
 static uint8_t *image = nullptr;
 static RfHistoryPoint *history = nullptr;
@@ -79,7 +80,9 @@ static void calculateBounds()
   const uint32_t low = band->minimumFreq;
   const uint32_t high = band->maximumFreq;
   const uint32_t unit = currentMode == FM ? 10 : 1;
-  const uint32_t span = currentMode == FM ? 200 : 200;
+  static const uint32_t fmSpans[] = {1000, 2000, 4000};
+  static const uint32_t amSpans[] = {100, 200, 400};
+  const uint32_t span = (currentMode == FM ? fmSpans : amSpans)[spanIndex];
   const uint16_t points = selectedTool == RF_MONITOR_BAND ? RF_HEIGHT : 120;
   const uint32_t desired = std::min(span, high - low);
   sweepStep = std::max(unit, ((desired + (points - 2) * unit - 1) / ((points - 1) * unit)) * unit);
@@ -255,7 +258,13 @@ bool rfMonitorClick(bool shortPress)
     {
       waiting = false;
       restoreReceiver();
-      if(selectedTool != RF_MONITOR_HISTORY) updateFrequency(cursorFrequency, false);
+      if(selectedTool != RF_MONITOR_HISTORY)
+      {
+        rx.setFrequency(cursorFrequency);
+        currentFrequency = rx.getFrequency();
+        if(isSSB()) rx.setSSBBfo(currentBFO);
+        getCurrentBand()->currentFreq = currentFrequency + currentBFO / 1000;
+      }
     }
     else if(selectedTool != RF_MONITOR_HISTORY) beginSweep();
     return true;

@@ -22,7 +22,6 @@ static bool waiting = false;
 static bool scanning = false;
 static uint32_t nextPass = 0;
 static RfMonitorTool selectedTool = RF_MONITOR_WATERFALL;
-static VfoState entryVfo;
 static uint8_t *image = nullptr;
 static RfHistoryPoint *history = nullptr;
 static uint16_t historyHead = 0, historyCount = 0;
@@ -62,8 +61,8 @@ static void restoreReceiver()
 static void closeInternal(bool restore)
 {
   if(!active) return;
-  if(restore) restoreReceiver();
-  else restoreReceiver();
+  (void)restore;
+  restoreReceiver();
   active = false;
   paused = false;
   scanning = false;
@@ -114,7 +113,6 @@ void rfMonitorOpen(RfMonitorTool requested)
     statusShow("RF-Monitor unavailable", "Not enough PSRAM", 3000);
     return;
   }
-  entryVfo = captureVfo();
   selectedTool = requested;
   active = true;
   paused = rawTuned = waiting = false;

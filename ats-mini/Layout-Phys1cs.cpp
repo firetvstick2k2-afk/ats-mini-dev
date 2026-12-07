@@ -32,8 +32,11 @@ static void drawPhys1csFooter()
     {
       if(*footer) strlcat(footer, "  |  ", sizeof(footer));
       for(const char *p = radioText; *p && strlen(footer) < sizeof(footer) - 2; ++p)
-        strlcat(footer, (*p == '\\n' || *p == '\\r') ? " " : (char[2]){*p, 0}, sizeof(footer));
-    }
+      {
+        char ch = (*p == '\n' || *p == '\r') ? ' ' : *p;
+        char piece[2] = {ch, 0};
+        strlcat(footer, piece, sizeof(footer));
+      }
     }
   }
 

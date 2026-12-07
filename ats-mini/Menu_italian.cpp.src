@@ -19,6 +19,7 @@
 #include "src/radio/FmDxController.h"
 #include "src/radio/FmDxUi.h"
 #include "src/radio/BandOpeningService.h"
+#include "RfMonitor.h"
 #include "Storage.h"
 
 #include <time.h>
@@ -133,7 +134,9 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "HF BANDMONITOR", "FM-DX", "INDIETRO" };
+static const char *programmesMenu[] = { "DECODER", "RF MONITOR", "HF BANDMONITOR", "FM-DX", "INDIETRO" };
+static uint8_t rfMonitorMenuIdx = 0;
+static const char *rfMonitorMenu[] = { "RF WATERFALL", "STORICO SEGNALE", "BAND MONITOR", "INDIETRO" };
 static uint8_t decoderMenuIdx = 0;
 static const char *decoderMenu[] = {
   "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY",
@@ -1006,8 +1009,9 @@ static void clickProgrammesMenu(int idx)
   switch(idx)
   {
     case 0: decoderMenuIdx = 0; currentCmd = CMD_DECODER_MENU; break;
-    case 1: bandOpeningUiOpen(); break;
-    case 2: fmDxUiOpen(); break;
+    case 1: rfMonitorMenuIdx = 0; currentCmd = CMD_RF_MONITOR_MENU; break;
+    case 2: bandOpeningUiOpen(); break;
+    case 3: fmDxUiOpen(); break;
     default: currentCmd = CMD_MENU; break;
   }
 }
@@ -1075,6 +1079,7 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
   {
     case CMD_MENU:       doMenu(scrollDirection * enc);break;
     case CMD_PROGRAMMES: programmesMenuIdx = wrap_range(programmesMenuIdx, scrollDirection * enc, 0, LAST_ITEM(programmesMenu)); break;
+    case CMD_RF_MONITOR_MENU: rfMonitorMenuIdx = wrap_range(rfMonitorMenuIdx, scrollDirection * enc, 0, LAST_ITEM(rfMonitorMenu)); break;
     case CMD_DECODER_MENU: decoderMenuIdx = wrap_range(decoderMenuIdx, scrollDirection * enc, 0, LAST_ITEM(decoderMenu)); break;
     case CMD_SPECTRUM_MENU: spectrumMenuIdx = wrap_range(spectrumMenuIdx, scrollDirection * enc, 0, LAST_ITEM(spectrumMenu)); break;
     case CMD_MODE:       doMode(scrollDirection * enc);break;
@@ -1120,6 +1125,12 @@ bool clickHandler(uint16_t cmd, bool shortPress)
   {
     case CMD_MENU:     clickMenu(menuIdx, shortPress);break;
     case CMD_PROGRAMMES: clickProgrammesMenu(programmesMenuIdx); break;
+    case CMD_RF_MONITOR_MENU:
+      if(rfMonitorMenuIdx == 0) rfMonitorOpen(RF_MONITOR_WATERFALL);
+      else if(rfMonitorMenuIdx == 1) rfMonitorOpen(RF_MONITOR_HISTORY);
+      else if(rfMonitorMenuIdx == 2) rfMonitorOpen(RF_MONITOR_BAND);
+      else currentCmd = CMD_PROGRAMMES;
+      break;
     case CMD_DECODER_MENU: clickDecoderMenu(decoderMenuIdx); break;
     case CMD_DECODER_FREQUENCIES: decoderFrequencyClick(); break;
     case CMD_FTX_DECODER: ftxUiExit(); break;
@@ -1933,16 +1944,17 @@ void drawFullScreenMenu(uint16_t cmd)
   const bool spectrumPage = cmd == CMD_SPECTRUM_MENU;
   const bool decoderPage = cmd == CMD_DECODER_MENU;
   const bool programmesPage = cmd == CMD_PROGRAMMES;
+   const bool rfMonitorMenuPage = cmd == CMD_RF_MONITOR_MENU;
   const int selected = settingsPage ? settingsIdx :
     (spectrumPage ? spectrumMenuIdx : (decoderPage ? decoderMenuIdx :
-     (programmesPage ? programmesMenuIdx : menuIdx)));
+     (rfMonitorMenuPage ? rfMonitorMenuIdx : (programmesPage ? programmesMenuIdx : menuIdx))));
   const int count = settingsPage ? ITEM_COUNT(settings) :
     (spectrumPage ? ITEM_COUNT(spectrumMenu) :
      (decoderPage ? ITEM_COUNT(decoderMenu) :
-      (programmesPage ? ITEM_COUNT(programmesMenu) : ITEM_COUNT(menu))));
+      (rfMonitorMenuPage ? ITEM_COUNT(rfMonitorMenu) : (programmesPage ? ITEM_COUNT(programmesMenu) : ITEM_COUNT(menu)))));
   const char *title = settingsPage ? "IMPOSTAZIONI" :
     (spectrumPage ? "SPETTRO" : (decoderPage ? "DECODER" :
-     (programmesPage ? "PROGRAMMI" : "MENU PRINCIPALE")));
+     (rfMonitorMenuPage ? "RF MONITOR" : (programmesPage ? "PROGRAMMI" : "MENU PRINCIPALE"))));
   constexpr int visibleRows = 3;
   const int first = max(0, min(count - visibleRows, selected - 1));
 
@@ -1970,7 +1982,7 @@ void drawFullScreenMenu(uint16_t cmd)
     const char *label = settingsPage ? (item == 0 ? "INDIETRO" : settingsXXL[settingsItem]) :
       (spectrumPage ? spectrumMenuXXL[item] :
        (decoderPage ? decoderMenuXXL[item] :
-        (programmesPage ? programmesMenu[item] : menuXXL[item])));
+        (rfMonitorMenuPage ? rfMonitorMenu[item] : (programmesPage ? programmesMenu[item] : menuXXL[item]))));
     if(active) {
       spr.drawRoundRect(9, y, 298, 31, 3, cyan);
       spr.drawRoundRect(10, y + 1, 296, 29, 2, blue);
@@ -1981,7 +1993,7 @@ void drawFullScreenMenu(uint16_t cmd)
     snprintf(number, sizeof(number), "%02d", item + 1);
     drawXXLText(number, 18, y + 8, active ? white : cyan, FONT_SMALL);
     drawXXLText(label, 52, y + 8, white, FONT_SMALL);
-    if(!settingsPage && !spectrumPage && !decoderPage && !programmesPage) {
+    if(!settingsPage && !spectrumPage && !decoderPage && !programmesPage && !rfMonitorMenuPage) {
       char value[24] = "";
       switch(item) {
         case MENU_VOLUME: snprintf(value, sizeof(value), "%u", volume); break;

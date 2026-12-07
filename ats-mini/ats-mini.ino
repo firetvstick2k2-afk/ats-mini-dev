@@ -1347,8 +1347,10 @@ void loop()
 
   if(needRedraw) {
     drawScreen();
-    // Statischer Rahmen und blaue Seiten des Eco-Wasserfalls beim Redraw
-    drawEcoWaterfallStatic(spr);
+    // The RF-Monitor owns the full sprite while its plots are visible.
+    // Keep the Eco-Waterfall frame from being painted over that screen.
+    if(currentCmd != CMD_RF_MONITOR)
+      drawEcoWaterfallStatic(spr);
   }
 
   delay(5);

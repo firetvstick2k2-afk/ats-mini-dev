@@ -15,8 +15,8 @@ static int physDigitX(uint8_t digit, bool compact)
 
 void drawLayoutPhys1cs()
 {
-  const bool menuOpen = currentCmd >= CMD_BAND && currentCmd != CMD_VOLUME &&
-                        currentCmd != CMD_SEEK && currentCmd != CMD_SCAN;
+  const bool menuOpen = (currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH &&
+                         currentCmd != CMD_SCAN) || currentCmd == CMD_BFO;
   const bool compact = menuOpen;
   const int mainX = compact ? 97 : 72;
   const uint16_t bg = TH.bg;
@@ -85,8 +85,7 @@ void drawLayoutPhys1cs()
     phys1csText(value, 266, 112, PHYS_BODY, TH.freq_text, bg);
   }
 
-  char clockText[24];
-  snprintf(clockText, sizeof(clockText), "SNR %d dB", (int)rx.getCurrentSNR());
+  const char *clockText = clockAvailable() ? clockGet() : "--:--";
   phys1csText(clockText, 310, 87, PHYS_SMALL, TH.text_muted, bg, 1);
 
   spr.fillRoundRect(264, 125, 50, 12, 1, TH.box_off_bg);
@@ -96,17 +95,13 @@ void drawLayoutPhys1cs()
   phys1csText(currentMode == FM ? "N/A" : isSSB() ? "SSB" : "AM",
               289, 140, PHYS_SMALL, TH.funit_text, TH.box_off_bg, 0);
 
-  const char *radioText = getRadioText();
-  if(radioText && *radioText)
-  {
-    spr.fillRect(8, 151, 306, 12, bg);
-    phys1csText(radioText, 8, 151, PHYS_SMALL, TH.rds_text, bg);
-  }
+  spr.fillRect(8, 151, 306, 12, bg);
+  drawRadioText(151, 163);
   for(uint8_t area = 0; area < 7; ++area)
   {
     const int x = area == 0 ? 8 : area == 6 ? 264 : physDigitX(area - 1, compact);
     const int width = area == 0 ? 43 : area == 6 ? 50 : compact ? 25 : 28;
     spr.fillRoundRect(x, 165, width, 4, 1, TH.smeter_bar_empty);
   }
-  if(menuOpen) drawSideBar(currentCmd, 0, 40, MENU_DELTA_X);
+  if(menuOpen) drawSideBar(currentCmd, MENU_OFFSET_X, MENU_OFFSET_Y, MENU_DELTA_X);
 }

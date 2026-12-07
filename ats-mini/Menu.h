@@ -64,6 +64,8 @@
 #define CMD_BAND_OPENING 0x4A00 // HF Bandmonitor screen
 #define CMD_PROGRAMMES  0x4B00 // Dedicated extra programmes submenu
 #define CMD_WIFI_INFO  0x4C00 // Read-only Wi-Fi connection information
+#define CMD_RF_MONITOR_MENU 0x4D00 // RF-Monitor tools submenu
+#define CMD_RF_MONITOR 0x4E00 // RF-Monitor visualization
 
 
 
@@ -139,7 +141,7 @@ void dualRxBeginScan();
 static inline bool isMenuMode(uint16_t cmd)
 {
   return((cmd>=CMD_BAND) && (cmd<CMD_SETTINGS)) ||
-         cmd == CMD_SPECTRUM_MENU || cmd == CMD_DECODER_MENU || cmd == CMD_PROGRAMMES;
+         cmd == CMD_SPECTRUM_MENU || cmd == CMD_DECODER_MENU || cmd == CMD_PROGRAMMES || cmd == CMD_RF_MONITOR_MENU;
 }
 
 // These are settings

@@ -2001,3 +2001,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Branch-HEAD vor den Änderungen: `575d539769c7a0a858091ac72aeefb4da4368f55`.
 - JS8-Quellpfade ermittelt; Implementierung bleibt erhalten.
 - Zentraler JS8-Schalter in die Port-Testkonfiguration aufgenommen; Build- und Hardwarevalidierung ausstehend.
+
+
+## phys1cs r0.13 – Layout-Port, Stufe 1 (2026-12-07)
+- Die Typografie-/Grafikgrundlage wurde aus dem unveränderten Tag `phys1csgamez/phys1cs-radio:r0.13` übernommen: `ats-mini/Phys1csGraphics.h/.cpp`, `ats-mini/Phys1csFontData.h` sowie die zugehörige Roboto-OFL-Lizenzdatei.
+- Die Fontdaten liegen als PROGMEM-Daten vor; der Renderer verwendet einen kleinen lokalen RGB565-Mischfarben-Puffer und zeichnet Glyphen über die vorhandene Sprite-Oberfläche.
+- Die Grafikbasis ist damit im Zielrepository vorhanden, aber noch nicht in `Draw.cpp` oder dem Layout-Auswahlmenü registriert. Die phys1cs-Layoutdatei und Bedienlogik sind noch nicht portiert.
+- Nächster Schritt: die Quell-Layoutfunktionen gegen die ATS-Mini-APIs abgleichen und fehlende Aufrufe gezielt adaptieren; danach als zusätzliche Layoutoption anbinden, ohne vorhandene Layoutindizes zu verschieben.
+- Kein Firmware-Build und kein Hardwaretest ausgeführt. Diese Stufe ist daher noch nicht als kompilier- oder gerätevalidiert bestätigt.

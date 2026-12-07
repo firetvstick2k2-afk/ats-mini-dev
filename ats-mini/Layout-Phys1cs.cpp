@@ -26,18 +26,14 @@ static void drawPhys1csFooter()
       if(*footer) strlcat(footer, "  |  ", sizeof(footer));
       strlcat(footer, program, sizeof(footer));
     }
-    // ATS Mini stores RDS RadioText as a sequence of NUL-terminated lines.
-    // Join all available lines instead of silently displaying only the first.
-    if(radioText)
+    // RadioText is one bounded, NUL-terminated buffer. Preserve embedded
+    // line breaks as readable separators; never walk beyond its terminator.
+    if(radioText && *radioText)
     {
-      bool firstRadioLine = true;
-      for(const char *line = radioText; *line && strlen(footer) < sizeof(footer) - 8;
-          line += strlen(line) + 1)
-      {
-        if(!firstRadioLine || *footer) strlcat(footer, firstRadioLine ? "  |  " : " ", sizeof(footer));
-        strlcat(footer, line, sizeof(footer));
-        firstRadioLine = false;
-      }
+      if(*footer) strlcat(footer, "  |  ", sizeof(footer));
+      for(const char *p = radioText; *p && strlen(footer) < sizeof(footer) - 2; ++p)
+        strlcat(footer, (*p == '\\n' || *p == '\\r') ? " " : (char[2]){*p, 0}, sizeof(footer));
+    }
     }
   }
 

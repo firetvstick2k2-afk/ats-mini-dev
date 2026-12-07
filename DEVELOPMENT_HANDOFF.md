@@ -24,6 +24,13 @@ Current development HEAD at handoff update: see current GitHub branch ref.
 - Never implement or expose a menu feature in only one language. Do not treat the currently narrowed OSPI-DE routine build matrix as permission to omit EN/IT source updates; all three language files remain maintained even when only German is built for routine testing.
 - For every menu feature, review the three templates together before committing and record parity/source review in this handoff. If a language-specific build is not part of the current CI matrix, state that explicitly rather than implying it was compiled.
 
+## RF-Monitor initial port — 2026-12-07
+
+- Added a dedicated RF-Monitor submenu below `PROGRAMME/PROGRAMMES/PROGRAMMI` in all three menu templates: `Menu_german.cpp.src`, `Menu_english.cpp.src`, and `Menu_italian.cpp.src`. All three have the same five programme rows (Decoder, RF Monitor, HF Bandmonitor, FM-DX, Back) and four RF submenu rows (RF Waterfall, Signal History, Band Monitor, Back); only labels are localized.
+- Added isolated `RfMonitor.cpp/.h` and wired it into the Makefile, drawing dispatch, and main-loop encoder/button/tick handling. It uses the existing SI473x receiver and ATS frequency/restore APIs; it does not change the global radio tuning implementation or other layout files.
+- Initial RF views follow the phys1cs r0.13 visual language and signal palette: RSSI/SNR history (200 ms sampling, 60-second view), frequency waterfall, and minute-column band monitor. This is a first source port, not yet hardware-validated; settings controls and any behavioral differences from the complete upstream RadioTools implementation still need review.
+- **Verification status:** source changes only. No firmware build or device test has been completed for this port. Run the current OSPI-DE workflow and then test all three tools, pause/exit, frequency/mode restoration, and existing radio functions. English/Italian source parity was reviewed, but those variants are not in the routine build matrix.
+
 ## Non-negotiable project rules
 
 - Work only on `development`; no new branches. Never modify `main` unless the user explicitly says **“Bitte Main überschreiben”**.

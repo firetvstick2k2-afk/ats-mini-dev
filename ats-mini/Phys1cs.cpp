@@ -6,10 +6,13 @@ static uint8_t selectedArea = 5;
 
 uint32_t phys1csDigitStep(int selection)
 {
-  static const uint32_t steps[] = {10000000UL, 1000000UL, 100000UL, 10000UL, 1000UL};
+  // currentFrequency is stored in 10-kHz units for FM and kHz for AM/SSB.
+  // Match the native ATS Mini frequency-input steps to the five visible places.
+  static const uint32_t hfSteps[] = {10000UL, 1000UL, 100UL, 10UL, 1UL};
+  static const uint32_t fmSteps[] = {1000UL, 100UL, 10UL, 10UL, 10UL};
   if(selection < 1) selection = 1;
   if(selection > 5) selection = 5;
-  return steps[selection - 1] * (currentMode == FM ? 10UL : 1UL);
+  return currentMode == FM ? fmSteps[selection - 1] : hfSteps[selection - 1];
 }
 
 int phys1csSelection()
@@ -47,7 +50,7 @@ bool phys1csClick(bool shortPress)
   if(!shortPress)
   {
     if(phys1csEditing()) currentCmd = CMD_NONE;
-    else if(selection == 0) currentCmd = CMD_VOLUME;
+    else if(selection == 0) currentCmd = CMD_MENU;
     else if(selection == 6) currentCmd = CMD_SEEK;
     else
     {
@@ -71,7 +74,7 @@ bool phys1csClick(bool shortPress)
     return true;
   }
   selectedArea = selection;
-  if(selection == 0) currentCmd = CMD_VOLUME;
+  if(selection == 0) currentCmd = CMD_MENU;
   else if(selection == 6) currentCmd = CMD_SEEK;
   else
   {

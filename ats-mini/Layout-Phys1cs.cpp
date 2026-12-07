@@ -1,0 +1,111 @@
+#include "Common.h"
+#include "Themes.h"
+#include "Menu.h"
+#include "Draw.h"
+#include "Phys1csGraphics.h"
+
+// ATS Mini adaptation of the phys1cs r0.13 seven-area radio layout.
+// Input handling remains with the existing ATS Mini menu/encoder code.
+static int physDigitX(uint8_t digit, bool compact)
+{
+  return (compact ? 97 : 72) + digit * (compact ? 29 : 34) +
+         (currentMode == FM && digit >= 3 ? 6 : 0);
+}
+
+void drawLayoutPhys1cs()
+{
+  const bool menuOpen = currentCmd >= CMD_BAND && currentCmd != CMD_VOLUME &&
+                        currentCmd != CMD_SEEK && currentCmd != CMD_SCAN;
+  const bool compact = menuOpen;
+  const int mainX = compact ? 97 : 72;
+  const uint16_t bg = TH.bg;
+
+  phys1csText(RECEIVER_NAME, 8, 5, PHYS_BODY, TH.text_muted, bg);
+  phys1csText("PHYS1CS", 151, 7, PHYS_SMALL, TH.text_muted, bg);
+  drawSaveIndicator(190, 0);
+  drawBleIndicator(207, 0);
+  drawWiFiIndicator(233, 0);
+
+  phys1csText("MODE", 8, 31, PHYS_SMALL, TH.mode_text, bg);
+  phys1csText(currentMode == FM ? "FM" : currentMode == AM ? "AM" :
+              currentMode == LSB ? "LSB" : "USB", 54, 22, PHYS_LARGE, TH.mode_text, bg);
+  spr.fillRoundRect(139, 27, 175, 19, 1, TH.box_off_bg);
+  phys1csText(isSSB() ? "SSB: ON" : "SSB: OFF", 146, 32, PHYS_SMALL, TH.mode_text, TH.box_off_bg);
+
+  phys1csText("BAND", 8, 59, PHYS_SMALL, TH.text_muted, bg);
+  spr.fillRoundRect(8, 72, 43, 22, 1, TH.box_off_bg);
+  spr.drawRoundRect(8, 72, 43, 22, 1, TH.box_border);
+  const char *bandName = bands[bandIdx].bandName;
+  char bandLabel[8];
+  strlcpy(bandLabel, bandName ? bandName : "-", sizeof(bandLabel));
+  while(phys1csTextWidth(bandLabel, PHYS_BODY) > 39 && strlen(bandLabel) > 1)
+    bandLabel[strlen(bandLabel) - 1] = 0;
+  phys1csText(bandLabel, 30, 78, PHYS_BODY, TH.band_text, TH.box_off_bg, 0);
+
+  spr.fillRoundRect(8, 101, 43, 47, 1, TH.box_off_bg);
+  spr.drawRoundRect(8, 101, 43, 47, 1, TH.box_border);
+  char volumeText[8];
+  snprintf(volumeText, sizeof(volumeText), "%u", (unsigned)volume);
+  phys1csText(volumeText, 31, 104, PHYS_VOLUME, TH.band_text, TH.box_off_bg, 0);
+  phys1csText(muteOn(MUTE_MAIN) || muteOn(MUTE_SQUELCH) ? "MUTE" : "VOL",
+              30, 133, PHYS_SMALL, TH.funit_text, TH.box_off_bg, 0);
+  spr.fillRect(59, 55, 4, 93, TH.box_border);
+
+  spr.drawRoundRect(mainX, 55, 165 - mainX, 22, 1, TH.box_border);
+  phys1csText("S/N", mainX + 5, 61, PHYS_SMALL, TH.text_muted, bg);
+  char value[12];
+  snprintf(value, sizeof(value), "%d", (int)rx.getCurrentSNR());
+  phys1csText(value, 160, 59, PHYS_BODY, TH.text, bg, 1);
+  spr.drawRoundRect(173, 55, 141, 30, 1, TH.box_border);
+  phys1csText("S-METER", 179, 61, PHYS_SMALL, TH.text_muted, bg);
+  snprintf(value, sizeof(value), "%d", (int)rx.getCurrentRSSI());
+  phys1csText(value, 308, 59, PHYS_BODY, TH.text, bg, 1);
+  spr.fillRoundRect(179, 78, 129, 5, 1, TH.smeter_bar_empty);
+  int strength = constrain(getStrength(rx.getCurrentRSSI()), 0, 17);
+  if(strength) spr.fillRoundRect(179, 78, 129 * strength / 17, 5, 1, TH.smeter_bar);
+
+  phys1csText(menuOpen ? "FREQ" : "FREQUENCY", mainX, 82, PHYS_BODY, TH.funit_text, bg);
+  char digits[8];
+  snprintf(digits, sizeof(digits), "%05lu",
+    (unsigned long)(currentFrequency / (currentMode == FM ? 10000UL : 1000UL)));
+  for(uint8_t digit = 0; digit < 5; ++digit)
+  {
+    char glyph[2] = {digits[digit], 0};
+    phys1csText(glyph, physDigitX(digit, compact), 99,
+      compact ? PHYS_COMPACT : PHYS_DIGITS, TH.freq_text, bg);
+    if(currentMode == FM && digit == 2)
+      spr.fillSmoothRoundRect(physDigitX(digit, compact) + (compact ? 26 : 29),
+                              143, 3, 4, 1, TH.freq_text);
+  }
+  phys1csText(currentMode == FM ? "MHz" : "kHz", 266, 99, PHYS_BODY, TH.funit_text, bg);
+  if(isSSB())
+  {
+    snprintf(value, sizeof(value), ".%03lu", (unsigned long)(currentFrequency % 1000));
+    phys1csText(value, 266, 112, PHYS_BODY, TH.freq_text, bg);
+  }
+
+  char clockText[24];
+  snprintf(clockText, sizeof(clockText), "SNR %d dB", (int)rx.getCurrentSNR());
+  phys1csText(clockText, 310, 87, PHYS_SMALL, TH.text_muted, bg, 1);
+
+  spr.fillRoundRect(264, 125, 50, 12, 1, TH.box_off_bg);
+  phys1csText(seekMode() == SEEK_SCHEDULE ? "EiBi" : "SEEK",
+              289, 127, PHYS_SMALL, TH.funit_text, TH.box_off_bg, 0);
+  spr.fillRoundRect(264, 138, 50, 12, 1, TH.box_off_bg);
+  phys1csText(currentMode == FM ? "N/A" : isSSB() ? "SSB" : "AM",
+              289, 140, PHYS_SMALL, TH.funit_text, TH.box_off_bg, 0);
+
+  const char *radioText = getRadioText();
+  if(radioText && *radioText)
+  {
+    spr.fillRect(8, 151, 306, 12, bg);
+    phys1csText(radioText, 8, 151, PHYS_SMALL, TH.rds_text, bg);
+  }
+  for(uint8_t area = 0; area < 7; ++area)
+  {
+    const int x = area == 0 ? 8 : area == 6 ? 264 : physDigitX(area - 1, compact);
+    const int width = area == 0 ? 43 : area == 6 ? 50 : compact ? 25 : 28;
+    spr.fillRoundRect(x, 165, width, 4, 1, TH.smeter_bar_empty);
+  }
+  if(menuOpen) drawSideBar(currentCmd, 0, 40, MENU_DELTA_X);
+}

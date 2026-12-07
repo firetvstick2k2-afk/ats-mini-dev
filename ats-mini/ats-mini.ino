@@ -32,6 +32,7 @@
 #include "src/radio/FmDxUi.h"
 #include "src/radio/BandOpeningService.h"
 #include "StationLogoClient.h"
+#include "RfMonitor.h"
 
 
 // SI473/5 and UI
@@ -888,6 +889,17 @@ void loop()
   if(currentCmd == CMD_BAND_OPENING)
     bandOpeningService.update(getWiFiStatus() == 2);
 
+  if(currentCmd == CMD_RF_MONITOR && rfMonitorTick(currentTime))
+    needRedraw = true;
+
+  if(currentCmd == CMD_RF_MONITOR && encCount)
+  {
+    rfMonitorRotate(encCount);
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime;
+    encCount = encCountAccel = 0;
+  }
+
   if(currentCmd == CMD_BAND_OPENING && encCount)
   {
     bandOpeningUiRotate(encCount);
@@ -1084,6 +1096,13 @@ void loop()
       needRedraw = true;
     }
     // The HF Bandmonitor uses a click to request a manual refresh.
+    else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_RF_MONITOR)
+    {
+      rfMonitorClick(pb1st.wasShortPressed);
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+    }
     else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_BAND_OPENING)
     {
       bandOpeningUiClick();
@@ -1249,7 +1268,7 @@ void loop()
 
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR)
     {
       currentCmd = CMD_NONE;
       needRedraw = true;

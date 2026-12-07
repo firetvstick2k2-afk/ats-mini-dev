@@ -14,6 +14,7 @@
 #include "SpectrumScanner.h"
 #include "AllBandSpectrum.h"
 #include "Phys1csGraphics.h"
+#include "RfMonitor.h"
 
 // Quick Menu state is kept separate from the radio command state so the
 // selected radio layout remains visible behind the centered overlay.
@@ -868,6 +869,12 @@ void drawScreen()
     drawFullScreenMenu(currentCmd);
     drawStatusOverlay();
     spr.pushSprite(0, 0);
+    return;
+  }
+
+  if(currentCmd == CMD_RF_MONITOR)
+  {
+    rfMonitorDraw();
     return;
   }
 

@@ -2027,3 +2027,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Auswahlbereich wird in der unteren Markerleiste hervorgehoben.
 - Die Anpassung verwendet vorhandene ATS-Mini-Frequenzschritt-Funktionen; keine fremden Preset-/VFO-/RadioTools-Abhängigkeiten wurden übernommen.
 - **Status: implementiert, nicht gebaut und nicht auf Hardware getestet.** Encoder-Gesten und Frequenzstellen müssen nach dem ersten Build am Gerät geprüft werden.
+
+
+## phys1cs r0.13 – Batterieanzeige und Frequenz-Editierfeedback
+
+- Batterie-/USB-Anzeige aus dem Original-Layoutprinzip ergänzt und auf die ATS-Mini-Funktion `batteryMonitor()` gelegt.
+- Bei aktiver Frequenzbearbeitung wird die ausgewählte Ziffer hinterlegt; die Auswahl folgt dem vorhandenen `CMD_FREQ`-/Frequenzschritt-Zustand.
+- Vorhandene Batterie-Farbwerte und Frequenz-Hervorhebungsfarbe aus dem aktuellen Theme werden verwendet.
+- Footer bleibt als nächster Portschritt offen: Quelltext r0.13 nutzt mehrere Zusatzinformationen; Ziel-APIs sind teilweise vorhanden (Sendername/Programminfo), weitere Statusfelder müssen gezielt abgeglichen werden.
+- **Status: implementiert, nicht gebaut und nicht auf Hardware getestet.**

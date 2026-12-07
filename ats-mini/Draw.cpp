@@ -13,6 +13,7 @@
 #include "FreqKeypad.h" // <--- Eingebundenes Keypad-Modul
 #include "SpectrumScanner.h"
 #include "AllBandSpectrum.h"
+#include "Phys1csGraphics.h"
 
 // Quick Menu state is kept separate from the radio command state so the
 // selected radio layout remains visible behind the centered overlay.
@@ -83,6 +84,7 @@ void drawLayoutTinyRadio();
 void drawLayoutHJB();
 void drawLayoutDABStyle();
 void drawLayoutMultiSpectrum();
+void drawLayoutPhys1cs();
 
 uint32_t lastTuneTime = 0;
 
@@ -1026,6 +1028,9 @@ void drawScreen()
       break;
     case 9:
       drawLayoutMultiSpectrum();
+      break;
+    case 10:
+      drawLayoutPhys1cs();
       break;
     default:
       // UI_DEFAULT (index 0) is the original Layout-Default.

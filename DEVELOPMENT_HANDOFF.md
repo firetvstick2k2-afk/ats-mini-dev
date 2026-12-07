@@ -2106,3 +2106,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Geändert: `ats-mini/Phys1cs.cpp`, `ats-mini/Layout-Phys1cs.cpp`.
 - Commits: `cc0018119d5b1df4685e4cd74dcd0bd6f08cd396`, `240d5128cd2e01539e59c3693ab1f2f66117fb94`.
 - **Noch nicht gebaut und nicht am Gerät getestet.** Besonders FM-Ziffernauswahl sowie positiver/negativer BFO müssen im nächsten Build und am ATS Mini geprüft werden.
+
+
+## phys1cs – Korrektur der Ziffernauswahl (2026-12-07)
+- Gerätetest bestätigt: Anzeige `07074`, BFO `.000` und VOL-Hauptmenü funktionieren.
+- Ursache für die nicht wechselnde Ziffer: `doSelectDigit()` zieht sein Argument von `freqInputPos` ab. Die phys1cs-Auswahl hatte die Richtung beim Anfahren der Zielstelle umgekehrt und konnte dadurch die gewünschte Eingabeposition nicht erreichen.
+- Beide Auswahlpfade (kurzer/langer Druck) verwenden jetzt die korrekte Richtung.
+- Die Ziffern-Schrittweiten sind in allen Modi dieselben Dezimalstellen; FM unterscheidet sich nur durch seine 10-kHz-Basiseinheit. Die bisherige Sondertabelle für FM wurde entfernt.
+- Commit: `545579531c13f4e1614b734254e95f665668f907`.
+- Noch nicht gebaut/getestet. Gerätetest: jede Stelle 0–4 anwählen, Encoder drehen und prüfen, dass genau diese Stelle geändert wird; danach Frequenz-Tastatur und BFO im Hauptmenü prüfen.

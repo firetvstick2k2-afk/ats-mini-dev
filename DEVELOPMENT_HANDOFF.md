@@ -2045,3 +2045,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Es werden ausschließlich bereits im ATS-Mini-Baum deklarierte Schnittstellen verwendet (`getStationName()`, `getProgramInfo()`, `getRadioText()`, `clockGet()`, `getCurrentBandwidth()`).
 - Lange Texte werden aktuell passend zur verfügbaren Breite gekürzt; der originale r0.13-Laufschriftmechanismus ist noch nicht übernommen.
 - **Status: implementiert, nicht gebaut und nicht auf Hardware getestet.**
+
+
+### RDS-Footer: mehrzeiliger RadioText
+
+- Der FM-Footer verarbeitet jetzt alle NUL-getrennten RadioText-Zeilen aus `getRadioText()` und verbindet sie mit lesbaren Trennzeichen.
+- Damit geht nicht mehr alles nach der ersten RDS-Zeile verloren.
+- Lange Inhalte werden weiterhin auf die Footer-Breite gekürzt; der zeitgesteuerte Marquee-Lauftext und die vollständigen r0.13-Hold-Aktionen sind noch offen.
+- **Status: Code ergänzt, nicht gebaut und nicht auf Hardware getestet.**

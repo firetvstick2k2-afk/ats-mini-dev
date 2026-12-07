@@ -71,6 +71,7 @@
 #define UI_DEFAULT  0
 #define UI_SMETER   1
 #define UI_TINYRADIO 6
+#define UI_PHYS1CS 10
 
 // Seek modes
 #define SEEK_DEFAULT  0

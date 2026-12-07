@@ -2036,3 +2036,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Vorhandene Batterie-Farbwerte und Frequenz-Hervorhebungsfarbe aus dem aktuellen Theme werden verwendet.
 - Footer bleibt als nächster Portschritt offen: Quelltext r0.13 nutzt mehrere Zusatzinformationen; Ziel-APIs sind teilweise vorhanden (Sendername/Programminfo), weitere Statusfelder müssen gezielt abgeglichen werden.
 - **Status: implementiert, nicht gebaut und nicht auf Hardware getestet.**
+
+
+## phys1cs r0.13 – Informations-Footer
+
+- Unterhalb der Empfangsanzeige wird jetzt ein kompakter Informations-Footer gezeichnet.
+- FM priorisiert Sendername, Programminformation und RadioText; falls keine Broadcast-Metadaten vorliegen, zeigt der Footer UTC-/Uhrzeitinformation, Bandbreite und VFO A/B.
+- Es werden ausschließlich bereits im ATS-Mini-Baum deklarierte Schnittstellen verwendet (`getStationName()`, `getProgramInfo()`, `getRadioText()`, `clockGet()`, `getCurrentBandwidth()`).
+- Lange Texte werden aktuell passend zur verfügbaren Breite gekürzt; der originale r0.13-Laufschriftmechanismus ist noch nicht übernommen.
+- **Status: implementiert, nicht gebaut und nicht auf Hardware getestet.**

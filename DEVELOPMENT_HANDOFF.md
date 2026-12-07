@@ -2009,3 +2009,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die Grafikbasis ist damit im Zielrepository vorhanden, aber noch nicht in `Draw.cpp` oder dem Layout-Auswahlmenü registriert. Die phys1cs-Layoutdatei und Bedienlogik sind noch nicht portiert.
 - Nächster Schritt: die Quell-Layoutfunktionen gegen die ATS-Mini-APIs abgleichen und fehlende Aufrufe gezielt adaptieren; danach als zusätzliche Layoutoption anbinden, ohne vorhandene Layoutindizes zu verschieben.
 - Kein Firmware-Build und kein Hardwaretest ausgeführt. Diese Stufe ist daher noch nicht als kompilier- oder gerätevalidiert bestätigt.
+
+
+### phys1cs r0.13 – Layout-Port, Stufe 2 (2026-12-07)
+- Neue Datei `ats-mini/Layout-Phys1cs.cpp`: erste ATS-Mini-adaptierte Darstellung auf Basis der r0.13-Optik mit eigener Schrift, Band-/Modusanzeige, Lautstärkefeld, SNR-/RSSI-Metern, Frequenzziffern und sieben visuellen Bedienbereichen.
+- Das Layout ist als zusätzlicher Eintrag `phys1cs` (Index 10) im vorhandenen Layoutwähler registriert. Vorhandene Indizes 0–9 wurden nicht verschoben; der bestehende DAB-Sonderfall bei Index 8 bleibt bestehen.
+- `Draw.cpp` wählt bei Index 10 den neuen Renderer; `Draw.h` enthält den Prototyp. Die bestehende ATS-Mini-Menü-/Encoderlogik bleibt zuständig; die sieben phys1cs-Bedienbereiche sind in dieser Stufe noch visuelle Markierungen, keine neue phys1cs-eigene Eingabesteuerung.
+- Quellabhängigkeiten aus dem Original-fork, die im Ziel nicht vorhanden sind (u. a. eigene VFO-/Battery-/Footer-/Hold-/Phys-Command-APIs), wurden in dieser ersten Stufe nicht übernommen. Die Darstellung nutzt vorhandene ATS-Mini-Zustände und -Helfer.
+- Build- und Hardwarevalidierung wurden nicht ausgeführt. Vor Gerätetest müssen die Frequenzformatierung, Theme-Farbzuordnung, Menü-Overlay-Geometrie und die Layoutumschaltung auf OSPI/QSPI geprüft werden.

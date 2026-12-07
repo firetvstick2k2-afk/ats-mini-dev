@@ -3,6 +3,7 @@
 #include "Menu.h"
 #include "Themes.h"
 #include "Utils.h"
+#include "Storage.h"
 #include "Phys1csGraphics.h"
 #include <algorithm>
 #include <string.h>
@@ -231,8 +232,10 @@ bool rfMonitorRotate(int16_t encoder)
   if(!active || !encoder) return false;
   if(selectedTool == RF_MONITOR_HISTORY)
   {
-    closeInternal(true);
     updateFrequency((int32_t)currentFrequency + (int32_t)encoder * getCurrentStep()->step, false);
+    clearStationInfo();
+    historyHead = historyCount = 0;
+    lastSample = millis();
     return true;
   }
   const int64_t index = (int64_t(cursorFrequency) - startFreq + sweepStep / 2) / sweepStep + encoder;

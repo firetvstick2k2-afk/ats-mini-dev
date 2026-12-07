@@ -2061,3 +2061,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die vorherige versuchsweise Mehrfachzeilen-Iteration wurde entfernt, da sie über das Pufferende hinaus hätte lesen können.
 - Der Footer hängt den Text jetzt innerhalb des Zielpuffers zeichenweise an und ersetzt eingebettete Zeilenumbrüche durch Leerzeichen.
 - **Status: korrigiert, weiterhin ohne Build-/Hardwaretest.**
+
+
+### Build-Vorbereitung und Pufferkorrektur
+
+- `getRadioText()` wurde anhand von `Station.cpp` geprüft: ein einzelner NUL-terminierter Textpuffer, keine NUL-separierte Stringliste. Die Footer-Iteration wurde entsprechend korrigiert; Zeilenumbrüche werden als Leerzeichen dargestellt.
+- `Makefile` führt `Phys1cs.cpp` und `Phys1csGraphics.cpp` jetzt explizit in den Abhängigkeiten sowie die zugehörigen Header auf.
+- Towncrier-Eintrag `changelog/+phys1cs-layout.added.md` ergänzt.
+- **Build noch nicht ausgeführt.** Das vorhandene GitHub-Workflow ist ausschließlich manuell startbar; in der aktuellen GitHub-Verbindung steht keine Aktion zum Starten des Workflows zur Verfügung. Lokales Kompilieren ist in dieser Laufumgebung mangels Arduino CLI und Netzwerkzugriff nicht möglich.

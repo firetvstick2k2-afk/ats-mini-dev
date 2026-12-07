@@ -92,3 +92,27 @@ bool phys1csClick(bool shortPress)
   }
   return true;
 }
+
+
+bool phys1csDoDigit(int16_t enc)
+{
+  if(!enc || currentCmd != CMD_FREQ) return false;
+
+  // phys1cs shows the five whole-kHz digits separately from the BFO.
+  // In USB/LSB the native doDigit() edits BFO for every position, so
+  // this layout routes its visible frequency digits to the carrier instead.
+  const int selection = phys1csSelection();
+  if(selection < 1 || selection > 5) return false;
+
+  const int32_t newFrequency =
+    (int32_t)currentFrequency + (int32_t)enc * (int32_t)phys1csDigitStep(selection);
+  if(newFrequency < 0) return false;
+
+  const bool updated = updateFrequency((int)newFrequency, false);
+  if(updated)
+  {
+    clearStationInfo();
+    identifyFrequency(currentFrequency + currentBFO / 1000);
+  }
+  return updated;
+}

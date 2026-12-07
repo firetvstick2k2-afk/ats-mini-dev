@@ -2053,3 +2053,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Damit geht nicht mehr alles nach der ersten RDS-Zeile verloren.
 - Lange Inhalte werden weiterhin auf die Footer-Breite gekürzt; der zeitgesteuerte Marquee-Lauftext und die vollständigen r0.13-Hold-Aktionen sind noch offen.
 - **Status: Code ergänzt, nicht gebaut und nicht auf Hardware getestet.**
+
+
+### Korrektur: RadioText-Pufferformat
+
+- Beim Abgleich mit `Station.cpp` wurde bestätigt: `getRadioText()` liefert einen einzelnen NUL-terminierten Textpuffer (bis 100 Byte), keine Folge eigenständiger NUL-terminierter Strings.
+- Die vorherige versuchsweise Mehrfachzeilen-Iteration wurde entfernt, da sie über das Pufferende hinaus hätte lesen können.
+- Der Footer hängt den Text jetzt innerhalb des Zielpuffers zeichenweise an und ersetzt eingebettete Zeilenumbrüche durch Leerzeichen.
+- **Status: korrigiert, weiterhin ohne Build-/Hardwaretest.**

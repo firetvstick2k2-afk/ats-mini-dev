@@ -2076,3 +2076,14 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Ursache laut Compiler-Log: In `Layout-Phys1cs.cpp` waren die Zeichenvergleiche versehentlich als Mehrzeichen-Konstanten `'\\\\n'`/`'\\\\r'` geschrieben. Außerdem befand sich eine überzählige schließende Klammer im FM-Footer-Block; dadurch lagen nachfolgende `if`-/`while`-Anweisungen außerhalb der Funktion.
 - Korrektur in Commit `67b3d6fa231828f6f5f591284ad5cdcffcac9028`: korrekte `'\\n'`/`'\\r'`-Vergleiche, zeichenweises Anhängen über einen lokalen `piece[2]`-Puffer und bereinigte Klammerstruktur.
 - Der korrigierte Stand ist noch nicht neu gebaut. Nächster Schritt: GitHub Actions → Build Firmware → Run workflow auf Branch `development` starten und das nächste Compiler-Log prüfen.
+
+
+## phys1cs r0.13 – MINI-OS / Betreiberkennung im Layoutkopf (2026-12-07)
+- Im phys1cs-Layoutkopf steht links jetzt **MINI-OS** statt des globalen `RECEIVER_NAME`-Textes „ATS-Control-Center“.
+- Rechts steht **13HN2709** statt „PHYS1CS“.
+- Der Eintrag im Layout-Auswahlmenü bleibt unverändert **phys1cs** – als Anerkennung des ursprünglichen Entwicklers.
+- Schriftart, Schriftgrößen, Positionen und Layoutgeometrie wurden nicht verändert.
+- Die Farbdarstellung bleibt an das aktive ATS-Mini-Theme gebunden: das Layout verwendet weiterhin die vorhandenen `TH.*`-Farbwerte; es werden keine eigenen festen Farbwerte eingeführt.
+- Änderung: Commit `88d88b736a5b8e7a6b06d3c324be3e4b1771f3b6`.
+- Frequenzdarstellung und Eingabesteuerung sind damit noch nicht korrigiert; nächster Schritt bleibt die Anbindung der vorhandenen ATS-Mini-Frequenzlogik unter Beibehaltung der phys1cs-Typografie.
+- Kein Build und kein Hardwaretest für diese Änderung ausgeführt.

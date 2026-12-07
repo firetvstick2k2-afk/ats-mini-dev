@@ -7,6 +7,7 @@
 #include "Rotary.h"
 #include "Button.h"
 #include "Menu.h"
+#include "Phys1cs.h"
 #include "Memories.h"
 #include "Patches.h"
 #include "Draw.h"
@@ -1132,6 +1133,11 @@ void loop()
       }
       else if(currentCmd == CMD_ALL_SPECTRUM_INPUT || currentCmd == CMD_ALL_SPECTRUM)
       { /* Dedicated ALL Band handlers below own these clicks. */ }
+      else if(uiLayoutIdx == UI_PHYS1CS && phys1csClick(pb1st.wasShortPressed))
+      {
+        needRedraw = true;
+        elapsedSleep = elapsedCommand = currentTime = millis();
+      }
       else if(clickHandler(currentCmd, pb1st.wasShortPressed))
       {
         needRedraw = true;

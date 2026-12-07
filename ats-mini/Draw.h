@@ -66,6 +66,7 @@ void drawLayoutTEF6686();
 void drawLayoutTinyRadio();
 void drawLayoutHJB();
 void drawLayoutMultiSpectrum();
+void drawLayoutPhys1cs();
 
 void drawAbout();
 void drawAboutHelp(uint8_t arrow);

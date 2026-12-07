@@ -85,8 +85,12 @@ void drawLayoutPhys1cs()
     phys1csText(value, 266, 112, PHYS_BODY, TH.freq_text, bg);
   }
 
-  const char *clockText = clockAvailable() ? clockGet() : "--:--";
-  phys1csText(clockText, 310, 87, PHYS_SMALL, TH.text_muted, bg, 1);
+  uint8_t utcHour = 0, utcMinute = 0;
+  char utcClock[16];
+  if(clockGetHM(&utcHour, &utcMinute))
+    snprintf(utcClock, sizeof(utcClock), "%02u:%02u UTC", utcHour, utcMinute);
+  else strlcpy(utcClock, "--:-- UTC", sizeof(utcClock));
+  phys1csText(utcClock, 310, 87, PHYS_SMALL, TH.text_muted, bg, 1);
 
   spr.fillRoundRect(264, 125, 50, 12, 1, TH.box_off_bg);
   phys1csText(seekMode() == SEEK_SCHEDULE ? "EiBi" : "SEEK",

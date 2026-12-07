@@ -8,11 +8,12 @@ uint32_t phys1csDigitStep(int selection)
 {
   // currentFrequency is stored in 10-kHz units for FM and kHz for AM/SSB.
   // Match the native ATS Mini frequency-input steps to the five visible places.
-  static const uint32_t hfSteps[] = {10000UL, 1000UL, 100UL, 10UL, 1UL};
-  static const uint32_t fmSteps[] = {1000UL, 100UL, 10UL, 10UL, 10UL};
+  static const uint32_t steps[] = {10000UL, 1000UL, 100UL, 10UL, 1UL};
   if(selection < 1) selection = 1;
   if(selection > 5) selection = 5;
-  return currentMode == FM ? fmSteps[selection - 1] : hfSteps[selection - 1];
+  // All modes use decimal input positions; FM's base unit is 10 kHz,
+  // while AM/SSB use kHz. The visible digit places are therefore identical.
+  return steps[selection - 1];
 }
 
 int phys1csSelection()
@@ -59,8 +60,9 @@ bool phys1csClick(bool shortPress)
       const uint32_t target = phys1csDigitStep(selection);
       for(int i = 0; i < 24 && getFreqInputStep() != target; ++i)
       {
-        if(getFreqInputStep() < target) doSelectDigit(1);
-        else doSelectDigit(-1);
+        // doSelectDigit() subtracts its argument from freqInputPos.
+        if(getFreqInputStep() < target) doSelectDigit(-1);
+        else doSelectDigit(1);
         if((getFreqInputStep() == target)) break;
       }
       currentCmd = CMD_FREQ;
@@ -82,8 +84,9 @@ bool phys1csClick(bool shortPress)
     const uint32_t target = phys1csDigitStep(selection);
     for(int i = 0; i < 24 && getFreqInputStep() != target; ++i)
     {
-      if(getFreqInputStep() < target) doSelectDigit(1);
-      else doSelectDigit(-1);
+      // doSelectDigit() subtracts its argument from freqInputPos.
+      if(getFreqInputStep() < target) doSelectDigit(-1);
+      else doSelectDigit(1);
     }
     currentCmd = CMD_FREQ;
   }

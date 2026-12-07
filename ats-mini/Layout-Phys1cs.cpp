@@ -183,8 +183,9 @@ void drawLayoutPhys1cs()
 
   phys1csText(menuOpen ? "FREQ" : "FREQUENCY", mainX, 82, PHYS_BODY, PHYS1CS_LAYOUT_THEME.funit_text, bg);
   char digits[8];
-  snprintf(digits, sizeof(digits), "%05lu",
-    (unsigned long)(currentFrequency / (currentMode == FM ? 10000UL : 1000UL)));
+  // currentFrequency already uses the radio core's display units:
+  // 10-kHz units for FM and kHz for AM/SSB. Do not divide it again.
+  snprintf(digits, sizeof(digits), "%05u", (unsigned)currentFrequency);
   for(uint8_t digit = 0; digit < 5; ++digit)
   {
     char glyph[2] = {digits[digit], 0};
@@ -204,7 +205,9 @@ void drawLayoutPhys1cs()
   phys1csText(currentMode == FM ? "MHz" : "kHz", 266, 99, PHYS_BODY, PHYS1CS_LAYOUT_THEME.funit_text, bg);
   if(isSSB())
   {
-    snprintf(value, sizeof(value), ".%03lu", (unsigned long)(currentFrequency % 1000));
+    const unsigned long bfoMagnitude = currentBFO < 0
+      ? (unsigned long)(-(int32_t)currentBFO) : (unsigned long)currentBFO;
+    snprintf(value, sizeof(value), "%s.%03lu", currentBFO < 0 ? "-" : "", bfoMagnitude);
     phys1csText(value, 266, 112, PHYS_BODY, PHYS1CS_LAYOUT_THEME.freq_text, bg);
   }
 

@@ -2115,3 +2115,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die Ziffern-Schrittweiten sind in allen Modi dieselben Dezimalstellen; FM unterscheidet sich nur durch seine 10-kHz-Basiseinheit. Die bisherige Sondertabelle für FM wurde entfernt.
 - Commit: `545579531c13f4e1614b734254e95f665668f907`.
 - Noch nicht gebaut/getestet. Gerätetest: jede Stelle 0–4 anwählen, Encoder drehen und prüfen, dass genau diese Stelle geändert wird; danach Frequenz-Tastatur und BFO im Hauptmenü prüfen.
+
+
+## phys1cs – Hauptfrequenz und BFO getrennt abstimmen (2026-12-07)
+- Gerätetest: Auswahl aller fünf Stellen funktioniert; Drehen änderte jedoch ausschließlich den BFO-Nebenwert.
+- Ursache: Der allgemeine ATS-Mini-Pfad `doDigit()` leitet in USB/LSB jede Ziffernstelle an `updateBFO()` weiter. Das ist für phys1cs falsch, da die fünf sichtbaren Stellen ausdrücklich die ganze kHz-Trägerfrequenz darstellen und der BFO separat angezeigt/bedient wird.
+- Lösung: Layout-spezifischer Handler `phys1csDoDigit()` addiert/subtrahiert die zur ausgewählten sichtbaren Stelle gehörige kHz-Schrittweite über `updateFrequency()`. BFO bleibt dabei getrennt; beim Ändern der Trägerfrequenz setzt der vorhandene Radio-Kern einen aktiven BFO wie vorgesehen zurück.
+- Nur wenn `uiLayoutIdx == UI_PHYS1CS` wird dieser Handler für `CMD_FREQ` verwendet. Alle anderen Layouts behalten unverändert `doDigit()`.
+- Geändert: `ats-mini/Phys1cs.h`, `ats-mini/Phys1cs.cpp`, `ats-mini/ats-mini.ino`.
+- Commits: siehe die drei Änderungen direkt vor diesem Handoff-Update.
+- Noch nicht gebaut/getestet. Bei 40 m sind die Stellen 10-kHz/1-kHz zusätzlich durch die Bandgrenzen beschränkt; Änderungen außerhalb 7.000–7.300 kHz werden vom vorhandenen Radio-Kern abgelehnt.

@@ -2069,3 +2069,10 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - `Makefile` führt `Phys1cs.cpp` und `Phys1csGraphics.cpp` jetzt explizit in den Abhängigkeiten sowie die zugehörigen Header auf.
 - Towncrier-Eintrag `changelog/+phys1cs-layout.added.md` ergänzt.
 - **Build noch nicht ausgeführt.** Das vorhandene GitHub-Workflow ist ausschließlich manuell startbar; in der aktuellen GitHub-Verbindung steht keine Aktion zum Starten des Workflows zur Verfügung. Lokales Kompilieren ist in dieser Laufumgebung mangels Arduino CLI und Netzwerkzugriff nicht möglich.
+
+
+### Build #114 – Compilerfehler im phys1cs-Footer (2026-12-07)
+- GitHub Actions Run #114 (`47723015144`) auf Commit `24673ab10e18d32bb0b9d84c47b4ae707376e1ab` ist beim Schritt „Compile OSPI-DE firmware“ fehlgeschlagen.
+- Ursache laut Compiler-Log: In `Layout-Phys1cs.cpp` waren die Zeichenvergleiche versehentlich als Mehrzeichen-Konstanten `'\\\\n'`/`'\\\\r'` geschrieben. Außerdem befand sich eine überzählige schließende Klammer im FM-Footer-Block; dadurch lagen nachfolgende `if`-/`while`-Anweisungen außerhalb der Funktion.
+- Korrektur in Commit `67b3d6fa231828f6f5f591284ad5cdcffcac9028`: korrekte `'\\n'`/`'\\r'`-Vergleiche, zeichenweises Anhängen über einen lokalen `piece[2]`-Puffer und bereinigte Klammerstruktur.
+- Der korrigierte Stand ist noch nicht neu gebaut. Nächster Schritt: GitHub Actions → Build Firmware → Run workflow auf Branch `development` starten und das nächste Compiler-Log prüfen.

@@ -23,6 +23,11 @@ static bool waiting = false;
 static bool scanning = false;
 static uint32_t nextPass = 0;
 static uint8_t spanIndex = 2;
+struct RfSweepSpeed { const char *name; uint8_t points, fmDelay, amDelay; };
+static const RfSweepSpeed rfSweepSpeeds[] = {
+  {"Detail",120,60,80}, {"Balanced",80,40,55}, {"Fast",40,25,35}, {"Turbo",20,10,15}
+};
+static uint8_t sweepSpeed = 0, scanSetting = 0, pendingSpeed = 0, pendingSpan = 2;
 static RfMonitorTool selectedTool = RF_MONITOR_WATERFALL;
 static uint8_t *image = nullptr;
 static RfHistoryPoint *history = nullptr;
@@ -84,7 +89,8 @@ static void calculateBounds()
   static const uint32_t fmSpans[] = {1000, 2000, 4000};
   static const uint32_t amSpans[] = {100, 200, 400};
   const uint32_t span = (currentMode == FM ? fmSpans : amSpans)[spanIndex];
-  const uint16_t points = selectedTool == RF_MONITOR_BAND ? RF_HEIGHT : 120;
+  const uint16_t points = std::min<int>(rfSweepSpeeds[sweepSpeed].points,
+    selectedTool == RF_MONITOR_BAND ? RF_HEIGHT : 120);
   const uint32_t desired = std::min(span, high - low);
   sweepStep = std::max(unit, ((desired + (points - 1) * unit - 1) / ((points - 1) * unit)) * unit);
   sampleCount = std::min<uint32_t>(points, (high - low) / sweepStep + 1);
@@ -162,7 +168,8 @@ bool rfMonitorTick(uint32_t now)
       if(waiting)
       {
         const uint32_t elapsed = now - tuneStarted;
-        if(elapsed < (currentMode == FM ? 40 : 55)) return false;
+        const uint32_t settle = currentMode == FM ? rfSweepSpeeds[sweepSpeed].fmDelay : rfSweepSpeeds[sweepSpeed].amDelay;
+        if(elapsed < settle) return false;
         rx.getStatus(0, 0);
         const bool valid = rx.getTuneCompleteTriggered();
         if(!valid && elapsed < 500) return false;
@@ -238,6 +245,8 @@ bool rfMonitorRotate(int16_t encoder)
     lastSample = millis();
     return true;
   }
+  if(scanSetting == 1) { pendingSpeed = (pendingSpeed + 4 + (encoder > 0 ? 1 : -1)) % 4; return true; }
+  if(scanSetting == 2) { pendingSpan = (pendingSpan + 3 + (encoder > 0 ? 1 : -1)) % 3; return true; }
   const int64_t index = (int64_t(cursorFrequency) - startFreq + sweepStep / 2) / sweepStep + encoder;
   cursorFrequency = std::max<int64_t>(startFreq, std::min<int64_t>(endFreq, int64_t(startFreq) + std::max<int64_t>(0, std::min<int64_t>(sampleCount - 1, index)) * sweepStep));
   if(paused)
@@ -254,7 +263,35 @@ bool rfMonitorRotate(int16_t encoder)
 bool rfMonitorClick(bool shortPress)
 {
   if(!active) return false;
+  if(selectedTool == RF_MONITOR_HISTORY)
+  {
+    if(shortPress) { historyHead = historyCount = 0; lastSample = millis(); }
+    else paused = !paused;
+    return true;
+  }
   if(shortPress)
+  {
+    if(!scanSetting) { scanSetting = 1; pendingSpeed = sweepSpeed; pendingSpan = spanIndex; }
+    else
+    {
+      scanSetting = 0;
+      if(sweepSpeed != pendingSpeed || spanIndex != pendingSpan)
+      {
+        sweepSpeed = pendingSpeed; spanIndex = pendingSpan;
+        const uint32_t center = cursorFrequency;
+        scanning = waiting = false; restoreReceiver();
+        calculateBounds();
+        cursorFrequency = std::max(startFreq, std::min(endFreq, center));
+        memset(image, RF_EMPTY, RF_WIDTH * RF_HEIGHT);
+        completedPasses = 0; lastSweepMs = 0; monitorStarted = millis();
+        monitorMinute = UINT32_MAX; monitorColumn = 0;
+        nextPass = millis();
+        if(!paused) beginSweep();
+      }
+    }
+    return true;
+  }
+  if(scanSetting) { scanSetting = scanSetting == 1 ? 2 : 1; return true; }
   {
     paused = !paused;
     if(paused)
@@ -340,8 +377,31 @@ void rfMonitorDraw()
     formatFrequency(label, sizeof(label), cursorFrequency);
     rfText(label, 198, 134, TH.freq_text);
   }
+  if(scanSetting)
+  {
+    spr.fillRoundRect(8, 94, 304, 50, 3, TH.bg);
+    spr.drawRoundRect(8, 94, 304, 50, 3, TH.box_border);
+    snprintf(label, sizeof(label), "%c Speed: %s (%u points)", scanSetting == 1 ? '>' : ' ',
+      rfSweepSpeeds[pendingSpeed].name,
+      std::min<int>(rfSweepSpeeds[pendingSpeed].points, selectedTool == RF_MONITOR_BAND ? RF_HEIGHT : 120));
+    rfText(label, 15, 101, TH.funit_text);
+    snprintf(label, sizeof(label), "%c Span: %u kHz", scanSetting == 2 ? '>' : ' ',
+      (currentMode == FM ? 1000 : 100) << pendingSpan);
+    rfText(label, 15, 121, TH.funit_text);
+    rfText("Turn: change  Click: field  Hold: apply", 8, 156, TH.funit_text);
+  }
+  else
+  {
+    snprintf(label, sizeof(label), "%s %lu.%lus #%lu%s", rfSweepSpeeds[sweepSpeed].name,
+      (unsigned long)(lastSweepMs / 1000), (unsigned long)((lastSweepMs % 1000) / 100),
+      (unsigned long)completedPasses, isSSB() ? " ~" : "");
+    rfText(label, 10, 134, TH.text_muted);
+    formatFrequency(label, sizeof(label), cursorFrequency);
+    rfText(label, 198, 134, TH.freq_text);
+    rfText(paused ? "Turn: fine tune  Click: scan  Hold: settings" :
+      "Turn: cursor  Click: tune  Hold: settings", 8, 156, TH.funit_text);
+  }
   spr.drawFastHLine(8, 149, 304, TH.box_border);
-  rfText("Turn: cursor/tune   Click: pause   Hold: back", 8, 156, TH.funit_text);
   spr.pushSprite(0, 0);
 }
 

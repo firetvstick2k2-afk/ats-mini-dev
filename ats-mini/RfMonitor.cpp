@@ -19,6 +19,8 @@ static bool active = false;
 static bool paused = false;
 static bool rawTuned = false;
 static bool waiting = false;
+static bool scanning = false;
+static uint32_t nextPass = 0;
 static RfMonitorTool selectedTool = RF_MONITOR_WATERFALL;
 static VfoState entryVfo;
 static uint8_t *image = nullptr;
@@ -64,6 +66,7 @@ static void closeInternal(bool restore)
   else restoreReceiver();
   active = false;
   paused = false;
+  scanning = false;
   currentCmd = CMD_NONE;
   prefsRequestSave(SAVE_CUR_BAND);
 }
@@ -92,6 +95,7 @@ static void beginSweep()
 {
   passStarted = millis();
   sampleIndex = 0;
+  scanning = true;
   waiting = false;
   memset(sweepValues, RF_EMPTY, sizeof(sweepValues));
   if(!rawTuned) muteOn(MUTE_TEMP, true, !audioClamp);
@@ -123,7 +127,7 @@ void rfMonitorOpen(RfMonitorTool requested)
   calculateBounds();
   currentCmd = CMD_RF_MONITOR;
   statusShow(nullptr);
-  if(selectedTool != RF_MONITOR_HISTORY) beginSweep();
+  if(selectedTool != RF_MONITOR_HISTORY) { nextPass = millis(); beginSweep(); }
 }
 
 bool rfMonitorActive() { return active; }
@@ -138,6 +142,8 @@ bool rfMonitorTick(uint32_t now)
   }
   if(!paused)
   {
+    if(selectedTool != RF_MONITOR_HISTORY && !scanning && int32_t(now - nextPass) >= 0)
+      beginSweep();
     if(selectedTool == RF_MONITOR_HISTORY && now - lastSample >= 200)
     {
       rx.getCurrentReceivedSignalQuality();
@@ -146,7 +152,7 @@ bool rfMonitorTick(uint32_t now)
       historyCount = std::min<uint16_t>(RF_HISTORY_POINTS, historyCount + 1);
       lastSample = now;
     }
-    else if(selectedTool != RF_MONITOR_HISTORY)
+    else if(selectedTool != RF_MONITOR_HISTORY && scanning)
     {
       if(waiting)
       {
@@ -174,11 +180,13 @@ bool rfMonitorTick(uint32_t now)
         {
           lastSweepMs = now - passStarted;
           ++completedPasses;
+          scanning = false;
           if(selectedTool == RF_MONITOR_WATERFALL)
           {
             memmove(image + RF_WIDTH, image, RF_WIDTH * (RF_HEIGHT - 1));
             for(int x = 0; x < RF_WIDTH; ++x)
               image[x] = sweepValues[x * sampleCount / RF_WIDTH];
+            nextPass = now + 30;
           }
           else
           {
@@ -186,6 +194,7 @@ bool rfMonitorTick(uint32_t now)
             const uint32_t minute = (now - monitorStarted) / 60000;
             monitorColumn = minute % RF_WIDTH;
             monitorMinute = minute;
+            nextPass = monitorStarted + (monitorMinute + 1) * 60000UL;
           }
           return true;
         }

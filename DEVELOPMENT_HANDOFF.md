@@ -2017,3 +2017,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - `Draw.cpp` wählt bei Index 10 den neuen Renderer; `Draw.h` enthält den Prototyp. Die bestehende ATS-Mini-Menü-/Encoderlogik bleibt zuständig; die sieben phys1cs-Bedienbereiche sind in dieser Stufe noch visuelle Markierungen, keine neue phys1cs-eigene Eingabesteuerung.
 - Quellabhängigkeiten aus dem Original-fork, die im Ziel nicht vorhanden sind (u. a. eigene VFO-/Battery-/Footer-/Hold-/Phys-Command-APIs), wurden in dieser ersten Stufe nicht übernommen. Die Darstellung nutzt vorhandene ATS-Mini-Zustände und -Helfer.
 - Build- und Hardwarevalidierung wurden nicht ausgeführt. Vor Gerätetest müssen die Frequenzformatierung, Theme-Farbzuordnung, Menü-Overlay-Geometrie und die Layoutumschaltung auf OSPI/QSPI geprüft werden.
+
+
+## phys1cs r0.13 – sieben Bereiche: Encoder-Grundintegration
+
+- Neue ATS-Mini-adaptierte `Phys1cs.cpp/.h` implementieren die Auswahl von Lautstärke, fünf Frequenzstellen und Seek.
+- Drehencoder im Ruhezustand wechselt bei aktivem `UI_PHYS1CS` die sieben Auswahlbereiche, statt direkt die Frequenz zu verstellen.
+- Klick öffnet den gewählten Bearbeitungsmodus; erneuter Klick schließt ihn. Die eigentliche Lautstärke-, Frequenz- und Seek-Bedienung bleibt bei den vorhandenen ATS-Mini-Kommandos.
+- Auswahlbereich wird in der unteren Markerleiste hervorgehoben.
+- Die Anpassung verwendet vorhandene ATS-Mini-Frequenzschritt-Funktionen; keine fremden Preset-/VFO-/RadioTools-Abhängigkeiten wurden übernommen.
+- **Status: implementiert, nicht gebaut und nicht auf Hardware getestet.** Encoder-Gesten und Frequenzstellen müssen nach dem ersten Build am Gerät geprüft werden.

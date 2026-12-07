@@ -1013,7 +1013,10 @@ void loop()
           needRedraw = true;
           break;
         case CMD_FREQ:
-          needRedraw |= doDigit(encCount);
+          if(uiLayoutIdx == UI_PHYS1CS)
+            needRedraw |= phys1csDoDigit(encCount);
+          else
+            needRedraw |= doDigit(encCount);
           prefsRequestSave(SAVE_CUR_BAND);
           break;
         case CMD_SEEK:

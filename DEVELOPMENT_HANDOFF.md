@@ -2087,3 +2087,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Änderung: Commit `88d88b736a5b8e7a6b06d3c324be3e4b1771f3b6`.
 - Frequenzdarstellung und Eingabesteuerung sind damit noch nicht korrigiert; nächster Schritt bleibt die Anbindung der vorhandenen ATS-Mini-Frequenzlogik unter Beibehaltung der phys1cs-Typografie.
 - Kein Build und kein Hardwaretest für diese Änderung ausgeführt.
+
+
+## phys1cs r0.13 – Originalpalette layout-lokal übernommen (2026-12-07)
+- Die Originalquelle `phys1csgamez/phys1cs-radio`, Tag/Branch `r0.13`, enthält in `ats-mini/Themes.cpp` einen eigenen Theme-Eintrag namens `phys1cs.com`.
+- Dessen vollständige RGB565-Farbwerte wurden in `ats-mini/Layout-Phys1cs.cpp` als lokale konstante `ColorTheme PHYS1CS_LAYOUT_THEME` übernommen.
+- Sämtliche direkten `TH.*`-Farbzugriffe dieses Layouts verwenden nun diese lokale Palette. Die globale Theme-Auswahl, `Themes.cpp`/ `Themes.h` und alle anderen Layouts wurden nicht verändert.
+- Typografie, Schriftgrößen, Positionen, Layoutgeometrie sowie die MINI-OS/13HN2709-Kopfzeile bleiben unverändert.
+- Commit: `c97c81a5405370252110e0ab5d54b5ae85c6f8f7` (`Apply original phys1cs palette locally to layout`).
+- Noch kein Build und kein Gerätetest für diesen Commit bestätigt.

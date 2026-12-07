@@ -39,7 +39,7 @@ OPTIONS = \
 
 HEADERS = \
 	Common.h Themes.h Menu.h Memories.h Storage.h Display.h Rotary.h \
-	Phys1cs.h Phys1csGraphics.h Phys1csFontData.h \
+	Phys1cs.h Phys1csGraphics.h Phys1csFontData.h RfMonitor.h \
 	AudioDisplayControl.h MultiSpectrumCapture.h \
 	Utils.h Button.h EIBI.h Remote.h BleMode.h TcpMode.h BlePeripheral.h \
 	BleUartPeripheral.h BleCentral.h BleHidCentral.h \
@@ -49,7 +49,7 @@ HEADERS = \
 	$(wildcard src/audio/*.h src/radio/*.h src/cw/*.h src/rtty/*.h src/ftx/*.h src/js8/*.h src/ftx/ft8_lib/common/*.h src/ftx/ft8_lib/fft/*.h src/ftx/ft8_lib/ft8/*.h)
 
 SRC = \
-	$(INO) Utils.cpp Rotary.cpp Button.cpp Draw.cpp Menu.cpp Memories.cpp Phys1cs.cpp Phys1csGraphics.cpp \
+	$(INO) Utils.cpp Rotary.cpp Button.cpp Draw.cpp Menu.cpp Memories.cpp Phys1cs.cpp Phys1csGraphics.cpp RfMonitor.cpp \
 	AudioDisplayControl.cpp MultiSpectrumCapture.cpp \
 	Station.cpp Battery.cpp Storage.cpp Themes.cpp Remote.cpp \
 	Network.cpp Patches.cpp Ota.cpp Splash.cpp EIBI.cpp Scan.cpp About.cpp BleMode.cpp TcpMode.cpp \

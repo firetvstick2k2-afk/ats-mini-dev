@@ -8,6 +8,48 @@
 
 // ATS Mini adaptation of the phys1cs r0.13 seven-area radio layout.
 // Input handling remains with the existing ATS Mini menu/encoder code.
+// Compact footer information using APIs already present in the ATS Mini tree.
+// FM prioritizes broadcast metadata; other modes show receiver status.
+static void drawPhys1csFooter()
+{
+  char footer[96] = "";
+  const char *station = getStationName();
+  const char *program = getProgramInfo();
+  const char *radioText = getRadioText();
+
+  if(station && (uint8_t)*station == 0xFF) ++station;
+  if(currentMode == FM)
+  {
+    if(station && *station) strlcat(footer, station, sizeof(footer));
+    if(program && *program)
+    {
+      if(*footer) strlcat(footer, "  |  ", sizeof(footer));
+      strlcat(footer, program, sizeof(footer));
+    }
+    if(radioText && *radioText)
+    {
+      if(*footer) strlcat(footer, "  |  ", sizeof(footer));
+      strlcat(footer, radioText, sizeof(footer));
+    }
+  }
+
+  if(!*footer)
+  {
+    const char *clock = clockGet();
+    const Bandwidth *bandwidth = getCurrentBandwidth();
+    snprintf(footer, sizeof(footer), "%s%sBW %s   VFO %c",
+             clock && *clock ? clock : "",
+             clock && *clock ? "   " : "",
+             bandwidth && bandwidth->desc ? bandwidth->desc : "--",
+             vfoIdx ? 'B' : 'A');
+  }
+
+  // Fit the line to the available 306-pixel strip without clipping text.
+  while(*footer && phys1csTextWidth(footer, PHYS_SMALL) > 306)
+    footer[strlen(footer) - 1] = 0;
+  phys1csText(footer, 160, 151, PHYS_SMALL, TH.rds_text, TH.bg, 1);
+}
+
 static int physDigitX(uint8_t digit, bool compact)
 {
   return (compact ? 97 : 72) + digit * (compact ? 29 : 34) +
@@ -122,7 +164,7 @@ void drawLayoutPhys1cs()
               289, 140, PHYS_SMALL, TH.funit_text, TH.box_off_bg, 0);
 
   spr.fillRect(8, 151, 306, 12, bg);
-  drawRadioText(151, 163);
+  drawPhys1csFooter();
   const int selectedArea = phys1csSelection();
   const bool editingArea = phys1csEditing();
   for(uint8_t area = 0; area < 7; ++area)

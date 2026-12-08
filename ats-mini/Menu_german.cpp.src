@@ -18,6 +18,7 @@
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"
 #include "src/radio/FmDxUi.h"
+#include "MorseRemote.h"
 #include "src/radio/BandOpeningService.h"
 #include "RfMonitor.h"
 #include "Storage.h"
@@ -134,7 +135,7 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "HF BANDMONITOR", "FM-DX", "ZURÜCK" };
+static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "ZURÜCK" };
 static uint8_t rfMonitorMenuIdx = 0;
 static const char *rfMonitorMenu[] = { "RF-WATERFALL", "SIGNALHISTORIE", "BANDMONITOR", "ZURÜCK" };
 static const char *decoderCategoryLabels[] = {
@@ -1011,8 +1012,9 @@ static void clickProgrammesMenu(int idx)
   {
     case 0: decoderMenuIdx = 0; currentCmd = CMD_DECODER_MENU; break;
     case 1: rfMonitorMenuIdx = 0; currentCmd = CMD_RF_MONITOR_MENU; break;
-    case 2: bandOpeningUiOpen(); break;
-    case 3: fmDxUiOpen(); break;
+    case 2: morseRemoteOpen(); break;
+    case 3: bandOpeningUiOpen(); break;
+    case 4: fmDxUiOpen(); break;
     default: currentCmd = CMD_MENU; break;
   }
 }

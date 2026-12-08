@@ -2220,3 +2220,15 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Important:** all archived files are reference-only. Do not add them to the firmware build, include paths, or Makefile. Do not edit the snapshot in place. Any port must be implemented separately after dependency, hardware/audio-path, and license review. Upstream remains authoritative.
 - Next work order remains: finish CW Academy first; then inspect CW, RTTY, SSTV, WEFAX, NAVTEX and other decoder paths. After that, compare FT8 receive performance under controlled identical conditions.
 - **FT8 issue to investigate:** the user's current FT8 works, but competing firmware/device demonstrations appear to populate the decode list faster / decode more stations. No cause has been established; compare signal chain, sampling/audio level, AGC, FFT, synchronization/search windows, decoder thresholds/LDPC, scheduling and dropped samples before making isolated changes.
+
+
+## CW Academy – zweite Ausbaustufe (2026-12-08)
+
+- Die erste Remote-Grundlage bleibt erhalten: ATS Mini als Paddle/Statusgerät, Browser als Trainingscockpit; bestehender CW-Empfangsdecoder und Audio-DSP-Pfad bleiben unberührt.
+- Browseroberfläche auf Deutsch lokalisiert (inklusive Verbindungsstatus, Trainingshinweise, Bedienelemente und Protokoll).
+- Morse-Lernfolge erweitert: Start E/T, danach A/N/I/M, S/O, R/K/D/U; zusätzlich komplette Buchstaben, Zahlen, gemischte Buchstaben/Zahlen, Satzzeichen und deutsche Umlaute Ä/Ö/Ü/ß.
+- Übungsstatistik wird lokal im Browser über localStorage gespeichert und bleibt über Seiten-Neuladen erhalten. Es werden keine Trainingsdaten an einen Cloud-Dienst übertragen.
+- Audioausgabe über Web Audio verbessert: jeder Tonlauf besitzt jetzt seinen eigenen Oszillator; ein verzögertes Ende eines vorherigen Signals kann dadurch nicht versehentlich einen neu gestarteten Ton abschalten. Pause beendet die laufende Tonausgabe.
+- Geänderte Datei: ats-mini/PageMorseRemote.h (Commits fbee2891d2be267fd32e68ac94a75653e316f627 und 109e770438acaa80908766bd05b0fb3c7fd77626).
+- Noch offen / nicht bestätigt: Firmware-Build nach diesen Änderungen, Bedienung auf echtem ATS Mini, Paddle-Dot/Dash-Kalibrierung, Browser-Audio auf Android/PC. Die derzeitige Workflow-Datei ist ausschließlich workflow_dispatch; ein Workflow-Dispatch-Werkzeug steht in dieser Sitzung nicht zur Verfügung. Der letzte sichtbare erfolgreiche Build #122 lief auf einem älteren Commit und bestätigt diese CW-Seitenänderungen daher nicht.
+- Nächste Schritte: Build mit manuellem Workflow auslösen, Gerätetest durchführen; anschließend Zeichenabstände/Timing und Mehrzeichenübungen (Wörter, Rufzeichen, Q-Codes) mit sauberer Erkennung von Zeichen- und Wortpausen ergänzen.

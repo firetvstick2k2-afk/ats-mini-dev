@@ -731,6 +731,17 @@ void loop()
     setMultiSpectrumCpuBoost(false);
   }
 
+  // RF-Monitor tools (Waterfall, Signal History, Band Monitor) share one reliable long-press exit.
+  // Handle it immediately after sampling the physical button, before encoder/menu paths can consume it.
+  if(currentCmd == CMD_RF_MONITOR && pb1st.isLongPressed && !decoderMenuLongPressHandled)
+  {
+    decoderMenuLongPressHandled = true;
+    rfMonitorClose();
+    pb1st.wasClicked = pb1st.wasShortPressed = false;
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime = millis();
+  }
+
   // Handle HF Bandmonitor exit immediately after sampling the physical button.
   if(currentCmd == CMD_BAND_OPENING && pb1st.isLongPressed && !decoderMenuLongPressHandled)
   {
@@ -1053,13 +1064,6 @@ void loop()
       else
         currentCmd = CMD_NONE;
       needRedraw = true;
-    }
-    else if(pb1st.isLongPressed && currentCmd == CMD_RF_MONITOR && !decoderMenuLongPressHandled)
-    {
-      decoderMenuLongPressHandled = true;
-      rfMonitorClick(false);
-      needRedraw = true;
-      elapsedSleep = elapsedCommand = currentTime = millis();
     }
     else if(pb1st.isLongPressed && currentCmd == CMD_FTX_DECODER && !decoderMenuLongPressHandled)
     {

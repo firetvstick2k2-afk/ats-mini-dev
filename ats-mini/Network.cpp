@@ -838,7 +838,7 @@ static void webInit()
     morseRemoteWebPoll();
     uint16_t duration = 0;
     const bool available = morseRemoteTakePaddleEvent(duration);
-    String json = String("{\\"connected\\":true,\\"event\\":") + (available ? String(duration) : String(0)) + "}";
+    String json = String("{\"connected\":true,\"event\":") + (available ? String(duration) : String(0)) + "}";
     AsyncWebServerResponse *response = request->beginResponse(200, "application/json", json);
     response->addHeader("Cache-Control", "no-store");
     request->send(response);

@@ -2168,3 +2168,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Long Press in einer Live-Ansicht beendet Waterfall, Signal History und BandMonitor sauber und stellt Frequenz/BFO/Empfang wieder her. In der RF-Einstellungsansicht wechselt Long Press weiterhin zwischen den Einstellfeldern; kurzer Klick übernimmt und schließt die Einstellungen.
 - Die Bedienhinweise im RF-Monitor wurden an die neue Bedienung angepasst.
 - **Status:** Commits `849e8d2f`, `7aa7ab8f`, `ec0de743`; noch kein Build nach diesen Änderungen und kein Gerätetest. Nutzer soll prüfen, ob Long Press alle drei Ansichten zuverlässig verlässt.
+
+## Zukunftsidee nach Abschluss der aktuellen Arbeiten und JS8: FT2-Decoder
+
+- **Priorität:** ausdrücklich zurückgestellt. Zuerst wird das aktuell laufende ATS-Mini-Projekt fertiggestellt; anschließend hat die bereits geplante JS8-Integration Vorrang. FT2 wird bis dahin weder begonnen noch in den laufenden Decoder-Code eingemischt.
+- **Idee:** danach prüfen, ob ein zusätzlicher FT2-Modus für den ATS Mini V4 umgesetzt werden kann. Als technische Open-Source-Referenz wurde **DECODIUM 4.0 Core Shannon** gefunden: https://github.com/iu8lmc/Decodium-4.0-Core-Shannon . Das Projekt enthält einen eigenen FT2-Decoderpfad (u. a. `lib/ft2/`); es ist jedoch kein fertiger ATS-Mini-Port.
+- **Vorgehensidee:** DECODIUMs FT2-Modem-/Decoderlogik nach Abschluss von JS8 im Detail untersuchen und mit unserem vorhandenen FT8/FT4-Decoder vergleichen. Prüfen, welche Teile wiederverwendbar sind und welche FT2-spezifischen Synchronisations-, Timing- und Demodulationsschritte separat benötigt werden. Nicht einfach nur FT8-Timingwerte ändern.
+- **Lizenzprüfung:** vor jeder Übernahme die konkrete DECODIUM-Lizenz und ihre Pflichten prüfen. Unser JS8-Projekt ist ebenfalls GPL-lizenziert; das ersetzt aber nicht die Prüfung der jeweiligen Lizenzbedingungen und der Kompatibilität mit dem ATS-Mini-Projekt.
+- **Quellenlage:** DIAMOND RADIO ATS Mini bietet FT2 laut Produktbeschreibung, veröffentlicht aber keinen entsprechenden Quellcode; das Repository enthält Release-Dateien statt des Decoder-Quelltexts. Daher ist es keine derzeit nutzbare Open-Source-Portierungsquelle.
+- **Schutzregeln:** bestehende FT8/FT4- und JS8-Funktionen nicht destabilisieren. FT2 möglichst als isolierten zusätzlichen Modus/Decoderpfad entwickeln; keine Änderungen an stabilen Decodern ohne vorherige Analyse und ausdrückliche Abstimmung.
+- **Status:** reine Roadmap-Idee, nicht implementiert, nicht gebaut und nicht getestet. Erst nach Abschluss des aktuellen Projektumfangs und JS8 erneut aufgreifen.

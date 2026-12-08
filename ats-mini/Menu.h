@@ -66,6 +66,7 @@
 #define CMD_WIFI_INFO  0x4C00 // Read-only Wi-Fi connection information
 #define CMD_RF_MONITOR_MENU 0x4D00 // RF-Monitor tools submenu
 #define CMD_RF_MONITOR 0x4E00 // RF-Monitor visualization
+#define CMD_MORSE_REMOTE 0x4F00 // Browser-based CW Trainer paddle remote
 
 
 

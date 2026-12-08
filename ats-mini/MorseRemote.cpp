@@ -102,7 +102,7 @@ void morseRemoteDraw()
   spr.setTextColor(muted, TFT_BLACK); spr.drawString("Open on phone or PC:", 17, 119);
   String ip = WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() :
               WiFi.getMode() == WIFI_AP || WiFi.getMode() == WIFI_AP_STA ? WiFi.softAPIP().toString() : String("mini-os.local");
-  spr.setFont(&lgfx::fonts::Font2); spr.setTextColor(cyan, TFT_BLACK); spr.drawString((ip + "/morse").c_str(), 17, 136);
-  spr.setFont(&lgfx::fonts::Font0); spr.setTextColor(muted, TFT_BLACK); spr.drawString(connected ? "Encoder button = Morse paddle" : "Keep this screen open during training", 17, 164);
+  spr.setFont(&lgfx::fonts::Font2); spr.setTextColor(cyan, TFT_BLACK); spr.drawString(("http://" + ip + "/morse").c_str(), 17, 136);
+  spr.setFont(&lgfx::fonts::Font0); spr.setTextColor(muted, TFT_BLACK); spr.drawString(connected ? "PADDLE READY  |  ENCODER BUTTON" : "Waiting for browser connection...", 17, 164);
   spr.pushSprite(0, 0);
 }

@@ -1,6 +1,6 @@
 # ATS Mini Development Handoff
 
-Last updated: 2026-11-29 — Multi Spectrum UI/encoder revision committed; awaiting user-started build and device validation.
+Last updated: 2026-12-08 — CW Academy remote-control foundation added on development; awaiting firmware build and device validation.
 Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev
 Active branch: `development` only. Never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
 Current development HEAD at handoff update: see current GitHub branch ref.

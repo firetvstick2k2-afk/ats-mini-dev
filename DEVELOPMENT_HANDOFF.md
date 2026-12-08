@@ -2160,3 +2160,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die manuelle Eingabe von Start-/Endfrequenz ist ausdrücklich noch nicht enthalten; diese folgt erst, wenn der Nutzer den schmalen Bereich am Gerät beurteilt.
 - **Status:** Quelländerung auf development, noch kein Build oder Gerätetest nach dieser Änderung. Erst Build und Live-Test bestätigen tatsächliche Geschwindigkeit und Messqualität.
 - Commits: 38f6e1d0 (50-kHz-Fenster und korrekte Sampleanzahl), f3ad9039 (Sweep-Initializer beibehalten).
+
+
+### RF-Monitor – BandMonitor-Span und Long-Press-Exit (2026-12-08)
+- Der enge AM/SSB-Scanbereich wird über die gemeinsame `calculateBounds()`-Logik auch für den BandMonitor verwendet. Damit gilt dort ebenfalls standardmäßig 50 kHz Gesamtbreite (25 kHz je Seite der Mittenfrequenz), mit den Span-Optionen 25/50/100 kHz. Die Darstellung bleibt beim BandMonitor zeitlich horizontal von links nach rechts; die Frequenzverteilung liegt in den vertikalen Messzeilen.
+- Long Press wird jetzt direkt am Anfang des Hauptloops für `CMD_RF_MONITOR` verarbeitet, bevor Encoder-/Menüpfade die Taste verbrauchen können.
+- Long Press in einer Live-Ansicht beendet Waterfall, Signal History und BandMonitor sauber und stellt Frequenz/BFO/Empfang wieder her. In der RF-Einstellungsansicht wechselt Long Press weiterhin zwischen den Einstellfeldern; kurzer Klick übernimmt und schließt die Einstellungen.
+- Die Bedienhinweise im RF-Monitor wurden an die neue Bedienung angepasst.
+- **Status:** Commits `849e8d2f`, `7aa7ab8f`, `ec0de743`; noch kein Build nach diesen Änderungen und kein Gerätetest. Nutzer soll prüfen, ob Long Press alle drei Ansichten zuverlässig verlässt.

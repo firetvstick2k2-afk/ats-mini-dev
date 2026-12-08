@@ -262,12 +262,17 @@ bool rfMonitorClick(bool shortPress)
   if(!active) return false;
   if(selectedTool == RF_MONITOR_HISTORY)
   {
-    if(shortPress) { historyHead = historyCount = 0; lastSample = millis(); }
+    if(shortPress)
+    {
+      if(paused) { closeInternal(true); return true; }
+      historyHead = historyCount = 0; lastSample = millis();
+    }
     else paused = !paused;
     return true;
   }
   if(shortPress)
   {
+    if(paused && !scanSetting) { closeInternal(true); return true; }
     if(!scanSetting) { scanSetting = 1; pendingSpeed = sweepSpeed; pendingSpan = spanIndex; }
     else
     {

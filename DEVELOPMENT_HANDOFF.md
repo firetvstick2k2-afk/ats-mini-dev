@@ -2140,3 +2140,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Geändert: `ats-mini/Phys1cs.h`, `ats-mini/Phys1cs.cpp`, `ats-mini/ats-mini.ino`.
 - Commits: siehe die drei Änderungen direkt vor diesem Handoff-Update.
 - Noch nicht gebaut/getestet. Bei 40 m sind die Stellen 10-kHz/1-kHz zusätzlich durch die Bandgrenzen beschränkt; Änderungen außerhalb 7.000–7.300 kHz werden vom vorhandenen Radio-Kern abgelehnt.
+
+
+## RF-Monitor – Sweep und Bedienung nach erstem Gerätetest (2026-12-08)
+- Gerätetest zeigte extrem langsamen/kaum sichtbaren Wasserfallaufbau sowie fehlende Long-Press-Reaktion.
+- RF-Monitor wird im Hauptloop nun explizit über den vorhandenen 2-s-Long-Press-Ereignispfad bedient; das Flag wird wie bei den übrigen Anwendungen nach Loslassen zurückgesetzt.
+- Verhalten: Long Press pausiert/setzt den Scan fort; im Einstellungsfenster wechselt Long Press zwischen den Feldern. Bei pausierter Ansicht beendet ein kurzer Klick den RF-Monitor und stellt den Radioempfang wieder her.
+- Sweep-Wartefenster bei fehlendem Tune-Complete wurde von 500 ms auf 140 ms begrenzt; RSSI wird nach der eingestellten Settling-Zeit auch dann gelesen, wenn das Statusbit nicht rechtzeitig gemeldet wurde. Das soll den extrem langsamen Zeilenaufbau verhindern; Messqualität und tatsächliche Geschwindigkeit müssen am Gerät geprüft werden.
+- **Wichtig zur Originaltreue:** Im r0.13-Original schaltet Long Press im Waterfall/Monitor zwischen Pause und Live um; es gibt dort keinen separaten 2-s-Long-Press zum Verlassen dieser Ansichten. Der zusätzliche kurze Klick bei pausiertem Monitor ist die ATS-Mini-Ergänzung für ein sicheres Beenden ohne Ausschalten.
+- Commits: `7be0dea8`, `a2bfe696`, `2c99d564`.
+- Noch kein Build und kein erneuter Gerätetest bestätigt.

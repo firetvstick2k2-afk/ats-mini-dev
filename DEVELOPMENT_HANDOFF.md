@@ -2210,3 +2210,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Nach Abschluss des CW Trainers FT8-Empfangsleistung systematisch mit Amberwave und ggf. weiteren ATS-Mini-Implementierungen vergleichen. Vor Änderungen zuerst dieselben Empfangsbedingungen möglichst angleichen (Band/Frequenz, Zeitpunkt, Antenne, Signalbedingungen, Modus und UTC-Zeit) und dann die gesamte Empfangskette untersuchen: Audioquelle/-pegel und AGC, Abtastrate/Filterung, FFT/Frequenzauflösung, Synchronisation und Kandidatensuche, Zeit-/Frequenzfenster, Decoder-Schwellen/LDPC sowie CPU-/Task-Zeit und verlorene Samples. Mehr angezeigte Decodes können sowohl von Empfindlichkeit/Algorithmen als auch von Empfangsbedingungen oder Anzeige-/Filterregeln abhängen.
 - Ziel ist nicht, blind Werte zu lockern oder den stabilen FT8-Decoder umzuschreiben. Erst Quellvergleich und Messdaten; anschließend mögliche Verbesserungen isoliert testen. Bestehende FT8/FT4-Funktion muss erhalten bleiben.
 - **Status:** Repository-Link und Modulübersicht dokumentiert; noch kein Decoder-Port, keine FT8-Änderung und kein Build-/Gerätetest aus dieser Referenz erfolgt.
+
+
+## Amberwave decoder source snapshot archived locally (2026-12-08)
+
+- Created an offline, decoder-focused source snapshot under `reference/amberwave/` on `development`, copied from upstream `hoanb1/amberwave` branch `main` on 2026-12-08.
+- Archived upstream `LICENSE` and `README.md`, CW decoder, RTTY decoder, SSTV receive/decoder/auto-detect modules, WEFAX decoder/receive modules, NAVTEX decoder, FT8 support modules, and the FT8 library source subset with its own README and LICENSE.
+- `reference/amberwave/ARCHIVE_README.md` explains provenance, snapshot scope, and that this is a selected source snapshot rather than a complete repository mirror.
+- **Important:** all archived files are reference-only. Do not add them to the firmware build, include paths, or Makefile. Do not edit the snapshot in place. Any port must be implemented separately after dependency, hardware/audio-path, and license review. Upstream remains authoritative.
+- Next work order remains: finish CW Academy first; then inspect CW, RTTY, SSTV, WEFAX, NAVTEX and other decoder paths. After that, compare FT8 receive performance under controlled identical conditions.
+- **FT8 issue to investigate:** the user's current FT8 works, but competing firmware/device demonstrations appear to populate the decode list faster / decode more stations. No cause has been established; compare signal chain, sampling/audio level, AGC, FFT, synchronization/search windows, decoder thresholds/LDPC, scheduling and dropped samples before making isolated changes.

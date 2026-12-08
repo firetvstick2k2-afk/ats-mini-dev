@@ -2150,3 +2150,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Wichtig zur Originaltreue:** Im r0.13-Original schaltet Long Press im Waterfall/Monitor zwischen Pause und Live um; es gibt dort keinen separaten 2-s-Long-Press zum Verlassen dieser Ansichten. Der zusätzliche kurze Klick bei pausiertem Monitor ist die ATS-Mini-Ergänzung für ein sicheres Beenden ohne Ausschalten.
 - Commits: `7be0dea8`, `a2bfe696`, `2c99d564`.
 - Noch kein Build und kein erneuter Gerätetest bestätigt.
+
+
+### RF-Waterfall – enger Testbereich als erster Praxistest (2026-12-08)
+- Auf Wunsch des Nutzers wurde der Standard-Sweep für AM/SSB vorläufig auf **50 kHz Gesamtbreite** gesetzt (25 kHz oberhalb und unterhalb der aktuellen Mittenfrequenz, soweit die Bandgrenzen es zulassen).
+- Die AM/SSB-Span-Auswahl lautet nun 25/50/100 kHz; Standard ist 50 kHz. Die FM-Spannen bleiben 1/2/4 MHz und sind unverändert.
+- Fehlerursache der bisherigen zu breiten Anzeige: sampleCount wurde trotz gewünschter Span aus der gesamten Bandbreite berechnet. Es wird jetzt aus der gewählten Span berechnet. Bei 50 kHz AM/SSB entstehen damit 51 Messpunkte im 1-kHz-Abstand statt eines über die ganze Bandbreite verteilten Sweeps.
+- Damit sollte der Wasserfall deutlich schneller eine Zeile aufbauen und der Cursor in 1-kHz-Schritten durch den engeren Bereich laufen. Die Sweep-Geschwindigkeit hängt weiterhin von den Tune-/Settling-Zeiten der Hardware ab.
+- Die manuelle Eingabe von Start-/Endfrequenz ist ausdrücklich noch nicht enthalten; diese folgt erst, wenn der Nutzer den schmalen Bereich am Gerät beurteilt.
+- **Status:** Quelländerung auf development, noch kein Build oder Gerätetest nach dieser Änderung. Erst Build und Live-Test bestätigen tatsächliche Geschwindigkeit und Messqualität.
+- Commits: 38f6e1d0 (50-kHz-Fenster und korrekte Sampleanzahl), f3ad9039 (Sweep-Initializer beibehalten).

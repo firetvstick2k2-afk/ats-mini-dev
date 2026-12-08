@@ -1054,6 +1054,13 @@ void loop()
         currentCmd = CMD_NONE;
       needRedraw = true;
     }
+    else if(pb1st.isLongPressed && currentCmd == CMD_RF_MONITOR && !decoderMenuLongPressHandled)
+    {
+      decoderMenuLongPressHandled = true;
+      rfMonitorClick(false);
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+    }
     else if(pb1st.isLongPressed && currentCmd == CMD_FTX_DECODER && !decoderMenuLongPressHandled)
     {
       decoderMenuLongPressHandled = true;

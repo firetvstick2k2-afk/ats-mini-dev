@@ -736,7 +736,7 @@ void loop()
   if(currentCmd == CMD_RF_MONITOR && pb1st.isLongPressed && !decoderMenuLongPressHandled)
   {
     decoderMenuLongPressHandled = true;
-    rfMonitorClose();
+    rfMonitorClick(false);
     pb1st.wasClicked = pb1st.wasShortPressed = false;
     needRedraw = true;
     elapsedSleep = elapsedCommand = currentTime = millis();

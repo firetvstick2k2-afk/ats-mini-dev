@@ -172,13 +172,10 @@ bool rfMonitorTick(uint32_t now)
         if(elapsed < settle) return false;
         rx.getStatus(0, 0);
         const bool valid = rx.getTuneCompleteTriggered();
-        if(!valid && elapsed < 500) return false;
+        if(!valid && elapsed < 140) return false;
         uint8_t strength = RF_EMPTY;
-        if(valid)
-        {
-          rx.getCurrentReceivedSignalQuality();
-          strength = rx.getCurrentRSSI();
-        }
+        rx.getCurrentReceivedSignalQuality();
+        strength = rx.getCurrentRSSI();
         if(selectedTool == RF_MONITOR_WATERFALL) sweepValues[sampleIndex] = strength;
         else
         {

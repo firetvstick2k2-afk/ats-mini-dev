@@ -15,6 +15,7 @@
 #include "AllBandSpectrum.h"
 #include "Phys1csGraphics.h"
 #include "RfMonitor.h"
+#include "MorseRemote.h"
 
 // Quick Menu state is kept separate from the radio command state so the
 // selected radio layout remains visible behind the centered overlay.
@@ -875,6 +876,12 @@ void drawScreen()
   if(currentCmd == CMD_RF_MONITOR)
   {
     rfMonitorDraw();
+    return;
+  }
+
+  if(currentCmd == CMD_MORSE_REMOTE)
+  {
+    morseRemoteDraw();
     return;
   }
 

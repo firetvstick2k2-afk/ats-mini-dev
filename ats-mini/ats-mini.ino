@@ -33,6 +33,7 @@
 #include "src/radio/BandOpeningService.h"
 #include "StationLogoClient.h"
 #include "RfMonitor.h"
+#include "MorseRemote.h"
 
 
 // SI473/5 and UI
@@ -903,6 +904,14 @@ void loop()
   if(currentCmd == CMD_RF_MONITOR && rfMonitorTick(currentTime))
     needRedraw = true;
 
+  if(currentCmd == CMD_MORSE_REMOTE)
+  {
+    morseRemoteInput(pb1st.isPressed, currentTime);
+    pb1st.wasClicked = pb1st.wasShortPressed = pb1st.isLongPressed = false;
+    encCount = encCountAccel = 0;
+    if(morseRemoteTick(currentTime)) needRedraw = true;
+  }
+
   if(currentCmd == CMD_RF_MONITOR && encCount)
   {
     rfMonitorRotate(encCount);
@@ -1279,7 +1288,7 @@ void loop()
 
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
     {
       currentCmd = CMD_NONE;
       needRedraw = true;
@@ -1360,7 +1369,7 @@ void loop()
     drawScreen();
     // The RF-Monitor owns the full sprite while its plots are visible.
     // Keep the Eco-Waterfall frame from being painted over that screen.
-    if(currentCmd != CMD_RF_MONITOR)
+    if(currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
       drawEcoWaterfallStatic(spr);
   }
 

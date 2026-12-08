@@ -17,6 +17,8 @@
 #include "PageUpdate.h"
 #include "PagePatches.h"
 #include "AllBandWebScanner.h"
+#include "MorseRemote.h"
+#include "PageMorseRemote.h"
 #include <new>
 
 #include <WiFi.h>
@@ -825,6 +827,27 @@ static void webInit()
 
   server.on("/patches", HTTP_GET, webPatchesPage);
   server.on("/patches", HTTP_POST, webPatchesComplete, webUploadPatch);
+
+  // CW Academy: browser owns lessons/audio/scoring; ATS Mini only reports paddle timings.
+  server.on("/morse", HTTP_GET, [] (AsyncWebServerRequest *request) {
+    if(!webIsAuthenticated(request)) return request->requestAuthentication();
+    request->send_P(200, "text/html", pageMorseRemote);
+  });
+  server.on("/morse/paddle.json", HTTP_GET, [] (AsyncWebServerRequest *request) {
+    if(!webIsAuthenticated(request)) return request->requestAuthentication();
+    morseRemoteWebPoll();
+    uint16_t duration = 0;
+    const bool available = morseRemoteTakePaddleEvent(duration);
+    String json = String("{\\"connected\\":true,\\"event\\":") + (available ? String(duration) : String(0)) + "}";
+    AsyncWebServerResponse *response = request->beginResponse(200, "application/json", json);
+    response->addHeader("Cache-Control", "no-store");
+    request->send(response);
+  });
+  server.on("/morse/exit", HTTP_POST, [] (AsyncWebServerRequest *request) {
+    if(!webIsAuthenticated(request)) return request->requestAuthentication();
+    morseRemoteRequestClose();
+    request->send(200, "text/plain", "CW Trainer closed");
+  });
 
   // Start web server
   server.begin();

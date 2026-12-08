@@ -22,12 +22,12 @@ static bool rawTuned = false;
 static bool waiting = false;
 static bool scanning = false;
 static uint32_t nextPass = 0;
-static uint8_t spanIndex = 2;
+static uint8_t spanIndex = 1;
 struct RfSweepSpeed { const char *name; uint8_t points, fmDelay, amDelay; };
 static const RfSweepSpeed rfSweepSpeeds[] = {
   {"Detail",120,60,80}, {"Balanced",80,40,55}, {"Fast",40,25,35}, {"Turbo",20,10,15}
 };
-static uint8_t sweepSpeed = 0, scanSetting = 0, pendingSpeed = 0, pendingSpan = 2;
+static uint8_t sweepSpeed = 0, scanSetting = 0, pendingSpeed = 0, pendingSpan = 1;
 static RfMonitorTool selectedTool = RF_MONITOR_WATERFALL;
 static uint8_t *image = nullptr;
 static RfHistoryPoint *history = nullptr;
@@ -87,13 +87,17 @@ static void calculateBounds()
   const uint32_t high = band->maximumFreq;
   const uint32_t unit = currentMode == FM ? 10 : 1;
   static const uint32_t fmSpans[] = {1000, 2000, 4000};
-  static const uint32_t amSpans[] = {100, 200, 400};
+  // Narrow shortwave windows make each displayed sample useful for fine tuning.
+  static const uint32_t amSpans[] = {25, 50, 100};
   const uint32_t span = (currentMode == FM ? fmSpans : amSpans)[spanIndex];
   const uint16_t points = std::min<int>(rfSweepSpeeds[sweepSpeed].points,
     selectedTool == RF_MONITOR_BAND ? RF_HEIGHT : 120);
   const uint32_t desired = std::min(span, high - low);
   sweepStep = std::max(unit, ((desired + (points - 1) * unit - 1) / ((points - 1) * unit)) * unit);
-  sampleCount = std::min<uint32_t>(points, (high - low) / sweepStep + 1);
+  // Limit the sample count to the requested window, not the entire radio band.
+  // For the 50 kHz default in AM/SSB this gives 51 samples at 1 kHz spacing.
+  sampleCount = std::min<uint32_t>(points, desired / sweepStep + 1);
+  sampleCount = std::max<uint16_t>(2, sampleCount);
   const uint32_t actual = (sampleCount - 1) * sweepStep;
   int64_t first = int64_t(currentFrequency) - actual / 2;
   first = std::max(int64_t(low), std::min(first, int64_t(high) - actual));
@@ -101,19 +105,6 @@ static void calculateBounds()
   if(startFreq + actual > high) startFreq -= unit;
   endFreq = startFreq + actual;
   cursorFrequency = currentFrequency;
-}
-
-static void beginSweep()
-{
-  passStarted = millis();
-  sampleIndex = 0;
-  scanning = true;
-  waiting = false;
-  memset(sweepValues, RF_EMPTY, sizeof(sweepValues));
-  if(!rawTuned) muteOn(MUTE_TEMP, true);
-  rawTuned = true;
-  rx.setMaxDelaySetFrequency(0);
-  if(isSSB()) rx.setSSBBfo(0);
 }
 
 void rfMonitorOpen(RfMonitorTool requested)
@@ -387,7 +378,7 @@ void rfMonitorDraw()
       std::min<int>(rfSweepSpeeds[pendingSpeed].points, selectedTool == RF_MONITOR_BAND ? RF_HEIGHT : 120));
     rfText(label, 15, 101, TH.funit_text);
     snprintf(label, sizeof(label), "%c Span: %u kHz", scanSetting == 2 ? '>' : ' ',
-      (currentMode == FM ? 1000 : 100) << pendingSpan);
+      (currentMode == FM ? 1000 : 25) << pendingSpan);
     rfText(label, 15, 121, TH.funit_text);
     rfText("Turn: change  Click: field  Hold: apply", 8, 156, TH.funit_text);
   }

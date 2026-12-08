@@ -2191,3 +2191,22 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Static checks performed: embedded browser JavaScript parses successfully; all three programme menus were fetched and compared for matching item order and routing.
 - **Not yet performed:** firmware compilation, CI build, flash or physical ATS Mini / phone test. The browser paddle timing threshold and screen status must be validated on the device. Treat this as an initial integration slice, not a finished trainer.
 - Next validation priorities: compile on the supported ATS Mini target; test `/morse` from both AP and STA network modes; confirm connection heartbeat, paddle event timing and browser audio on phone/PC; then tune dot/dash classification and expand course content (words, callsigns, Q-codes, mixed radio messages and persistent progress/log export) based on device testing.
+
+
+## Amberwave – wichtige ATS-Mini-Decoder-Referenz und spätere Empfangsprüfung (2026-12-08)
+
+- **Vom Nutzer ausdrücklich als wichtige Referenz markiert; unbedingt für die weitere Decoder-Arbeit aufbewahren:** https://github.com/hoanb1/amberwave
+- Projektbeschreibung: Amberwave ist eine ATS-Mini-basierte Firmware für ESP32-S3/ESP32 mit SI4732. Das öffentliche Repository steht unter MIT-Lizenz (Lizenztext vor jeder Übernahme weiterhin konkret prüfen).
+- Erste Quellbaumprüfung auf `main` bestätigt eigenständige Module für:
+  - CW: `ats-mini/CwDecoder.cpp/.h`
+  - RTTY: `ats-mini/RttyDecoder.cpp/.h`
+  - SSTV: `ats-mini/SstvDecoder.cpp/.h`, `SstvRx.cpp/.h`, `SstvAuto.cpp/.h`
+  - Wetterfax/WEFAX: `ats-mini/WefaxDecoder.cpp/.h`, `WefaxRx.cpp/.h`
+  - NAVTEX: `ats-mini/NavtexDecoder.cpp/.h`
+  - FT8: `ats-mini/Ft8Map.cpp/.h`, `Ft8Sync.cpp/.h`, `Ft8Tx.cpp/.h` sowie `libraries/ft8_lib/`
+- Der Nutzer hat im Video insbesondere Wetterfax in Aktion gesehen. Die WEFAX-Quelldateien sind tatsächlich im Repository vorhanden; das beweist noch nicht, dass die Funktionen ohne Anpassung auf unserem ATS-Mini-Ziel laufen.
+- **Arbeitsreihenfolge des Nutzers:** CW Academy / CW Trainer zuerst fertigstellen. Danach Amberwave als technische Referenz gezielt untersuchen, insbesondere CW, RTTY, SSTV, Wetterfax/WEFAX und NAVTEX sowie die übrigen Decoder.
+- **FT8-Empfangsbeobachtung des Nutzers:** Unser FT8 funktioniert grundsätzlich gut, aber bei anderen Geräten/Firmwares füllt sich die Decode-Anzeige deutlich schneller bzw. es scheinen mehr Stationen decodiert zu werden. Das ist als konkrete spätere Analyseaufgabe festgehalten, nicht als bereits diagnostizierter Fehler.
+- Nach Abschluss des CW Trainers FT8-Empfangsleistung systematisch mit Amberwave und ggf. weiteren ATS-Mini-Implementierungen vergleichen. Vor Änderungen zuerst dieselben Empfangsbedingungen möglichst angleichen (Band/Frequenz, Zeitpunkt, Antenne, Signalbedingungen, Modus und UTC-Zeit) und dann die gesamte Empfangskette untersuchen: Audioquelle/-pegel und AGC, Abtastrate/Filterung, FFT/Frequenzauflösung, Synchronisation und Kandidatensuche, Zeit-/Frequenzfenster, Decoder-Schwellen/LDPC sowie CPU-/Task-Zeit und verlorene Samples. Mehr angezeigte Decodes können sowohl von Empfindlichkeit/Algorithmen als auch von Empfangsbedingungen oder Anzeige-/Filterregeln abhängen.
+- Ziel ist nicht, blind Werte zu lockern oder den stabilen FT8-Decoder umzuschreiben. Erst Quellvergleich und Messdaten; anschließend mögliche Verbesserungen isoliert testen. Bestehende FT8/FT4-Funktion muss erhalten bleiben.
+- **Status:** Repository-Link und Modulübersicht dokumentiert; noch kein Decoder-Port, keine FT8-Änderung und kein Build-/Gerätetest aus dieser Referenz erfolgt.

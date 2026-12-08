@@ -88,14 +88,6 @@ bool morseRemoteTick(uint32_t now)
   return changed;
 }
 
-static void morseText(const char *value, int x, int y, uint16_t color, const lgfx::IFont *font)
-{
-  spr.setTextDatum(TL_DATUM);
-  spr.setFont(font);
-  spr.setTextColor(color, TFT_BLACK);
-  spr.drawString(value, x, y);
-}
-
 void morseRemoteDraw()
 {
   const bool connected = webSeenAt && (millis() - webSeenAt < 2500);
@@ -103,14 +95,14 @@ void morseRemoteDraw()
   spr.fillSprite(TFT_BLACK);
   spr.drawRoundRect(7, 7, spr.width()-14, spr.height()-14, 8, cyan);
   spr.drawFastHLine(16, 37, spr.width()-32, blue);
-  morseText("CW TRAINER", 17, 15, cyan, &lgfx::fonts::Font2);
-  morseText("WEB TRAINING CONTROL", 17, 47, muted, &lgfx::fonts::Font0);
+  spr.setTextDatum(TL_DATUM); spr.setFont(&lgfx::fonts::Font2); spr.setTextColor(cyan, TFT_BLACK); spr.drawString("CW TRAINER", 17, 15);
+  spr.setFont(&lgfx::fonts::Font0); spr.setTextColor(muted, TFT_BLACK); spr.drawString("WEB TRAINING CONTROL", 17, 47);
   spr.fillRoundRect(17, 69, spr.width()-34, 39, 5, connected ? 0x0320 : 0x2104);
-  morseText(connected ? "WEB COCKPIT CONNECTED" : "PLEASE CONNECT TO WEBSITE", 27, 80, connected ? green : 0xFFE0, &lgfx::fonts::Font0);
-  morseText("Open on phone or PC:", 17, 119, muted, &lgfx::fonts::Font0);
+  spr.setTextColor(connected ? green : 0xFFE0, connected ? 0x0320 : 0x2104); spr.drawString(connected ? "WEB COCKPIT CONNECTED" : "PLEASE CONNECT TO WEBSITE", 27, 80);
+  spr.setTextColor(muted, TFT_BLACK); spr.drawString("Open on phone or PC:", 17, 119);
   String ip = WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() :
               WiFi.getMode() == WIFI_AP || WiFi.getMode() == WIFI_AP_STA ? WiFi.softAPIP().toString() : String("mini-os.local");
-  morseText((ip + "/morse").c_str(), 17, 136, cyan, &lgfx::fonts::Font2);
-  morseText(connected ? "Encoder button = Morse paddle" : "Keep this screen open during training", 17, 164, muted, &lgfx::fonts::Font0);
+  spr.setFont(&lgfx::fonts::Font2); spr.setTextColor(cyan, TFT_BLACK); spr.drawString((ip + "/morse").c_str(), 17, 136);
+  spr.setFont(&lgfx::fonts::Font0); spr.setTextColor(muted, TFT_BLACK); spr.drawString(connected ? "Encoder button = Morse paddle" : "Keep this screen open during training", 17, 164);
   spr.pushSprite(0, 0);
 }

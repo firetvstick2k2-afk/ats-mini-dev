@@ -271,7 +271,7 @@ bool rfMonitorClick(bool shortPress)
       if(paused) { closeInternal(true); return true; }
       historyHead = historyCount = 0; lastSample = millis();
     }
-    else paused = !paused;
+    else closeInternal(true);
     return true;
   }
   if(shortPress)
@@ -298,24 +298,11 @@ bool rfMonitorClick(bool shortPress)
     }
     return true;
   }
+  // In the settings overlay, long press selects the next field. In every live view,
+  // long press exits cleanly and restores the normal receiver state.
   if(scanSetting) { scanSetting = scanSetting == 1 ? 2 : 1; return true; }
-  {
-    paused = !paused;
-    if(paused)
-    {
-      waiting = false;
-      restoreReceiver();
-      if(selectedTool != RF_MONITOR_HISTORY)
-      {
-        rx.setFrequency(cursorFrequency);
-        currentFrequency = rx.getFrequency();
-        if(isSSB()) rx.setSSBBfo(currentBFO);
-        getCurrentBand()->currentFreq = currentFrequency + currentBFO / 1000;
-      }
-    }
-    else if(selectedTool != RF_MONITOR_HISTORY) beginSweep();
-    return true;
-  }
+  closeInternal(true);
+  return true;
 }
 
 static uint16_t rfSignalColor(uint8_t value)
@@ -393,7 +380,7 @@ void rfMonitorDraw()
     snprintf(label, sizeof(label), "%c Span: %u kHz", scanSetting == 2 ? '>' : ' ',
       (currentMode == FM ? 1000 : 25) << pendingSpan);
     rfText(label, 15, 121, TH.funit_text);
-    rfText("Turn: change  Click: field  Hold: apply", 8, 156, TH.funit_text);
+    rfText("Turn: change  Click: apply  Hold: next field", 8, 156, TH.funit_text);
   }
   else
   {
@@ -403,8 +390,8 @@ void rfMonitorDraw()
     rfText(label, 10, 134, TH.text_muted);
     formatFrequency(label, sizeof(label), cursorFrequency);
     rfText(label, 198, 134, TH.freq_text);
-    rfText(paused ? "Turn: fine tune  Click: scan  Hold: settings" :
-      "Turn: cursor  Click: tune  Hold: settings", 8, 156, TH.funit_text);
+    rfText(paused ? "Turn: fine tune  Click: settings  Hold: exit" :
+      "Turn: cursor  Click: settings  Hold: exit", 8, 156, TH.funit_text);
   }
   spr.drawFastHLine(8, 149, 304, TH.box_border);
   spr.pushSprite(0, 0);

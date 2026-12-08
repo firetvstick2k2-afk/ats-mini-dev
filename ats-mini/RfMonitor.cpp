@@ -107,6 +107,19 @@ static void calculateBounds()
   cursorFrequency = currentFrequency;
 }
 
+static void beginSweep()
+{
+  passStarted = millis();
+  sampleIndex = 0;
+  scanning = true;
+  waiting = false;
+  memset(sweepValues, RF_EMPTY, sizeof(sweepValues));
+  if(!rawTuned) muteOn(MUTE_TEMP, true);
+  rawTuned = true;
+  rx.setMaxDelaySetFrequency(0);
+  if(isSSB()) rx.setSSBBfo(0);
+}
+
 void rfMonitorOpen(RfMonitorTool requested)
 {
   if(active) closeInternal(true);

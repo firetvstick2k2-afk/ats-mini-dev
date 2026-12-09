@@ -6,8 +6,8 @@ extern "C"
 {
 #endif
 
-#include "../ft8/decode.h"
-#include "../fft/kiss_fftr.h"
+#include <ft8/decode.h>
+#include <fft/kiss_fftr.h>
 
 /// Configuration options for FT4/FT8 monitor
 typedef struct
@@ -32,9 +32,11 @@ typedef struct
     int nfft;            ///< FFT size
     float fft_norm;      ///< FFT normalization factor
     float* window;       ///< Window function for STFT analysis (nfft samples)
-    float* last_frame;   ///< Current STFT analysis frame (nfft samples)
-    kiss_fft_scalar* timedata; ///< Reusable FFT input buffer (kept off the sampler task stack)
-    kiss_fft_cpx* freqdata;     ///< Reusable FFT output buffer (kept off the sampler task stack)
+    float* last_frame;   ///< OSR scratch (nfft + 2 floats)
+    float* aux_bins;     ///< freq_osr=2 scratch (2 * num_bins floats)
+    uint32_t* half_buf;  ///< time_osr=2: 3 half-blocks of float bits (IRAM on ESP32)
+    int half_idx;        ///< which half of half_buf holds the previous block's second half
+    uint8_t* row_db8;    ///< WF_NIBBLE: latest block's unquantized magnitudes (0.5 dB units, 2*dB+240), for displays
     ftx_waterfall_t wf;  ///< Waterfall object
     float max_mag;       ///< Maximum detected magnitude (debug stats)
 
@@ -50,8 +52,15 @@ typedef struct
 
 void monitor_init(monitor_t* me, const monitor_config_t* cfg);
 void monitor_reset(monitor_t* me);
+// frame is overwritten: the FFT runs in place, so it must hold block_size + 2 floats
 void monitor_process(monitor_t* me, const float* frame);
 void monitor_free(monitor_t* me);
+#if WF_NIBBLE
+/// Quantize one row of 8-bit magnitudes (0.5 dB units) into nibble sub-plane `sub` of `block`
+void monitor_store_row(ftx_waterfall_t* wf, int block, int sub, const uint8_t* db8, int keep_other);
+/// 8-bit display level (0.5 dB units, noise floor ~100) of sub-plane 0 at (block, bin)
+int monitor_row_level(const ftx_waterfall_t* wf, int block, int bin);
+#endif
 
 #ifdef WATERFALL_USE_PHASE
 void monitor_resynth(const monitor_t* me, const candidate_t* candidate, float* signal);

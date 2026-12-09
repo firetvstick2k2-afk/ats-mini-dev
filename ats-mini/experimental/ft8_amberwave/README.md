@@ -1,28 +1,46 @@
-# Experimental FT8 decoder — Amberwave research copy
+# Experimental FT8 decoder — faithful Amberwave source copy
 
-This directory is an isolated research copy. The production decoder under
-`ats-mini/src/ftx/ft8_lib/` is the protected reference implementation and
-must not be edited as part of this experiment.
+This directory is an isolated research and integration copy. The production
+decoder under `ats-mini/src/ftx/` is the protected baseline and must not be
+edited as part of this experiment.
 
-## Contents
+## Source provenance
 
-- The supporting `common/` and `fft/` files are copied from the current ATS MINI
-  FT8 library as a starting point.
-- The files under `ft8/` are copied from
+- `ft8/`: copied byte-for-byte from
   `reference/amberwave/libraries/ft8_lib/src/ft8/`.
-- This snapshot is intentionally outside PlatformIO's normal `src/` tree and
-  is not linked into the firmware yet.
+- `common/monitor.c` and `common/monitor.h`: copied from the Amberwave
+  upstream repository, including its `WF_NIBBLE` waterfall implementation
+  and ESP32 memory-allocation helpers.
+- `fft/`: Amberwave's modified KISS FFT implementation, including the
+  generated `kiss_fft960_tables.h` used for the 960-point real FFT.
+- The unchanged supporting files and license notices are retained alongside
+  the copy. Upstream Amberwave source: https://github.com/hoanb1/amberwave
+- Amberwave FT8 library notes are archived in
+  `reference/amberwave/libraries/ft8_lib/README.md`.
 
-## Important integration constraints
+## Important integration state
 
-Amberwave's FT8 sources are not a drop-in replacement for the current decoder.
-They introduce a nibble-packed waterfall layout (`WF_NIBBLE`), ESP32-specific
-byte access helpers, an external `g_ft8_dspFrame` scratch buffer, additional
-AP-decoding APIs/status fields, and modified LDPC internals. These must be
-adapted and namespaced in this experimental copy before it can be compiled
-alongside the original decoder.
+This is a faithful source snapshot, **not yet the compiled second decoder**.
+It is intentionally outside the production `src/ftx/` source glob. The next
+integration stage must give every C/C++ symbol, global, state object and scratch
+buffer a separate experimental identity before compiling both decoders into
+one firmware. In particular, Amberwave's `g_ft8_dspFrame`, `ftx_*` APIs,
+waterfall representation and FFT symbols must not collide with the baseline.
 
-## Non-negotiable safety rule
+## Comparison rules
 
-Do not modify the production FT8 files in `ats-mini/src/ftx/ft8_lib/`.
-The experimental decoder must use separate symbols, state, and buffers.
+1. Keep `ats-mini/src/ftx/` unchanged.
+2. Preserve Amberwave optimizations as-is wherever the ATS-MINI ESP32-S3
+   target permits.
+3. Make only required ATS-MINI interface, memory and namespacing adaptations;
+   record each one explicitly.
+4. Do not mix in additional local algorithm optimizations before the first
+   A/B comparison.
+5. Compile and test the experimental path independently before adding a menu
+   selector or running both decoders against the same captured audio.
+
+## License
+
+The Amberwave FT8 library is MIT licensed; KISS FFT carries its own BSD
+license notices. Retain all notices in this experimental copy and re-check
+the upstream license files before redistribution.

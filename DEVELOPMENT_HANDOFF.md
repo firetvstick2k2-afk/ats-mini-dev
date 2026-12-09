@@ -2304,3 +2304,14 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Jede angezeigte Nachricht ist zusätzlich mit `A:` oder `B:` gekennzeichnet.
 - **Änderungsumfang seit dem A/B-Diagnose-Commit:** nur `FtxDecoderService.h/.cpp`, `FtxUi.cpp` und `DEVELOPMENT_HANDOFF.md`. Keine Änderungen an `FtxDecoder.cpp/.h`, `ExperimentalFtxDecoder.cpp/.h`, der FT8-Bibliothek oder Audio-Capture-Dateien.
 - **Buildstatus:** weiterhin nicht gebaut. Für den aktuellen Commit wurde kein automatischer Push-Run gefunden; in der verfügbaren GitHub-Verbindung ist keine Workflow-Dispatch-Aktion vorhanden. Bitte den vorhandenen manuellen Firmware-Workflow in GitHub starten.
+
+
+## FT8 A/B rollback and Amberwave UI restoration plan (2026-12-09)
+
+- User approved restoring `ats-mini/src/ftx/FtxUi.cpp` to its exact pre-A/B state from commit `578435d2f3924bdf605851ffeb716b9adc985efc`. This was done; current blob SHA is `908b70a911548314ffd85d7e64bac8e5958030e0`. Do not modify `FtxUi.cpp` again without explicit permission.
+- Removed the A/B comparison implementation from `FtxDecoderService.h/.cpp` by restoring their pre-A/B versions from the same stable commit. Original and Amberwave/Experimental remain separately selectable; the original decoder implementation and its library were not changed.
+- Decoder menu labels now identify the two choices as `FT8 ORIGINAL` and `FT8 WATERFALL` (Amberwave) in German, English and Italian. Menu routing sends Original to `FtxEngine::Original` and Waterfall to `FtxEngine::Experimental`.
+- Amberwave source reference checked: `https://github.com/hoanb1/amberwave`. Its native FT8 UI is implemented in the large `ats-mini/Layout-FT8.cpp/.h` subsystem. The source defines SPLIT, WATERFALL, LOG and MAP views; it also includes dedicated ADC/resampling, FFT/STFT, waterfall history and decoded-traffic presentation. This is a separate integrated UI subsystem, not a small skin that can safely be copied into our existing `FtxUi.cpp`.
+- **Not yet ported:** Amberwave's complete native FT8 layout/waterfall has not yet been integrated into our firmware. The current menu label is prepared, but the Amberwave UI port requires a separate, isolated design that does not alter `FtxUi.cpp` or the Original decoder. Do not claim the original Amberwave layout is already active.
+- The user also requested a comprehensive set of country flags for the Original FT8 decode list; this remains a separate follow-up task and must not affect decoder logic.
+- No firmware build, flash or device validation has been performed after this rollback.

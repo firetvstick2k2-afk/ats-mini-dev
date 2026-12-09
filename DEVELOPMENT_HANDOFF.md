@@ -2345,3 +2345,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Protected source:** `ats-mini/src/ftx/FtxUi.cpp` was not changed; its current blob SHA remains `908b70a911548314ffd85d7e64bac8e5958030e0`. The original decoder and FT8 library remain untouched.
 - **Important remaining integration decision:** the current protected Original decoder source still contains its historical automatic volume-50 boost and restores its previous value on exit. Therefore the single-global-volume behavior is implemented in the Amberwave menu, but is not yet unified across the protected Original decoder until the user explicitly authorizes changing that protected file or a separate shared volume-control design is approved.
 - **Validation:** source edits only. No firmware compilation, GitHub Actions run, flash or device test has been performed. The user starts the manual firmware workflow. Verify the preview rollback/commit path, band-memory behavior, speaker release, and persistent volume on device.
+
+
+## Shared receiver volume – Original FT8 and Amberwave (2026-12-09)
+
+- User explicitly authorized removing the automatic Volume 50 boost from the Original FT8/FT4 decoder. In `ats-mini/src/ftx/FtxUi.cpp`, removed the entry-time raise to 50 and removed exit-time restoration of the pre-decoder volume. The Original decoder now starts with the current shared system receiver volume and leaves any user adjustment in place when exiting.
+- The Original decoder's own volume menu now requests `prefsRequestSave(SAVE_SETTINGS)` after a volume change, matching the Amberwave control. Both decoder menus therefore edit the same global `volume` value and persist it through the existing settings mechanism.
+- Decoder-local Speaker ON/OFF remains separate: the Original decoder retains its own temporary speaker mute behavior and releases/restores it on exit; Amberwave has its independent local speaker mute. Speaker state is not made a global setting.
+- **Original source updated with explicit user approval:** `ats-mini/src/ftx/FtxUi.cpp` new blob SHA `729b770a1b4f4534591bf59862e18cc99ab18b15`. Prior protected SHA was `908b70a911548314ffd85d7e64bac8e5958030e0`.
+- **Validation:** source-only commits. No firmware compile, Actions run, flash or device test has been performed. Check persistence after reboot and confirm both decoder menus reflect the same receiver volume. User normally starts the manual firmware workflow.

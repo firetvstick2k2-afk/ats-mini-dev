@@ -660,6 +660,223 @@ void drawFlag(const char* country, int x, int y)
     spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+11,y+7,3,0xFFE0);
   } else if(!strcmp(country,"SM")) {
     spr.fillRect(x+1,y+1,20,6,white); spr.fillRect(x+1,y+7,20,6,0xD69A);
+  } else if(!strcmp(country,"AT")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,red);
+  } else if(!strcmp(country,"PL")) {
+    spr.fillRect(x+1,y+1,20,6,white); spr.fillRect(x+1,y+7,20,6,red);
+  } else if(!strcmp(country,"DK")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+6,y+1,2,12,white); spr.fillRect(x+1,y+6,20,2,white);
+  } else if(!strcmp(country,"NO")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+6,y+1,4,12,white); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+7,y+1,2,12,blue); spr.fillRect(x+1,y+6,20,2,blue);
+  } else if(!strcmp(country,"FI")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillRect(x+6,y+1,3,12,blue); spr.fillRect(x+1,y+6,20,3,blue);
+  } else if(!strcmp(country,"SE")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+6,y+1,2,12,0xFFE0); spr.fillRect(x+1,y+6,20,2,0xFFE0);
+  } else if(!strcmp(country,"CZ")) {
+    spr.fillRect(x+1,y+1,20,6,white); spr.fillRect(x+1,y+7,20,6,red); spr.fillTriangle(x+1,y+1,x+12,y+7,x+1,y+13,blue);
+  } else if(!strcmp(country,"SK")) {
+    spr.fillRect(x+1,y+1,20,4,white); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,4,red); spr.fillRect(x+4,y+4,4,6,red); spr.drawRect(x+4,y+4,4,6,white);
+  } else if(!strcmp(country,"IS")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+6,y+1,4,12,white); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+7,y+1,2,12,red); spr.fillRect(x+1,y+6,20,2,red);
+  } else if(!strcmp(country,"CY")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillCircle(x+11,y+7,3,0xDDA0); spr.drawLine(x+8,y+9,x+14,y+5,green);
+  } else if(!strcmp(country,"MT")) {
+    spr.fillRect(x+1,y+1,10,12,white); spr.fillRect(x+11,y+1,10,12,red); spr.drawRect(x+3,y+3,3,3,0x7BEF);
+  } else if(!strcmp(country,"GE")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillRect(x+10,y+1,2,12,red); spr.fillRect(x+1,y+6,20,2,red); spr.fillRect(x+4,y+3,1,3,red); spr.fillRect(x+16,y+8,1,3,red);
+  } else if(!strcmp(country,"AM")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,4,0xFD20);
+  } else if(!strcmp(country,"AZ")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,4,red); spr.fillRect(x+1,y+9,20,4,green); spr.fillCircle(x+11,y+7,2,white);
+  } else if(!strcmp(country,"KZ")) {
+    spr.fillRect(x+1,y+1,20,12,0x5DFF); spr.fillCircle(x+11,y+6,2,0xFFE0); spr.drawLine(x+11,y+2,x+11,y+11,0xFFE0);
+  } else if(!strcmp(country,"UZ")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,1,red); spr.fillRect(x+1,y+6,20,3,white); spr.fillRect(x+1,y+9,20,1,red); spr.fillRect(x+1,y+10,20,3,green);
+  } else if(!strcmp(country,"LK")) {
+    spr.fillRect(x+1,y+1,20,12,0xFFE0); spr.fillRect(x+3,y+2,16,10,0xA800); spr.fillRect(x+1,y+1,3,12,green);
+  } else if(!strcmp(country,"MM")) {
+    spr.fillRect(x+1,y+1,20,4,0xFFE0); spr.fillRect(x+1,y+5,20,4,green); spr.fillRect(x+1,y+9,20,4,red); spr.fillCircle(x+11,y+7,2,white);
+  } else if(!strcmp(country,"KH")) {
+    spr.fillRect(x+1,y+1,20,3,blue); spr.fillRect(x+1,y+4,20,6,red); spr.fillRect(x+1,y+10,20,3,blue); spr.fillRect(x+8,y+5,6,4,white);
+  } else if(!strcmp(country,"LA")) {
+    spr.fillRect(x+1,y+1,20,3,red); spr.fillRect(x+1,y+4,20,6,blue); spr.fillRect(x+1,y+10,20,3,red); spr.fillCircle(x+11,y+7,3,white);
+  } else if(!strcmp(country,"NP")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillTriangle(x+3,y+2,x+16,y+8,x+3,y+8,red); spr.fillTriangle(x+3,y+6,x+16,y+12,x+3,y+12,red); spr.fillCircle(x+6,y+5,1,white);
+  } else if(!strcmp(country,"BT")) {
+    spr.fillRect(x+1,y+1,20,12,0xFD20); spr.fillTriangle(x+1,y+1,x+21,y+1,x+1,y+13,0xFFE0); spr.drawCircle(x+13,y+7,2,white);
+  } else if(!strcmp(country,"BN")) {
+    spr.fillRect(x+1,y+1,20,12,0xFFE0); spr.drawLine(x+2,y+2,x+20,y+12,white); spr.drawLine(x+2,y+4,x+18,y+13,black); spr.fillRect(x+10,y+5,5,4,red);
+  } else if(!strcmp(country,"PG")) {
+    spr.fillRect(x+1,y+1,20,12,black); spr.fillTriangle(x+1,y+1,x+21,y+1,x+21,y+13,red); spr.fillCircle(x+6,y+4,1,white); spr.fillCircle(x+10,y+8,1,white); spr.fillCircle(x+5,y+10,1,white);
+  } else if(!strcmp(country,"SB")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillTriangle(x+1,y+1,x+21,y+1,x+1,y+13,green); spr.drawLine(x+1,y+1,x+21,y+13,0xFFE0); spr.fillCircle(x+5,y+4,1,white); spr.fillCircle(x+9,y+3,1,white);
+  } else if(!strcmp(country,"VU")) {
+    spr.fillRect(x+1,y+1,20,6,red); spr.fillRect(x+1,y+7,20,6,green); spr.fillTriangle(x+1,y+1,x+10,y+7,x+1,y+13,black); spr.fillRect(x+1,y+6,20,2,0xFFE0);
+  } else if(!strcmp(country,"WS")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+1,y+1,9,6,blue); spr.fillCircle(x+4,y+3,1,white); spr.fillCircle(x+7,y+5,1,white);
+  } else if(!strcmp(country,"TO")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+4,y+4,8,6,white); spr.fillRect(x+7,y+4,2,6,red); spr.fillRect(x+4,y+6,8,2,red);
+  } else if(!strcmp(country,"TV")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+1,8,6,white); spr.drawLine(x+1,y+1,x+9,y+7,red); spr.fillCircle(x+15,y+4,1,white); spr.fillCircle(x+18,y+8,1,white);
+  } else if(!strcmp(country,"KI")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+1,20,4,red); spr.drawLine(x+1,y+7,x+21,y+7,white); spr.drawLine(x+1,y+10,x+21,y+10,white); spr.fillCircle(x+16,y+4,2,0xFFE0);
+  } else if(!strcmp(country,"MH")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillTriangle(x+1,y+13,x+21,y+1,x+21,y+13,0xFD20); spr.fillTriangle(x+1,y+13,x+17,y+1,x+21,y+1,white);
+  } else if(!strcmp(country,"PW")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillCircle(x+12,y+7,4,0xFFE0);
+  } else if(!strcmp(country,"AO")) {
+    spr.fillRect(x+1,y+1,20,6,red); spr.fillRect(x+1,y+7,20,6,black); spr.fillCircle(x+11,y+7,2,0xFFE0);
+  } else if(!strcmp(country,"MZ")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,black); spr.fillRect(x+1,y+9,20,4,0xFFE0); spr.fillRect(x+1,y+1,4,12,red);
+  } else if(!strcmp(country,"NA")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillTriangle(x+1,y+1,x+21,y+1,x+1,y+13,green); spr.drawLine(x+1,y+1,x+21,y+13,red);
+  } else if(!strcmp(country,"BW")) {
+    spr.fillRect(x+1,y+1,20,12,0x7DFF); spr.fillRect(x+1,y+5,20,4,black); spr.fillRect(x+1,y+4,20,1,white); spr.fillRect(x+1,y+9,20,1,white);
+  } else if(!strcmp(country,"LS")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,green); spr.fillRect(x+9,y+6,4,2,black);
+  } else if(!strcmp(country,"SZ")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+4,20,6,red); spr.fillRect(x+1,y+5,20,1,white); spr.fillRect(x+1,y+8,20,1,white);
+  } else if(!strcmp(country,"SN")) {
+    spr.fillRect(x+1,y+1,7,12,green); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,red); spr.fillCircle(x+11,y+7,1,green);
+  } else if(!strcmp(country,"CI")) {
+    spr.fillRect(x+1,y+1,7,12,0xFD20); spr.fillRect(x+8,y+1,6,12,white); spr.fillRect(x+14,y+1,7,12,green);
+  } else if(!strcmp(country,"TG")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillRect(x+1,y+1,8,5,red); spr.fillRect(x+3,y+2,4,3,white);
+  } else if(!strcmp(country,"BJ")) {
+    spr.fillRect(x+1,y+1,8,12,green); spr.fillRect(x+9,y+1,12,6,0xFFE0); spr.fillRect(x+9,y+7,12,6,red);
+  } else if(!strcmp(country,"CM")) {
+    spr.fillRect(x+1,y+1,7,12,green); spr.fillRect(x+8,y+1,6,12,red); spr.fillRect(x+14,y+1,7,12,0xFFE0); spr.fillCircle(x+11,y+7,1,0xFFE0);
+  } else if(!strcmp(country,"GA")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,0xFFE0); spr.fillRect(x+1,y+9,20,4,blue);
+  } else if(!strcmp(country,"ML")) {
+    spr.fillRect(x+1,y+1,7,12,green); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,red);
+  } else if(!strcmp(country,"NE")) {
+    spr.fillRect(x+1,y+1,20,4,0xFD20); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,green); spr.fillCircle(x+11,y+7,2,0xFD20);
+  } else if(!strcmp(country,"SL")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,blue);
+  } else if(!strcmp(country,"LR")) {
+    spr.fillRect(x+1,y+1,20,12,white); for(int i=0;i<5;++i) spr.fillRect(x+1,y+1+i*2,20,1,red); spr.fillRect(x+1,y+1,8,6,blue); spr.fillCircle(x+5,y+4,1,white);
+  } else if(!strcmp(country,"ZW")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+1,y+1,x+8,y+7,x+1,y+13,white); spr.fillTriangle(x+1,y+1,x+6,y+7,x+1,y+13,0xFFE0);
+  } else if(!strcmp(country,"UY")) {
+    spr.fillRect(x+1,y+1,20,12,white); for(int i=0;i<4;++i) spr.fillRect(x+1,y+2+i*3,20,1,blue); spr.fillRect(x+1,y+1,7,5,white); spr.fillCircle(x+4,y+3,1,0xFFE0);
+  } else if(!strcmp(country,"VE")) {
+    spr.fillRect(x+1,y+1,20,4,0xFFE0); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,4,red); for(int i=0;i<5;++i) spr.fillCircle(x+7+i*2,y+7,1,white);
+  } else if(!strcmp(country,"BO")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,0xFFE0); spr.fillRect(x+1,y+9,20,4,green);
+  } else if(!strcmp(country,"EC")) {
+    spr.fillRect(x+1,y+1,20,6,0xFFE0); spr.fillRect(x+1,y+7,20,3,blue); spr.fillRect(x+1,y+10,20,3,red);
+  } else if(!strcmp(country,"PY")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,blue); spr.fillCircle(x+11,y+7,1,blue);
+  } else if(!strcmp(country,"CU")) {
+    spr.fillRect(x+1,y+1,20,12,blue); for(int i=0;i<3;++i) spr.fillRect(x+1,y+2+i*4,20,2,white); spr.fillTriangle(x+1,y+1,x+9,y+7,x+1,y+13,red); spr.fillCircle(x+4,y+7,1,white);
+  } else if(!strcmp(country,"JM")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.drawLine(x+1,y+1,x+21,y+13,0xFFE0); spr.drawLine(x+1,y+13,x+21,y+1,0xFFE0);
+  } else if(!strcmp(country,"BB")) {
+    spr.fillRect(x+1,y+1,7,12,blue); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,blue); spr.fillTriangle(x+10,y+3,x+12,y+7,x+10,y+11,black);
+  } else if(!strcmp(country,"BS")) {
+    spr.fillRect(x+1,y+1,20,4,0x7DFF); spr.fillRect(x+1,y+5,20,4,0xFFE0); spr.fillRect(x+1,y+9,20,4,0x7DFF); spr.fillTriangle(x+1,y+1,x+10,y+7,x+1,y+13,black);
+  } else if(!strcmp(country,"BZ")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+2,20,2,red); spr.fillRect(x+1,y+10,20,2,red); spr.fillCircle(x+11,y+7,3,white);
+  } else if(!strcmp(country,"DO")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+1,y+1,9,5,blue); spr.fillRect(x+10,y+7,11,6,blue); spr.fillRect(x+10,y+1,2,12,white); spr.fillRect(x+1,y+6,20,2,white);
+  } else if(!strcmp(country,"HT")) {
+    spr.fillRect(x+1,y+1,20,6,blue); spr.fillRect(x+1,y+7,20,6,red); spr.fillRect(x+9,y+5,4,4,white);
+  } else if(!strcmp(country,"TT")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.drawLine(x+4,y+1,x+18,y+13,white); spr.drawLine(x+6,y+1,x+20,y+13,black);
+  } else if(!strcmp(country,"GY")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+1,y+1,x+18,y+7,x+1,y+13,white); spr.fillTriangle(x+1,y+2,x+15,y+7,x+1,y+12,0xFFE0); spr.fillTriangle(x+1,y+3,x+10,y+7,x+1,y+11,black);
+  } else if(!strcmp(country,"SR")) {
+    spr.fillRect(x+1,y+1,20,3,green); spr.fillRect(x+1,y+4,20,2,white); spr.fillRect(x+1,y+6,20,3,red); spr.fillRect(x+1,y+9,20,1,white); spr.fillRect(x+1,y+10,20,3,green); spr.fillCircle(x+11,y+7,1,0xFFE0);
+  } else if(!strcmp(country,"CR")) {
+    spr.fillRect(x+1,y+1,20,2,blue); spr.fillRect(x+1,y+3,20,2,white); spr.fillRect(x+1,y+5,20,4,red); spr.fillRect(x+1,y+9,20,2,white); spr.fillRect(x+1,y+11,20,2,blue);
+  } else if(!strcmp(country,"PA")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillRect(x+1,y+1,10,6,white); spr.fillRect(x+11,y+7,10,6,white); spr.fillRect(x+11,y+1,10,6,red); spr.fillRect(x+1,y+7,10,6,blue);
+  } else if(!strcmp(country,"GT")) {
+    spr.fillRect(x+1,y+1,7,12,0x7DFF); spr.fillRect(x+8,y+1,6,12,white); spr.fillRect(x+14,y+1,7,12,0x7DFF); spr.fillRect(x+10,y+5,3,4,green);
+  } else if(!strcmp(country,"SV")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,blue);
+  } else if(!strcmp(country,"HN")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,blue); spr.fillCircle(x+8,y+6,1,blue); spr.fillCircle(x+14,y+8,1,blue);
+  } else if(!strcmp(country,"NI")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,blue); spr.fillTriangle(x+8,y+5,x+14,y+5,x+11,y+9,blue);
+  } else if(!strcmp(country,"MX")) {
+    spr.fillRect(x+1,y+1,7,12,green); spr.fillRect(x+8,y+1,6,12,white); spr.fillRect(x+14,y+1,7,12,red); spr.fillCircle(x+11,y+7,1,0x867D);
+  } else if(!strcmp(country,"QA")) {
+    spr.fillRect(x+1,y+1,20,12,0x8010); spr.fillTriangle(x+1,y+1,x+7,y+3,x+1,y+5,white); spr.fillTriangle(x+1,y+5,x+7,y+7,x+1,y+9,white); spr.fillTriangle(x+1,y+9,x+7,y+11,x+1,y+13,white);
+  } else if(!strcmp(country,"KW")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,red); spr.fillTriangle(x+1,y+1,x+7,y+4,x+7,y+10,black); spr.fillTriangle(x+1,y+13,x+7,y+10,x+7,y+4,black);
+  } else if(!strcmp(country,"BH")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillTriangle(x+1,y+1,x+7,y+3,x+1,y+5,white); spr.fillTriangle(x+1,y+5,x+7,y+7,x+1,y+9,white); spr.fillTriangle(x+1,y+9,x+7,y+11,x+1,y+13,white);
+  } else if(!strcmp(country,"OM")) {
+    spr.fillRect(x+1,y+1,20,4,white); spr.fillRect(x+1,y+5,20,4,red); spr.fillRect(x+1,y+9,20,4,green); spr.fillRect(x+1,y+1,5,12,white);
+  } else if(!strcmp(country,"LY")) {
+    spr.fillRect(x+1,y+1,20,3,red); spr.fillRect(x+1,y+4,20,6,black); spr.fillRect(x+1,y+10,20,3,green); spr.fillCircle(x+11,y+7,2,white); spr.fillCircle(x+12,y+7,2,black);
+  } else if(!strcmp(country,"SD")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,black); spr.fillTriangle(x+1,y+1,x+9,y+7,x+1,y+13,green);
+  } else if(!strcmp(country,"UG")) {
+    spr.fillRect(x+1,y+1,20,2,black); spr.fillRect(x+1,y+3,20,2,0xFFE0); spr.fillRect(x+1,y+5,20,2,red); spr.fillRect(x+1,y+7,20,2,black); spr.fillRect(x+1,y+9,20,2,0xFFE0); spr.fillRect(x+1,y+11,20,2,red); spr.fillCircle(x+11,y+7,2,white);
+  } else if(!strcmp(country,"TZ")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+1,y+1,x+21,y+1,x+1,y+13,black); spr.drawLine(x+1,y+1,x+21,y+13,0xFFE0); spr.drawLine(x+1,y+2,x+20,y+13,blue);
+  } else if(!strcmp(country,"RW")) {
+    spr.fillRect(x+1,y+1,20,6,0x7DFF); spr.fillRect(x+1,y+7,20,3,0xFFE0); spr.fillRect(x+1,y+10,20,3,green); spr.fillCircle(x+16,y+4,2,0xFFE0);
+  } else if(!strcmp(country,"BI")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillTriangle(x+1,y+1,x+11,y+7,x+1,y+13,red); spr.fillTriangle(x+21,y+1,x+11,y+7,x+21,y+13,green); spr.fillCircle(x+11,y+7,2,red);
+  } else if(!strcmp(country,"CD")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.drawLine(x+1,y+11,x+20,y+1,red); spr.drawLine(x+1,y+13,x+20,y+3,0xFFE0);
+  } else if(!strcmp(country,"ET")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,0xFFE0); spr.fillRect(x+1,y+9,20,4,red); spr.fillCircle(x+11,y+7,3,blue); spr.fillCircle(x+11,y+7,1,0xFFE0);
+  } else if(!strcmp(country,"GM")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,1,white); spr.fillRect(x+1,y+6,20,2,blue); spr.fillRect(x+1,y+8,20,1,white); spr.fillRect(x+1,y+9,20,4,green);
+  } else if(!strcmp(country,"MW")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,black); spr.fillRect(x+1,y+9,20,4,green); spr.fillCircle(x+11,y+3,2,red);
+  } else if(!strcmp(country,"ZM")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillRect(x+13,y+8,2,5,red); spr.fillRect(x+15,y+8,2,5,black); spr.fillRect(x+17,y+8,2,5,0xFFE0);
+  } else if(!strcmp(country,"CV")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+6,20,1,white); spr.fillRect(x+1,y+8,20,1,red); spr.drawCircle(x+7,y+7,3,0xFFE0);
+  } else if(!strcmp(country,"ST")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,0xFFE0); spr.fillRect(x+1,y+9,20,4,green); spr.fillTriangle(x+1,y+1,x+8,y+7,x+1,y+13,red); spr.fillCircle(x+12,y+4,1,black); spr.fillCircle(x+16,y+4,1,black);
+  } else if(!strcmp(country,"CF")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+1,20,3,white); spr.fillRect(x+1,y+4,20,3,green); spr.fillRect(x+1,y+7,20,3,0xFFE0); spr.fillRect(x+1,y+10,20,3,red); spr.fillRect(x+10,y+1,2,12,0xFFE0);
+  } else if(!strcmp(country,"CG")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+1,y+1,x+21,y+1,x+1,y+13,0xFFE0); spr.fillTriangle(x+21,y+1,x+21,y+13,x+1,y+13,red);
+  } else if(!strcmp(country,"TD")) {
+    spr.fillRect(x+1,y+1,7,12,blue); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,red);
+  } else if(!strcmp(country,"KM")) {
+    spr.fillRect(x+1,y+1,20,3,0xFFE0); spr.fillRect(x+1,y+4,20,3,white); spr.fillRect(x+1,y+7,20,3,red); spr.fillRect(x+1,y+10,20,3,blue); spr.fillTriangle(x+1,y+1,x+9,y+7,x+1,y+13,green);
+  } else if(!strcmp(country,"GW")) {
+    spr.fillRect(x+1,y+1,7,12,red); spr.fillRect(x+8,y+1,13,6,0xFFE0); spr.fillRect(x+8,y+7,13,6,green); spr.fillCircle(x+4,y+7,1,black);
+  } else if(!strcmp(country,"DJ")) {
+    spr.fillRect(x+1,y+1,10,12,0x7DFF); spr.fillRect(x+11,y+1,10,12,green); spr.fillTriangle(x+1,y+1,x+11,y+7,x+1,y+13,white);
+  } else if(!strcmp(country,"SO")) {
+    spr.fillRect(x+1,y+1,20,12,0x7DFF); spr.fillCircle(x+11,y+7,3,white);
+  } else if(!strcmp(country,"EH")) {
+    spr.fillRect(x+1,y+1,20,4,black); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,green); spr.fillTriangle(x+1,y+1,x+9,y+7,x+1,y+13,red);
+  } else if(!strcmp(country,"MD")) {
+    spr.fillRect(x+1,y+1,7,12,blue); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,red); spr.fillRect(x+10,y+5,3,4,0x867D);
+  } else if(!strcmp(country,"ME")) {
+    spr.fillRect(x+1,y+1,20,12,0xDDA0); spr.fillRect(x+3,y+3,16,8,0xFFE0); spr.fillRect(x+4,y+4,14,6,red);
+  } else if(!strcmp(country,"MK")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillTriangle(x+1,y+1,x+21,y+7,x+1,y+13,0xFFE0); spr.fillTriangle(x+21,y+1,x+21,y+13,x+1,y+7,0xFFE0);
+  } else if(!strcmp(country,"MK")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+11,y+7,2,0xFFE0);
+  } else if(!strcmp(country,"AL")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+11,y+7,3,black);
+  } else if(!strcmp(country,"AD")) {
+    spr.fillRect(x+1,y+1,7,12,blue); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,red);
+  } else if(!strcmp(country,"AI") || !strcmp(country,"MS") || !strcmp(country,"VG")) {
+    spr.fillRect(x+1,y+1,20,12,0x7DFF); spr.fillRect(x+1,y+1,8,6,white); spr.drawLine(x+1,y+1,x+9,y+7,red); spr.drawLine(x+9,y+1,x+1,y+7,red);
+  } else if(!strcmp(country,"PR") || !strcmp(country,"VI")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillTriangle(x+1,y+1,x+11,y+7,x+1,y+13,red); spr.fillRect(x+1,y+5,20,1,red); spr.fillRect(x+1,y+9,20,1,red);
+  } else if(!strcmp(country,"FK") || !strcmp(country,"GI") || !strcmp(country,"PN") || !strcmp(country,"NF") || !strcmp(country,"CC") || !strcmp(country,"CX")) {
+    spr.fillRect(x+1,y+1,20,12,0x7DFF); spr.fillRect(x+1,y+1,8,6,white); spr.drawLine(x+1,y+1,x+9,y+7,red); spr.drawLine(x+9,y+1,x+1,y+7,red); spr.fillRect(x+4,y+1,2,6,white);
+  } else if(!strcmp(country,"AW") || !strcmp(country,"CW") || !strcmp(country,"BQ") || !strcmp(country,"SX") || !strcmp(country,"TC") || !strcmp(country,"KY") || !strcmp(country,"GP") || !strcmp(country,"MQ") || !strcmp(country,"GF")) {
+    spr.fillRect(x+1,y+1,20,12,0x7DFF); spr.fillRect(x+1,y+1,20,2,white); spr.fillRect(x+1,y+11,20,2,white); spr.fillRect(x+1,y+1,8,6,red);
+  } else if(!strcmp(country,"AG") || !strcmp(country,"KN") || !strcmp(country,"GD") || !strcmp(country,"LC") || !strcmp(country,"DM") || !strcmp(country,"VC")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+1,y+1,x+11,y+7,x+1,y+13,0xFFE0); spr.fillCircle(x+11,y+7,2,black);
+  } else if(!strcmp(country,"JM")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.drawLine(x+1,y+1,x+21,y+13,0xFFE0); spr.drawLine(x+1,y+13,x+21,y+1,0xFFE0);
+  }
   } else {
     // Truly unknown calls remain neutral; never substitute an ISO text badge.
     spr.fillRect(x,y,22,14,0x1036);

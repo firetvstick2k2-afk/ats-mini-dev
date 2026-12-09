@@ -145,7 +145,7 @@ static const char *decoderMenu[] = {
 };
 static const char *decoderMenuXXL[] = {
   "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY",
-  "FT8 / FT4"
+  "FT8 ORIGINALE", "FT8 WATERFALL"
 };
 static const char *decoderCategoryLabels[] = {
   "CW",

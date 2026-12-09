@@ -1,9 +1,19 @@
 # ATS Mini Development Handoff
 
-Last updated: 2026-12-09 — FT8 A/B dual-engine comparison added on development; awaiting firmware build and device validation.
+Last updated: 2026-12-09 — Amberwave FT8 presentation adapter started on development; firmware build and device validation pending.
 Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev
 Active branch: `development` only. Never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
 Current development HEAD at handoff update: see current GitHub branch ref.
+
+## Amberwave FT8 four-view UI port — 2026-12-09
+
+- User-approved target: preserve the independent Original FT8 decoder and provide the Amberwave engine with four native views: SPLIT, WATERFALL, LOG, MAP. Keep decoder/UI/settings/data isolated; prioritize stability and upstream parity.
+- Upstream source pinned for review: `hoanb1/amberwave` commit `d0432971ad00b7cd3ffe877794bb8151ca4905f3`. Its `Layout-FT8.h` defines the four view IDs (0–3); its renderer implements the four layouts. Upstream root LICENSE is MIT; preserve the copyright/license notice with any copied substantial source.
+- The target Makefile includes `src/ftx/*.h` and `src/ftx/*.cpp`; new top-level FTX modules are discovered automatically. Do not edit `src/ftx/FtxUi.cpp` (protected after the stable rollback) or the Original decoder/library.
+- First isolated integration artifact committed: `ats-mini/src/ftx/AmberwaveFtxPresentation.h` in commit `cf09849f08dce751eaeecb5842336e5bd923a6a6`. It copies the selected service's published decoded messages, waterfall, audio level and decoder counters into a presentation-only snapshot. It does not own, start, stop, or mutate decoder state.
+- The adapter is groundwork only: no four-view renderer, map data, UI event routing, persisted Amberwave settings, or menu integration has been added yet. The adapter has not been compiled. GitHub Actions lookup for the adapter commit currently returned no runs; do not claim a green build.
+- The adapter calls only public `FtxDecoderService` snapshot/getter APIs. Next work: validate adapter compilation, then implement the independent renderer and view state in new `Layout-*.cpp/.h` modules and route the Amberwave selection without touching `FtxUi.cpp`. Review all three menu language templates together if menu routing needs changes.
+- The current service's waterfall API is a copied snapshot; the view layer must keep all expensive drawing and map work on the UI/main task and avoid blocking the audio/decoder worker.
 
 ## Binding current task — Multi Spectrum
 

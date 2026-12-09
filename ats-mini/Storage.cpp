@@ -313,7 +313,7 @@ bool prefsLoad(uint32_t items)
     fmStereoIdx    = prefs.getUChar("FmStereo", fmStereoIdx);   // FM stereo mode
     dspPatchesIdx  = prefs.getUChar("DSPPatchset", DSP_PATCHES_DEFAULT); // Uploaded patch set
     uiLayoutIdx    = prefs.getUChar("UILayout", uiLayoutIdx);   // UI Layout
-    if(uiLayoutIdx > 9) uiLayoutIdx = 6; // Invalid saved layout falls back to TinyRadio.
+    if(uiLayoutIdx > 10) uiLayoutIdx = 6; // Invalid saved layout falls back to TinyRadio.
     bleModeIdx     = prefs.getUChar("BLEMode", bleModeIdx);     // Bluetooth mode
     usbModeIdx     = prefs.getUChar("USBMode", usbModeIdx);     // USB mode
     tcpModeIdx     = prefs.getUChar("TCPMode", TCP_OFF);        // TCP mode

@@ -162,7 +162,10 @@ static inline void flip_synd(uint8_t synd[], int v)
         synd[kFTX_LDPC_Mn[v][j] - 1] ^= 1;
 }
 
-extern float g_ft8_dspFrame[];
+// Dedicated, non-reentrant BP scratch space for the single experimental decoder task.
+// 522 values hold the three check messages per bit; 174 hold the bit totals.
+// Keep this private to the experimental translation unit: the production decoder is untouched.
+static float g_ft8_dspFrame[FTX_LDPC_N * 4];
 
 void bp_decode(float codeword[], int max_iters, uint8_t plain[], int* ok)
 {

@@ -71,7 +71,9 @@
 #define ftx_field_t experimental_ftx_field_t
 #define ftx_message_offsets_t experimental_ftx_message_offsets_t
 #define waterfall_cpx_t experimental_waterfall_cpx_t
-#define kiss_fft_scalar experimental_kiss_fft_scalar
+// KISS FFT uses a macro for its scalar type, not a typedef. Keep its
+// float implementation while the complex/config symbols are namespaced below.
+#define kiss_fft_scalar float
 #define kiss_fft_cpx experimental_kiss_fft_cpx
 #define kiss_fft_cfg experimental_kiss_fft_cfg
 #define kiss_fftr_cfg experimental_kiss_fftr_cfg

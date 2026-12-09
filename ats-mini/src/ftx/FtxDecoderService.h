@@ -65,11 +65,12 @@ private:
   SemaphoreHandle_t engineMutex_ = nullptr;
   SemaphoreHandle_t resultMutex_ = nullptr;
   TaskHandle_t task_ = nullptr;
-  static constexpr size_t kCompareSlotSamples = 60000;
+  static constexpr size_t kCompareSlotSamples = 60000 + AudioCaptureService::kBlockSamples;
   int16_t* compareSamples_ = nullptr;
   size_t compareSampleCount_ = 0;
   volatile bool compareSlotValid_ = true;
   volatile bool compareAudioGap_ = false;
+  volatile int64_t compareFirstDropUs_ = 0;
   volatile int64_t compareLastDropUs_ = 0;
   FtxDecoder decoder_;
   ExperimentalFtxDecoder experimentalDecoder_;

@@ -2354,3 +2354,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Decoder-local Speaker ON/OFF remains separate: the Original decoder retains its own temporary speaker mute behavior and releases/restores it on exit; Amberwave has its independent local speaker mute. Speaker state is not made a global setting.
 - **Original source updated with explicit user approval:** `ats-mini/src/ftx/FtxUi.cpp` new blob SHA `729b770a1b4f4534591bf59862e18cc99ab18b15`. Prior protected SHA was `908b70a911548314ffd85d7e64bac8e5958030e0`.
 - **Validation:** source-only commits. No firmware compile, Actions run, flash or device test has been performed. Check persistence after reboot and confirm both decoder menus reflect the same receiver volume. User normally starts the manual firmware workflow.
+
+
+## Restore the last selected UI layout at boot (2026-12-09)
+
+- User clarified the requirement: do not force Phys1cs or any other fixed default. On every boot, restore the layout the user last selected.
+- Existing persistence was already present: `Storage.cpp` writes `uiLayoutIdx` as `UILayout` in the settings namespace, and `prefsLoad(SAVE_SETTINGS)` restores it during startup. The normal layout selector is handled through the standard sidebar path, which requests `SAVE_ALL` after interaction.
+- Found an integration gap: German already listed Phys1cs at index 10, but English and Italian omitted it; storage validation still rejected every saved index above 9 and fell back to TinyRadio. Added Phys1cs as index 10 to English and Italian lists and raised the valid persisted layout maximum to 10. German already had the matching entry and was left unchanged.
+- No fixed default was changed. Existing valid saved choices 0–10 remain restored; only invalid values above 10 fall back to TinyRadio (index 6). Fresh-install default remains unchanged.
+- Commits: English selector `c789c6a5b382f120513afdf4a0822694cce9bda5`; Italian selector `fb94b2cd455315e6fcef56062f5909ef4e0101dc`; storage validation `a230863c3cbcd22c9fa6c2d3663d6e37f4e80009`.
+- Validation: source review only; no compile, Actions run, flash or device test. Verify by selecting Phys1cs, rebooting, and checking that it returns; repeat with another layout.

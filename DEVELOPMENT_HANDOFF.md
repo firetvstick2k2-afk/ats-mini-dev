@@ -2291,3 +2291,9 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die Textanzeige und das Schreiben nach LittleFS laufen im UI-Aktualisierungspfad, nicht im Audio-Capture-Callback.
 - **Aktueller Stand:** Variante B, getrennte Ergebnislisten, Live-Anzeige und A/B-Textlog sind committed. Noch kein Build/CI-Run und kein Gerätetest; ein Push-Run wurde für die bisher geprüfte Commit-ID nicht gefunden. Die manuelle Workflow-Auslösung ist in dieser Sitzung nicht verfügbar.
 - **Unverändert:** `FtxDecoder.cpp/.h`, `ExperimentalFtxDecoder.cpp/.h`, Original-FT8-Library und Audio-Capture-Dateien wurden von diesen Änderungen nicht angefasst.
+
+
+### FT8 A/B – letzter Schutz-Fix (2026-12-09)
+- Die Kennzeichnung von Audioverlusten verwendet nun 32-Bit-UTC-Slot-IDs statt 64-Bit-Zeitstempel in gemeinsam genutzten Callback-Daten. Slots, die von bekannten Queue-Verlusten betroffen sein können, werden konservativ aus dem Vergleich ausgeschlossen.
+- Der gemeinsame Samplepuffer besitzt eine zusätzliche Blockreserve für die Sample-/Slotgrenzen.
+- Diese letzten Änderungen betreffen weiterhin nur den A/B-Service. Originaldecoder und Audio-Capture-Code bleiben unverändert.

@@ -684,7 +684,7 @@ bool ftxLogStart()
   const bool haveDate = clockAvailable() &&
     clockGetDate(&year, &month, &day, nullptr);
   char base[32] = {};
-  const char* modeName = pageMode == FtxMode::FT4 ? "FT4" : "FT8";
+  const char* modeName = pageCompare ? "FT8_AB" : (pageMode == FtxMode::FT4 ? "FT4" : "FT8");
   if(haveDate) {
     snprintf(base, sizeof(base), "%s_%02u.%02u.%02u", modeName,
              static_cast<unsigned>(day), static_cast<unsigned>(month),
@@ -698,8 +698,11 @@ bool ftxLogStart()
     if(!LittleFS.exists(ftxLogPath)) {
       File file = LittleFS.open(ftxLogPath, "w");
       if(!file) { ftxLogPath[0] = 0; return false; }
-      file.printf("# %s reception log\n# Date/time: UTC when valid; unknown for offline reception\n# QTH: JO31TV\n# Columns: UTC | Frequency kHz | Mode | Country | Locator | Distance km | SNR dB | Message\n",
-                  modeName);
+      if(pageCompare)
+        file.print("# FT8 A/B comparison log\n# Both engines decoded the same captured slot samples sequentially\n# Columns: Decoder | UTC slot | Frequency kHz | SNR dB | Audio frequency Hz | Message\n");
+      else
+        file.printf("# %s reception log\n# Date/time: UTC when valid; unknown for offline reception\n# QTH: JO31TV\n# Columns: UTC | Frequency kHz | Mode | Country | Locator | Distance km | SNR dB | Message\n",
+                    modeName);
       file.flush();
       file.close();
       ftxLogEnabled = true;
@@ -743,6 +746,23 @@ void ftxLogMessage(const FtxDecodedMessage& message)
   file.close();
 }
 
+void ftxAbLogMessage(char decoder, const FtxDecodedMessage& message)
+{
+  if(!ftxLogEnabled || !ftxLogPath[0] || !message.text[0]) return;
+  File file = LittleFS.open(ftxLogPath, "a");
+  if(!file) { ftxLogStop(); return; }
+  struct tm stamp = {};
+  const bool haveTime = message.utcValid && gmtime_r(&message.slotUtc, &stamp) != nullptr;
+  char timeText[24] = "unknown";
+  if(haveTime) strftime(timeText, sizeof(timeText), "%Y-%m-%d %H:%M:%S", &stamp);
+  file.printf("%c | %s | %u.%03u | %.1f | %.1f | %s\\n",
+    decoder, timeText, static_cast<unsigned>(currentFrequency / 1000),
+    static_cast<unsigned>(currentFrequency % 1000), message.snrDb,
+    message.audioFrequencyHz, message.text);
+  file.flush();
+  file.close();
+}
+
 void addRecentMessage(const FtxDecodedMessage& message)
 {
   if(!message.text[0]) return;
@@ -770,11 +790,17 @@ void refreshRecentMessages()
     for(size_t i=0;i<originalCount;++i) if(original[i].slotId>originalSlot) originalSlot=original[i].slotId;
     for(size_t i=0;i<amberwaveCount;++i) if(amberwave[i].slotId>amberwaveSlot) amberwaveSlot=amberwave[i].slotId;
     if(originalSlot>compareOriginalLastSlot) {
-      for(size_t i=0;i<originalCount;++i) if(original[i].slotId==originalSlot) addCompareMessage(compareOriginalMessages,original[i]);
+      for(size_t i=0;i<originalCount;++i) if(original[i].slotId==originalSlot) {
+        ftxAbLogMessage('A', original[i]);
+        addCompareMessage(compareOriginalMessages,original[i]);
+      }
       compareOriginalLastSlot=originalSlot;
     }
     if(amberwaveSlot>compareAmberwaveLastSlot) {
-      for(size_t i=0;i<amberwaveCount;++i) if(amberwave[i].slotId==amberwaveSlot) addCompareMessage(compareAmberwaveMessages,amberwave[i]);
+      for(size_t i=0;i<amberwaveCount;++i) if(amberwave[i].slotId==amberwaveSlot) {
+        ftxAbLogMessage('B', amberwave[i]);
+        addCompareMessage(compareAmberwaveMessages,amberwave[i]);
+      }
       compareAmberwaveLastSlot=amberwaveSlot;
     }
     return;

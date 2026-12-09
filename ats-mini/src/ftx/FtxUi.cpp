@@ -66,6 +66,20 @@ char ftxLogPath[40] = {};
 const char* countryForCall(const char* call)
 {
   if(!call || !*call) return "";
+  // DXCC entities with a three-character prefix must be checked before the
+  // generic two-character parser (for example 3B8, VP9, PJ2 and ZD7).
+  char dxcc3[4] = {};
+  for(size_t i=0; i<3 && call[i]; ++i)
+    dxcc3[i] = static_cast<char>(toupper(static_cast<unsigned char>(call[i])));
+  if(!strcmp(dxcc3,"3B8") || !strcmp(dxcc3,"3B9")) return "MU";
+  if(!strcmp(dxcc3,"VP9")) return "BM";
+  if(!strcmp(dxcc3,"PJ2")) return "CW";
+  if(!strcmp(dxcc3,"PJ4")) return "BQ";
+  if(!strcmp(dxcc3,"PJ5") || !strcmp(dxcc3,"PJ7")) return "SX";
+  if(!strcmp(dxcc3,"VP5")) return "TC";
+  if(!strcmp(dxcc3,"ZD7") || !strcmp(dxcc3,"ZD8")) return "SH";
+  if(!strcmp(dxcc3,"3D2")) return "FJ"; // Fiji
+  if(!strcmp(dxcc3,"3W")) return "VN";
   char prefix[4] = {};
   size_t n = 0;
   while(call[n] && !isdigit(static_cast<unsigned char>(call[n])) && n < 3) {
@@ -288,6 +302,55 @@ const char* countryForCall(const char* call)
   if(!strcmp(prefix,"3B8") || !strcmp(prefix,"3B9")) return "MU"; // Mauritius
   if(!strcmp(prefix,"ZB")) return "GI"; // Gibraltar
   if(!strcmp(prefix,"ZD7") || !strcmp(prefix,"ZD8")) return "SH"; // Saint Helena / Ascension
+  // Additional frequently heard DXCC prefixes and territories.
+  if(!strcmp(prefix,"EA8") || !strcmp(prefix,"EA9")) return "ES"; // Canary Islands / Ceuta-Melilla
+  if(!strcmp(prefix,"EA6")) return "ES"; // Balearic Islands
+  if(!strcmp(prefix,"KP4") || !strcmp(prefix,"KP3")) return "PR"; // Puerto Rico
+  if(!strcmp(prefix,"KP2")) return "VI"; // US Virgin Islands
+  if(!strcmp(prefix,"KH6") || !strcmp(prefix,"KH7")) return "US"; // Hawaii
+  if(!strcmp(prefix,"KL7")) return "US"; // Alaska
+  if(!strcmp(prefix,"V7")) return "MH"; // Marshall Islands
+  if(!strcmp(prefix,"V4")) return "KN"; // Saint Kitts and Nevis
+  if(!strcmp(prefix,"VP2E")) return "AI"; // Anguilla
+  if(!strcmp(prefix,"VP2M")) return "MS"; // Montserrat
+  if(!strcmp(prefix,"VP2V")) return "VG"; // British Virgin Islands
+  if(!strcmp(prefix,"VP8")) return "FK"; // Falkland Islands
+  if(!strcmp(prefix,"VP6")) return "PN"; // Pitcairn Islands
+  if(!strcmp(prefix,"ZL7")) return "NZ"; // Chatham Islands
+  if(!strcmp(prefix,"ZL8") || !strcmp(prefix,"ZL9")) return "NZ"; // Kermadec / Subantarctic Islands
+  if(!strcmp(prefix,"3D2")) return "FJ"; // Fiji
+  if(!strcmp(prefix,"3W")) return "VN"; // Vietnam
+  if(!strcmp(prefix,"4D") || !strcmp(prefix,"4E") || !strcmp(prefix,"4F") ||
+     !strcmp(prefix,"4G") || !strcmp(prefix,"4H") || !strcmp(prefix,"4I")) return "PH";
+  if(!strcmp(prefix,"5N") || !strcmp(prefix,"5O")) return "NG"; // Nigeria
+  if(!strcmp(prefix,"5R")) return "MG"; // Madagascar
+  if(!strcmp(prefix,"9M2") || !strcmp(prefix,"9M6")) return "MY";
+  if(!strcmp(prefix,"9M8")) return "MY"; // East Malaysia
+  if(!strcmp(prefix,"9M4")) return "MY"; // West Malaysia islands
+  if(!strcmp(prefix,"9Q")) return "CD"; // DR Congo
+  if(!strcmp(prefix,"9S")) return "CD";
+  if(!strcmp(prefix,"D7") || !strcmp(prefix,"D8")) return "KR";
+  if(!strcmp(prefix,"E7")) return "BA"; // Bosnia and Herzegovina
+  if(!strcmp(prefix,"FJ")) return "FJ"; // Fiji
+  if(!strcmp(prefix,"H4")) return "SB"; // Solomon Islands
+  if(!strcmp(prefix,"H6") || !strcmp(prefix,"H7")) return "NI"; // Nicaragua
+  if(!strcmp(prefix,"J8")) return "VC";
+  if(!strcmp(prefix,"P3")) return "CY"; // Cyprus
+  if(!strcmp(prefix,"S0")) return "EH"; // Western Sahara
+  if(!strcmp(prefix,"T2")) return "TV"; // Tuvalu
+  if(!strcmp(prefix,"T3")) return "KI"; // Kiribati
+  if(!strcmp(prefix,"T5")) return "SO"; // Somalia
+  if(!strcmp(prefix,"T7")) return "SM"; // San Marino
+  if(!strcmp(prefix,"T9")) return "BA"; // Bosnia and Herzegovina
+  if(!strcmp(prefix,"V5")) return "NA";
+  if(!strcmp(prefix,"VK9C")) return "CC"; // Cocos (Keeling) Islands
+  if(!strcmp(prefix,"VK9N")) return "NF"; // Norfolk Island
+  if(!strcmp(prefix,"VK9W")) return "CX"; // Christmas Island
+  if(!strcmp(prefix,"VK9X")) return "CX";
+  if(!strcmp(prefix,"YB") || !strcmp(prefix,"YC") || !strcmp(prefix,"YD") ||
+     !strcmp(prefix,"YE") || !strcmp(prefix,"YF") || !strcmp(prefix,"YG") ||
+     !strcmp(prefix,"YH")) return "ID"; // Indonesia
+  if(!strcmp(prefix,"ZC4")) return "CY"; // UK Sovereign Base Areas
   return "";
 }
 
@@ -469,14 +532,121 @@ void drawFlag(const char* country, int x, int y)
     spr.fillTriangle(x+11,y+3,x+9,y+7,x+13,y+7,red); spr.fillTriangle(x+11,y+6,x+9,y+10,x+13,y+10,red);
   } else if(!strcmp(country,"CH")) {
     spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+9,y+3,4,8,white); spr.fillRect(x+7,y+5,8,4,white);
+  } else if(!strcmp(country,"RU")) {
+    spr.fillRect(x+1,y+1,20,4,white); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,4,red);
+  } else if(!strcmp(country,"UA")) {
+    spr.fillRect(x+1,y+1,20,6,blue); spr.fillRect(x+1,y+7,20,6,0xFFE0);
+  } else if(!strcmp(country,"BG")) {
+    spr.fillRect(x+1,y+1,20,4,white); spr.fillRect(x+1,y+5,20,4,green); spr.fillRect(x+1,y+9,20,4,red);
+  } else if(!strcmp(country,"IE")) {
+    spr.fillRect(x+1,y+1,7,12,green); spr.fillRect(x+8,y+1,6,12,white); spr.fillRect(x+14,y+1,7,12,0xFD20);
+  } else if(!strcmp(country,"LU")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,0x867D);
+  } else if(!strcmp(country,"GR")) {
+    spr.fillRect(x+1,y+1,20,12,blue);
+    for(int i=0;i<4;++i) spr.fillRect(x+1,y+2+i*3,20,1,white);
+    spr.fillRect(x+1,y+1,8,7,blue); spr.fillRect(x+4,y+1,2,7,white); spr.fillRect(x+1,y+3,8,2,white);
+  } else if(!strcmp(country,"PT")) {
+    spr.fillRect(x+1,y+1,8,12,green); spr.fillRect(x+9,y+1,12,12,red); spr.drawCircle(x+9,y+7,3,gold);
+  } else if(!strcmp(country,"RO")) {
+    spr.fillRect(x+1,y+1,7,12,blue); spr.fillRect(x+8,y+1,6,12,0xFFE0); spr.fillRect(x+14,y+1,7,12,red);
+  } else if(!strcmp(country,"HU")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,green);
+  } else if(!strcmp(country,"RS")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,4,white);
+  } else if(!strcmp(country,"HR")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,blue);
+  } else if(!strcmp(country,"SI")) {
+    spr.fillRect(x+1,y+1,20,4,white); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,4,red);
+    spr.fillTriangle(x+3,y+2,x+8,y+2,x+3,y+7,blue);
+  } else if(!strcmp(country,"EE")) {
+    spr.fillRect(x+1,y+1,20,4,blue); spr.fillRect(x+1,y+5,20,4,black); spr.fillRect(x+1,y+9,20,4,white);
+  } else if(!strcmp(country,"LV")) {
+    spr.fillRect(x+1,y+1,20,5,0x8000); spr.fillRect(x+1,y+6,20,2,white); spr.fillRect(x+1,y+8,20,5,0x8000);
+  } else if(!strcmp(country,"LT")) {
+    spr.fillRect(x+1,y+1,20,4,0xFFE0); spr.fillRect(x+1,y+5,20,4,green); spr.fillRect(x+1,y+9,20,4,red);
+  } else if(!strcmp(country,"BY")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,8,green); spr.fillRect(x+1,y+1,4,12,white);
+  } else if(!strcmp(country,"IL")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillRect(x+1,y+3,20,2,blue); spr.fillRect(x+1,y+9,20,2,blue);
+    spr.drawLine(x+9,y+5,x+13,y+9,blue); spr.drawLine(x+13,y+5,x+9,y+9,blue);
+  } else if(!strcmp(country,"TR")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+9,y+7,4,white); spr.fillCircle(x+11,y+6,3,red); spr.fillCircle(x+15,y+7,1,white);
+  } else if(!strcmp(country,"IN")) {
+    spr.fillRect(x+1,y+1,20,4,0xFD20); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,green); spr.drawCircle(x+11,y+7,2,blue);
+  } else if(!strcmp(country,"BR")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+11,y+2,x+20,y+7,x+11,y+12,0xFFE0); spr.fillTriangle(x+11,y+2,x+2,y+7,x+11,y+12,0xFFE0); spr.fillCircle(x+11,y+7,3,blue);
+  } else if(!strcmp(country,"AR")) {
+    spr.fillRect(x+1,y+1,20,4,0x7DFF); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,0x7DFF); spr.fillCircle(x+11,y+7,2,gold);
+  } else if(!strcmp(country,"CO")) {
+    spr.fillRect(x+1,y+1,20,6,0xFFE0); spr.fillRect(x+1,y+7,20,3,blue); spr.fillRect(x+1,y+10,20,3,red);
+  } else if(!strcmp(country,"CL")) {
+    spr.fillRect(x+1,y+1,20,6,white); spr.fillRect(x+1,y+7,20,6,red); spr.fillRect(x+1,y+1,7,6,blue); spr.drawCircle(x+4,y+4,1,white);
+  } else if(!strcmp(country,"PE")) {
+    spr.fillRect(x+1,y+1,7,12,red); spr.fillRect(x+8,y+1,6,12,white); spr.fillRect(x+14,y+1,7,12,red);
+  } else if(!strcmp(country,"ID")) {
+    spr.fillRect(x+1,y+1,20,6,red); spr.fillRect(x+1,y+7,20,6,white);
+  } else if(!strcmp(country,"TH")) {
+    spr.fillRect(x+1,y+1,20,2,red); spr.fillRect(x+1,y+3,20,2,white); spr.fillRect(x+1,y+5,20,4,blue); spr.fillRect(x+1,y+9,20,2,white); spr.fillRect(x+1,y+11,20,2,red);
+  } else if(!strcmp(country,"SG")) {
+    spr.fillRect(x+1,y+1,20,6,red); spr.fillRect(x+1,y+7,20,6,white); spr.fillCircle(x+6,y+4,2,white); spr.fillCircle(x+7,y+4,2,red);
+  } else if(!strcmp(country,"PK")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillRect(x+1,y+1,5,12,white); spr.fillCircle(x+14,y+7,4,white); spr.fillCircle(x+16,y+6,4,green);
+  } else if(!strcmp(country,"BD")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.fillCircle(x+11,y+7,4,red);
+  } else if(!strcmp(country,"PH")) {
+    spr.fillRect(x+1,y+1,20,6,blue); spr.fillRect(x+1,y+7,20,6,red); spr.fillTriangle(x+1,y+1,x+11,y+7,x+1,y+13,white); spr.fillCircle(x+4,y+7,1,gold);
+  } else if(!strcmp(country,"MY")) {
+    spr.fillRect(x+1,y+1,20,12,white); for(int i=0;i<6;++i) spr.fillRect(x+1,y+1+i*2,20,1,red); spr.fillRect(x+1,y+1,9,6,blue); spr.fillCircle(x+5,y+4,2,gold);
+  } else if(!strcmp(country,"ZA")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+7,20,6,red); spr.fillTriangle(x+1,y+1,x+12,y+7,x+1,y+13,green); spr.fillTriangle(x+1,y+2,x+10,y+7,x+1,y+12,white);
+  } else if(!strcmp(country,"NZ") || !strcmp(country,"AU")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillRect(x+1,y+1,8,6,white); spr.drawLine(x+1,y+1,x+9,y+7,red); spr.drawLine(x+9,y+1,x+1,y+7,red); spr.fillRect(x+4,y+1,2,6,white); spr.fillRect(x+1,y+3,8,2,white); spr.fillCircle(x+16,y+5,1,white); spr.fillCircle(x+13,y+10,1,white); spr.fillCircle(x+19,y+10,1,white);
+  } else if(!strcmp(country,"CN")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+5,y+4,2,0xFFE0); spr.fillCircle(x+10,y+3,1,0xFFE0); spr.fillCircle(x+13,y+6,1,0xFFE0); spr.fillCircle(x+10,y+10,1,0xFFE0);
+  } else if(!strcmp(country,"TW")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillRect(x+1,y+1,9,7,blue); spr.fillCircle(x+5,y+4,2,white);
+  } else if(!strcmp(country,"KR")) {
+    spr.fillRect(x+1,y+1,20,12,white); spr.fillCircle(x+11,y+7,3,red); spr.fillCircle(x+11,y+8,2,blue);
+    spr.drawLine(x+3,y+3,x+6,y+5,black); spr.drawLine(x+3,y+5,x+6,y+3,black); spr.drawLine(x+16,y+9,x+19,y+11,black);
+  } else if(!strcmp(country,"SA")) {
+    spr.fillRect(x+1,y+1,20,12,green); spr.drawLine(x+5,y+9,x+17,y+9,white); spr.drawLine(x+7,y+11,x+17,y+11,white);
+  } else if(!strcmp(country,"EG")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,black); spr.fillRect(x+10,y+6,3,2,gold);
+  } else if(!strcmp(country,"AE")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,black); spr.fillRect(x+1,y+1,5,12,red);
+  } else if(!strcmp(country,"IR")) {
+    spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,red);
+  } else if(!strcmp(country,"MA")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.drawLine(x+8,y+4,x+14,y+10,green); spr.drawLine(x+14,y+4,x+8,y+10,green); spr.drawLine(x+8,y+4,x+14,y+4,green);
+  } else if(!strcmp(country,"NG")) {
+    spr.fillRect(x+1,y+1,7,12,green); spr.fillRect(x+8,y+1,6,12,white); spr.fillRect(x+14,y+1,7,12,green);
+  } else if(!strcmp(country,"KE")) {
+    spr.fillRect(x+1,y+1,20,3,black); spr.fillRect(x+1,y+4,20,2,white); spr.fillRect(x+1,y+6,20,3,red); spr.fillRect(x+1,y+9,20,2,white); spr.fillRect(x+1,y+11,20,2,green);
+  } else if(!strcmp(country,"GH")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,0xFFE0); spr.fillRect(x+1,y+9,20,4,green); spr.fillCircle(x+11,y+7,1,black);
+  } else if(!strcmp(country,"DZ")) {
+    spr.fillRect(x+1,y+1,10,12,green); spr.fillRect(x+11,y+1,10,12,white); spr.fillCircle(x+10,y+7,3,red); spr.fillCircle(x+12,y+6,3,white);
+  } else if(!strcmp(country,"TN")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+11,y+7,4,white); spr.fillCircle(x+10,y+7,2,red); spr.fillCircle(x+13,y+7,1,red);
+  } else if(!strcmp(country,"JO")) {
+    spr.fillRect(x+1,y+1,20,4,black); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,green); spr.fillTriangle(x+1,y+1,x+9,y+7,x+1,y+13,red);
+  } else if(!strcmp(country,"IQ")) {
+    spr.fillRect(x+1,y+1,20,4,red); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,black); spr.fillRect(x+7,y+6,8,2,green);
+  } else if(!strcmp(country,"BA")) {
+    spr.fillRect(x+1,y+1,20,12,blue); spr.fillTriangle(x+9,y+1,x+20,y+1,x+20,y+13,0xFFE0);
+  } else if(!strcmp(country,"FJ")) {
+    spr.fillRect(x+1,y+1,20,12,0x7DFF); spr.fillRect(x+1,y+1,8,6,white); spr.drawLine(x+1,y+1,x+9,y+7,red); spr.drawLine(x+9,y+1,x+1,y+7,red); spr.fillRect(x+4,y+1,2,6,white);
+  } else if(!strcmp(country,"VN")) {
+    spr.fillRect(x+1,y+1,20,12,red); spr.fillCircle(x+11,y+7,3,0xFFE0);
+  } else if(!strcmp(country,"SM")) {
+    spr.fillRect(x+1,y+1,20,6,white); spr.fillRect(x+1,y+7,20,6,0xD69A);
   } else {
-    // Unknown/unmapped flag: show only the two-letter country code.
-    // Paint over the generic flag outline above so no badge/frame remains.
+    // Truly unknown calls remain neutral; never substitute an ISO text badge.
     spr.fillRect(x,y,22,14,0x1036);
-    spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(0x07FF);
-    spr.drawString(country,x+11,y+7);
+    spr.drawCircle(x+11,y+7,5,0x7BEF);
+    spr.drawLine(x+6,y+7,x+16,y+7,0x7BEF);
+    spr.drawLine(x+11,y+2,x+11,y+12,0x7BEF);
   }
 }
 

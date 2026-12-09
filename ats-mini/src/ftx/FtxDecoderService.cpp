@@ -95,6 +95,9 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
     lastChunkStartUs_ = lastChunkEndUs_ = lastBoundaryUs_ = lastChunkDeltaUs_ = 0;
     xSemaphoreTake(resultMutex_, portMAX_DELAY);
     memset(published_, 0, sizeof(published_));
+    memset(publishedOriginal_, 0, sizeof(publishedOriginal_));
+    memset(publishedExperimental_, 0, sizeof(publishedExperimental_));
+    originalTotalDecodes_ = experimentalTotalDecodes_ = 0;
     xSemaphoreGive(resultMutex_);
     originalLastSlotDecodes_ = experimentalLastSlotDecodes_ = 0;
     xQueueReset(queue_);
@@ -218,6 +221,18 @@ void FtxDecoderService::exit() {
   }
   if (compareSamples_) { heap_caps_free(compareSamples_); compareSamples_ = nullptr; }
   compareSampleCount_ = 0;
+}
+
+size_t FtxDecoderService::copyCompareResults(bool original, FtxDecodedMessage* out, size_t capacity) {
+  if (!out || capacity == 0 || !resultMutex_) return 0;
+  xSemaphoreTake(resultMutex_, portMAX_DELAY);
+  const FtxDecodedMessage* source = original ? publishedOriginal_ : publishedExperimental_;
+  size_t available = 0;
+  while (available < kResultCapacity && source[available].text[0]) ++available;
+  const size_t count = capacity < available ? capacity : available;
+  if (count) memcpy(out, source, count * sizeof(FtxDecodedMessage));
+  xSemaphoreGive(resultMutex_);
+  return count;
 }
 
 size_t FtxDecoderService::copyResults(FtxDecodedMessage* out, size_t capacity) {
@@ -468,6 +483,34 @@ void FtxDecoderService::decodeAndPublish() {
     if (experimentalReady) experimentalDecoder_.decodeSlot();
     originalLastSlotDecodes_ = static_cast<uint8_t>(decoder_.resultCount());
     experimentalLastSlotDecodes_ = static_cast<uint8_t>(experimentalDecoder_.resultCount());
+    FtxDecodedMessage originalFresh[kResultCapacity]{};
+    FtxDecodedMessage experimentalFresh[kResultCapacity]{};
+    const size_t originalCount = originalLastSlotDecodes_ < kResultCapacity ? originalLastSlotDecodes_ : kResultCapacity;
+    const size_t experimentalCount = experimentalLastSlotDecodes_ < kResultCapacity ? experimentalLastSlotDecodes_ : kResultCapacity;
+    for (size_t i = 0; i < originalCount; ++i) {
+      originalFresh[i] = decoder_.result(i);
+      originalFresh[i].slotId = static_cast<uint64_t>(slotStart / 1000000LL);
+      originalFresh[i].slotUtc = static_cast<time_t>(slotStart / 1000000LL);
+      originalFresh[i].utcValid = true;
+    }
+    for (size_t i = 0; i < experimentalCount; ++i) {
+      const ExperimentalFtxDecodedMessage& source = experimentalDecoder_.result(i);
+      strncpy(experimentalFresh[i].text, source.text, sizeof(experimentalFresh[i].text) - 1);
+      experimentalFresh[i].audioFrequencyHz = source.audioFrequencyHz;
+      experimentalFresh[i].snrDb = source.snrDb;
+      experimentalFresh[i].syncScore = source.syncScore;
+      experimentalFresh[i].ldpcErrors = source.ldpcErrors;
+      experimentalFresh[i].slotUtc = static_cast<time_t>(slotStart / 1000000LL);
+      experimentalFresh[i].slotId = static_cast<uint64_t>(slotStart / 1000000LL);
+      experimentalFresh[i].slotOffsetSeconds = source.slotOffsetSeconds;
+      experimentalFresh[i].utcValid = true;
+    }
+    xSemaphoreTake(resultMutex_, portMAX_DELAY);
+    memcpy(publishedOriginal_, originalFresh, sizeof(publishedOriginal_));
+    memcpy(publishedExperimental_, experimentalFresh, sizeof(publishedExperimental_));
+    xSemaphoreGive(resultMutex_);
+    originalTotalDecodes_ += static_cast<uint32_t>(originalCount);
+    experimentalTotalDecodes_ += static_cast<uint32_t>(experimentalCount);
     if (originalLastSlotDecodes_ || experimentalLastSlotDecodes_) ++decodedSlots_;
     const UBaseType_t stackAfterWords = uxTaskGetStackHighWaterMark(nullptr);
     BootDiagnostics::printf(

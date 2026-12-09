@@ -671,6 +671,7 @@ bool saveFtxOfflineSyncPreference(bool offline)
 
 uint8_t ftxActionCount()
 {
+  if(pageCompare) return 3;
   return pageMode == FtxMode::FT8 ? kFtxMenuItems : kFtxMenuItems - 4;
 }
 
@@ -965,6 +966,17 @@ void ftxUiClick()
     ftxMenuSelection = 0;
     return;
   }
+  if(pageCompare) {
+    switch(ftxMenuSelection) {
+      case 0:
+        if(ftxLogEnabled) ftxLogStop();
+        else if(!ftxLogStart()) statusShow("Logging unavailable", "Could not create A/B log");
+        break;
+      case 1: ftxActionsOpen = false; break;
+      case 2: ftxUiExit(); break;
+    }
+    return;
+  }
   if(ftxPresetMenuOpen) {
     const DecoderFrequencyPreset* preset = ftxPresetAt(ftxPresetSelection);
     bool applied = ftxPresetPreviewActive && !ftxPresetPreviewPending;
@@ -1130,6 +1142,12 @@ void drawFtxDecoderPage()
         spr.setTextColor(0x7BEF);
         spr.drawString("Waiting for B...", 12, 119, FONT_SMALL);
       }
+    }
+    if(ftxActionsOpen) {
+      const char* labels[3] = {"LOGGING", "BACK", "EXIT A/B"};
+      const char* values[3] = {ftxLogEnabled ? "ON" : "OFF", nullptr, nullptr};
+      DecoderMenuUi::draw("FT8 A/B ACTIONS", labels, values, 3, ftxMenuSelection,
+                          "TURN: SELECT", "CLICK: OPEN", nullptr, true);
     }
     return;
   }

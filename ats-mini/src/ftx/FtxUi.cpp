@@ -30,11 +30,7 @@ uint32_t decodedMessageCount = 0;
 uint64_t lastProcessedSlot = 0;
 bool haveProcessedSlot = false;
 
-// Temporarily raise receiver audio while the digital decoder is active.
-// The original user volume is restored when leaving the decoder page.
-constexpr uint8_t kFtxPlaybackVolume = 50;
-uint8_t volumeBeforeFtx = 0;
-bool ftxVolumeBoostActive = false;
+// Decoder volume is the shared system receiver volume; never override it on entry.
 // Toggle only the external speaker amplifier; keep SI473x audio and GPIO11 ADC capture alive.
 bool ftxSpeakerAmpBefore = true;
 bool ftxAudioMuteBefore = true;
@@ -824,16 +820,6 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
 
-  // Raise the SI473x output level for audible monitoring and a stronger
-  // signal at the existing audio tap. The decoder samples themselves are
-  // untouched; only the receiver's output volume register is changed.
-  volumeBeforeFtx = volume;
-  if(volume < kFtxPlaybackVolume) {
-    volume = kFtxPlaybackVolume;
-    rx.setVolume(volume);
-  }
-  ftxVolumeBoostActive = true;
-
   // Keep the amplifier powered for the GPIO11 decoder tap. Speaker ON/OFF
   // uses the separate active-high L/R mute line (GPIO3), not AMP_EN.
   ftxSpeakerAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
@@ -867,11 +853,6 @@ void ftxUiExit()
   digitalWrite(AUDIO_MUTE, ftxAudioMuteBefore ? HIGH : LOW);
   if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, ftxSpeakerAmpBefore ? HIGH : LOW);
   ftxSpeakerEnabled = ftxSpeakerAmpBefore && !ftxAudioMuteBefore;
-  if(ftxVolumeBoostActive) {
-    volume = volumeBeforeFtx;
-    rx.setVolume(volume);
-    ftxVolumeBoostActive = false;
-  }
   netInit(restoreNetworkMode);
   currentCmd = CMD_NONE;
 }
@@ -886,6 +867,7 @@ void ftxUiRotate(int delta)
     if(nextVolume != volume) {
       volume = static_cast<uint8_t>(nextVolume);
       rx.setVolume(volume);
+      prefsRequestSave(SAVE_SETTINGS);
     }
     return;
   }

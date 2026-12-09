@@ -201,7 +201,7 @@ void drawActionsOverlay() {
   char volumeText[8];
   snprintf(volumeText, sizeof(volumeText), "%u", static_cast<unsigned>(volume));
   values[3] = volumeText;
-  DecoderMenuUi::draw("AMBERWAVE ACTIONS", labels, values, kActionCount,
+  DecoderMenuUi::draw("FT8 ACTIONS", labels, values, kActionCount,
                       actionSelection,
                       volumeAdjusting ? "TURN: VOLUME" : "TURN: SELECT",
                       volumeAdjusting ? "CLICK: DONE" : "CLICK: OPEN",

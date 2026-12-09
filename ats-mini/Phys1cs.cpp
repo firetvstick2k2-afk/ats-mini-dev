@@ -2,7 +2,7 @@
 #include "Menu.h"
 
 // Seven selectable areas: volume, five frequency digits, and seek.
-static uint8_t selectedArea = 5;
+static uint8_t selectedArea = 0;
 
 uint32_t phys1csDigitStep(int selection)
 {
@@ -51,7 +51,7 @@ bool phys1csClick(bool shortPress)
   if(!shortPress)
   {
     if(phys1csEditing()) currentCmd = CMD_NONE;
-    else if(selection == 0) currentCmd = CMD_MENU;
+    else if(selection == 0) { selectedArea = 0; currentCmd = CMD_MENU; }
     else if(selection == 6) currentCmd = CMD_SEEK;
     else
     {
@@ -76,7 +76,7 @@ bool phys1csClick(bool shortPress)
     return true;
   }
   selectedArea = selection;
-  if(selection == 0) currentCmd = CMD_MENU;
+  if(selection == 0) { selectedArea = 0; currentCmd = CMD_MENU; }
   else if(selection == 6) currentCmd = CMD_SEEK;
   else
   {

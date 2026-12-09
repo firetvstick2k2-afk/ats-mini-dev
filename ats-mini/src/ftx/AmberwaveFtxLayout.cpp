@@ -89,11 +89,48 @@ void drawSplit(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int 
   }
   if(!n){spr.setTextDatum(TL_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("Waiting for decoded stations...",x,y);}
 }
+const char* countryDisplayName(const char* code){
+  struct CountryName{const char* code;const char* name;};
+  static const CountryName names[]={
+    {"DE","GERMANY"},{"GB","U.K."},{"FR","FRANCE"},{"IT","ITALY"},
+    {"ES","SPAIN"},{"PT","PORTUGAL"},{"NL","NETHERLANDS"},{"BE","BELGIUM"},
+    {"CH","SWITZERLAND"},{"AT","AUSTRIA"},{"CZ","CZECHIA"},{"SK","SLOVAKIA"},
+    {"PL","POLAND"},{"SE","SWEDEN"},{"DK","DENMARK"},{"NO","NORWAY"},
+    {"FI","FINLAND"},{"IE","IRELAND"},{"IS","ICELAND"},{"GR","GREECE"},
+    {"TR","TURKEY"},{"RU","RUSSIA"},{"UA","UKRAINE"},{"BY","BELARUS"},
+    {"RO","ROMANIA"},{"BG","BULGARIA"},{"HU","HUNGARY"},{"RS","SERBIA"},
+    {"HR","CROATIA"},{"SI","SLOVENIA"},{"BA","BOSNIA"},{"ME","MONTENEGRO"},
+    {"MK","N. MACEDONIA"},{"AL","ALBANIA"},{"EE","ESTONIA"},{"LV","LATVIA"},
+    {"LT","LITHUANIA"},{"MD","MOLDOVA"},{"LU","LUXEMBOURG"},{"MT","MALTA"},
+    {"CY","CYPRUS"},{"US","U.S.A."},{"CA","CANADA"},{"MX","MEXICO"},
+    {"BR","BRAZIL"},{"AR","ARGENTINA"},{"CL","CHILE"},{"UY","URUGUAY"},
+    {"PE","PERU"},{"CO","COLOMBIA"},{"VE","VENEZUELA"},{"JP","JAPAN"},
+    {"CN","CHINA"},{"KR","S. KOREA"},{"TW","TAIWAN"},{"IN","INDIA"},
+    {"PK","PAKISTAN"},{"BD","BANGLADESH"},{"TH","THAILAND"},{"VN","VIETNAM"},
+    {"MY","MALAYSIA"},{"SG","SINGAPORE"},{"ID","INDONESIA"},{"PH","PHILIPPINES"},
+    {"AU","AUSTRALIA"},{"NZ","NEW ZEALAND"},{"ZA","S. AFRICA"},{"EG","EGYPT"},
+    {"MA","MOROCCO"},{"DZ","ALGERIA"},{"TN","TUNISIA"},{"ET","ETHIOPIA"},
+    {"KE","KENYA"},{"NG","NIGERIA"},{"GH","GHANA"},{"SA","SAUDI ARABIA"},
+    {"AE","U.A.E."},{"IL","ISRAEL"},{"IR","IRAN"},{"IQ","IRAQ"},
+    {"PR","PUERTO RICO"},{"VI","U.S. VIRGIN ISLANDS"},{"BM","BERMUDA"},
+    {"AI","ANGUILLA"},{"MS","MONTSERRAT"},{"VG","BRITISH V.I."},
+    {"CW","CURACAO"},{"BQ","BONAIRE"},{"SX","SINT MAARTEN"},{"AW","ARUBA"},
+    {"GI","GIBRALTAR"},{"SH","ST. HELENA"},{"MU","MAURITIUS"},{"FJ","FIJI"},
+    {"PN","PITCAIRN"},{"NF","NORFOLK ISLAND"},{"CC","COCOS ISLANDS"},{"CX","CHRISTMAS ISLAND"}
+  };
+  if(!code||!*code)return "UNKNOWN";
+  for(const auto& item:names)if(!strcmp(code,item.code))return item.name;
+  return code;
+}
 void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int rows,int rh){
   double qlat=0,qlon=0;bool have=toLatLon(s.qthLocator,qlat,qlon);
+  const int landTextX=x+26;
+  const int decodedX=x+111;
+  const int hzRight=x+w-48;
   spr.setFont(FONT_SMALL);spr.setTextColor(kCyan,kBg);spr.setTextDatum(TL_DATUM);
-  spr.drawString("LAND",x,y);spr.drawString("DECODED",x+27,y);
-  spr.setTextDatum(TR_DATUM);spr.drawString("Hz",x+w-48,y);spr.drawString("KM",x+w,y);
+  spr.drawString("LAND",x,y);
+  spr.setTextDatum(MC_DATUM);spr.drawString("DECODED",decodedX+65,y);
+  spr.setTextDatum(TR_DATUM);spr.drawString("Hz",hzRight,y);spr.drawString("KM",x+w,y);
   size_t n=s.messageCount<static_cast<size_t>(rows)?s.messageCount:static_cast<size_t>(rows);
   for(size_t i=0;i<n;++i){
     const auto&m=s.messages[s.messageCount-n+i];int yy=y+13+static_cast<int>(i)*rh;
@@ -101,11 +138,12 @@ void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int ro
     findCall(m.text,call,sizeof(call));if(call[0])strncpy(country,amberwaveCountryForCall(call),sizeof(country)-1);
     if(have)resolveDistance(m,qlat,qlon,dist,sizeof(dist));
     snprintf(hz,sizeof(hz),"%.0f",m.audioFrequencyHz);
-    amberwaveDrawFlag(country,x,yy+0);
-    // Center the decoded line vertically against the 14 px flag.
-    drawFitText(m.text,x+26,yy+3,w-26-82);
+    amberwaveDrawFlag(country,x,yy);
+    spr.setFont(FONT_SMALL);spr.setTextDatum(TL_DATUM);spr.setTextColor(kText,kBg);
+    drawFitText(countryDisplayName(country),landTextX,yy+2,decodedX-landTextX-5);
+    drawFitText(m.text,decodedX,yy+2,hzRight-decodedX-8);
     spr.setTextDatum(TR_DATUM);spr.setFont(FONT_DEFAULT);spr.setTextColor(kCyan,kBg);
-    spr.drawString(hz,x+w-48,yy+3);spr.drawString(dist,x+w,yy+3);
+    spr.drawString(hz,hzRight,yy+3);spr.drawString(dist,x+w,yy+3);
   }
   if(!n){spr.setTextDatum(TL_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("Waiting for decoded stations...",x,y+16);}
 }
@@ -142,4 +180,4 @@ void drawMap(const AmberwaveFtxPresentation::Snapshot&s){
 void amberwaveFtxLayoutReset(){selectedView=AmberwaveFtxView::Split;}
 void amberwaveFtxLayoutRotate(int steps){while(steps>0){selectedView=static_cast<AmberwaveFtxView>((static_cast<uint8_t>(selectedView)+1)%4);--steps;}while(steps<0){selectedView=static_cast<AmberwaveFtxView>((static_cast<uint8_t>(selectedView)+3)%4);++steps;}}
 AmberwaveFtxView amberwaveFtxLayoutView(){return selectedView;}
-void drawAmberwaveFtxLayout(const AmberwaveFtxPresentation::Snapshot&s){switch(selectedView){case AmberwaveFtxView::Waterfall:drawHeader("WATERFALL",s);drawWaterfall(s,7,38,306,119);break;case AmberwaveFtxView::Log:drawHeader("LOG",s);drawLog(s,9,37,302,8,14);break;case AmberwaveFtxView::Map:drawHeader("MAP",s);drawMap(s);break;case AmberwaveFtxView::Split:default:drawHeader("SPLIT",s);drawWaterfall(s,7,38,132,119);spr.drawFastVLine(145,38,119,kGrid);drawSplit(s,152,40,160,7,16);break;}spr.setTextDatum(BL_DATUM);spr.setTextColor(kMuted,kBg);spr.setFont(FONT_DEFAULT);spr.drawString("ROTATE: VIEW   PRESS: ACTIONS",8,168);}
+void drawAmberwaveFtxLayout(const AmberwaveFtxPresentation::Snapshot&s){switch(selectedView){case AmberwaveFtxView::Waterfall:drawHeader("",s);drawWaterfall(s,7,38,306,119);break;case AmberwaveFtxView::Log:drawHeader("LOG",s);drawLog(s,9,37,302,8,14);break;case AmberwaveFtxView::Map:drawHeader("MAP",s);drawMap(s);break;case AmberwaveFtxView::Split:default:drawHeader("SPLIT",s);drawWaterfall(s,7,38,132,119);spr.drawFastVLine(145,38,119,kGrid);drawSplit(s,152,40,160,7,16);break;}spr.setTextDatum(BL_DATUM);spr.setTextColor(kMuted,kBg);spr.setFont(FONT_DEFAULT);spr.drawString("ROTATE: VIEW   PRESS: ACTIONS",8,168);}

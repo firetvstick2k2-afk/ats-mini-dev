@@ -828,11 +828,8 @@ static void webInit()
   server.on("/patches", HTTP_GET, webPatchesPage);
   server.on("/patches", HTTP_POST, webPatchesComplete, webUploadPatch);
 
-  // CW Academy: browser owns lessons/audio/scoring; ATS Mini only reports paddle timings.
-  server.on("/morse", HTTP_GET, [] (AsyncWebServerRequest *request) {
-    if(!webIsAuthenticated(request)) return request->requestAuthentication();
-    request->send_P(200, "text/html", pageMorseRemote);
-  });
+  // CW Academy: register specific subpaths before /morse so the page route
+  // cannot shadow the paddle polling and trainer-exit endpoints.
   server.on("/morse/paddle.json", HTTP_GET, [] (AsyncWebServerRequest *request) {
     if(!webIsAuthenticated(request)) return request->requestAuthentication();
     morseRemoteWebPoll();
@@ -847,6 +844,10 @@ static void webInit()
     if(!webIsAuthenticated(request)) return request->requestAuthentication();
     morseRemoteRequestClose();
     request->send(200, "text/plain", "CW Trainer closed");
+  });
+  server.on("/morse", HTTP_GET, [] (AsyncWebServerRequest *request) {
+    if(!webIsAuthenticated(request)) return request->requestAuthentication();
+    request->send_P(200, "text/html", pageMorseRemote);
   });
 
   // Start web server

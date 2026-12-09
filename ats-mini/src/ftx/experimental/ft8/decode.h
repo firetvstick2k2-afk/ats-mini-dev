@@ -22,9 +22,9 @@ typedef struct
 // #define WATERFALL_USE_PHASE
 
 #ifdef WATERFALL_USE_PHASE
-#define WF_ELEM_T          waterfall_cpx_t
-#define WF_ELEM_MAG(x)     ((x).mag)
-#define WF_ELEM_MAG_INT(x) (int)(2 * ((x).mag + 120.0f))
+#define EXPERIMENTAL_WF_ELEM_T          waterfall_cpx_t
+#define EXPERIMENTAL_WF_ELEM_MAG(x)     ((x).mag)
+#define EXPERIMENTAL_WF_ELEM_MAG_INT(x) (int)(2 * ((x).mag + 120.0f))
 #else
 static inline uint8_t wf_read_u8(const uint8_t *ptr)
 {
@@ -50,25 +50,29 @@ static inline void wf_write_u8(uint8_t *ptr, uint8_t val)
     *ptr = val;
 }
 
-#define WF_ELEM_T          uint8_t
+#define EXPERIMENTAL_WF_ELEM_T          uint8_t
 
-// WF_NIBBLE: each waterfall byte packs two 4-bit oversampling sub-planes (low nibble = even
+// EXPERIMENTAL_WF_NIBBLE: each waterfall byte packs two 4-bit oversampling sub-planes (low nibble = even
 // sub index, high nibble = odd), so time_osr*freq_osr = 2 costs no more RAM than 1x1. A nibble
 // is a companded level above the local noise floor (ftx_nib_level[], half-dB units: 2 dB steps
 // around the noise where weak signals live, wider steps up to +37 dB so strong signals and their
 // window leakage stay apart). The decoder only uses magnitude differences.
-#ifndef WF_NIBBLE
-#define WF_NIBBLE 1
+#ifndef EXPERIMENTAL_WF_NIBBLE
+#ifdef WF_NIBBLE
+#define EXPERIMENTAL_WF_NIBBLE WF_NIBBLE
+#else
+#define EXPERIMENTAL_WF_NIBBLE 1
+#endif
 #endif
 
-#if WF_NIBBLE
+#if EXPERIMENTAL_WF_NIBBLE
 extern uint8_t ftx_wf_shift;              // nibble selected by the last get_cand_mag() (0 or 4)
 extern const int8_t ftx_nib_level[16];    // level -> half-dB above the noise median
-#define WF_ELEM_MAG_INT(x) ((int)ftx_nib_level[(wf_read_u8(&(x)) >> ftx_wf_shift) & 0x0F])
-#define WF_ELEM_MAG(x)     ((float)WF_ELEM_MAG_INT(x) * 0.5f)
+#define EXPERIMENTAL_WF_ELEM_MAG_INT(x) ((int)ftx_nib_level[(wf_read_u8(&(x)) >> ftx_wf_shift) & 0x0F])
+#define EXPERIMENTAL_WF_ELEM_MAG(x)     ((float)EXPERIMENTAL_WF_ELEM_MAG_INT(x) * 0.5f)
 #else
-#define WF_ELEM_MAG(x)     ((float)wf_read_u8(&(x))*0.5f - 120.0f)
-#define WF_ELEM_MAG_INT(x) ((int)wf_read_u8(&(x)))
+#define EXPERIMENTAL_WF_ELEM_MAG(x)     ((float)wf_read_u8(&(x))*0.5f - 120.0f)
+#define EXPERIMENTAL_WF_ELEM_MAG_INT(x) ((int)wf_read_u8(&(x)))
 #endif
 #endif
 
@@ -85,8 +89,8 @@ typedef struct
     int num_bins;            ///< number of FFT bins in terms of 6.25 Hz
     int time_osr;            ///< number of time subdivisions
     int freq_osr;            ///< number of frequency subdivisions
-    WF_ELEM_T* mag;          ///< FFT magnitudes; WF_NIBBLE: (time_osr*freq_osr+1)/2 planes of max_blocks*num_bins bytes
-    int block_stride;        ///< Helper value = freq_osr * num_bins (WF_NIBBLE: num_bins)
+    EXPERIMENTAL_WF_ELEM_T* mag;          ///< FFT magnitudes; EXPERIMENTAL_WF_NIBBLE: (time_osr*freq_osr+1)/2 planes of max_blocks*num_bins bytes
+    int block_stride;        ///< Helper value = freq_osr * num_bins (EXPERIMENTAL_WF_NIBBLE: num_bins)
     ftx_protocol_t protocol; ///< Indicate if using FT4 or FT8
 } ftx_waterfall_t;
 

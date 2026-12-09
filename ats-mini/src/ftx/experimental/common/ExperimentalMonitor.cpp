@@ -49,7 +49,7 @@ static inline float half_get(const uint32_t* q, int i)
 
 static void waterfall_init(ftx_waterfall_t* me, int max_blocks, int num_bins, int time_osr, int freq_osr)
 {
-#if WF_NIBBLE
+#if EXPERIMENTAL_WF_NIBBLE
     int num_planes = (time_osr * freq_osr + 1) / 2;   // two sub-planes per byte
     me->block_stride = num_bins;
 #else
@@ -65,11 +65,11 @@ static void waterfall_init(ftx_waterfall_t* me, int max_blocks, int num_bins, in
     me->mag = NULL;
 #if defined(ESP32) || defined(ESP_PLATFORM)
     size_t aligned_size = (plane_size + 3U) & ~3U;
-    me->mag = (WF_ELEM_T*)heap_caps_malloc(aligned_size, MALLOC_CAP_32BIT);
+    me->mag = (EXPERIMENTAL_WF_ELEM_T*)heap_caps_malloc(aligned_size, MALLOC_CAP_32BIT);
 #endif
     if (!me->mag)
     {
-        me->mag = (WF_ELEM_T*)malloc(plane_size);
+        me->mag = (EXPERIMENTAL_WF_ELEM_T*)malloc(plane_size);
     }
     LOG(LOG_DEBUG, "Waterfall plane size = %zu\n", plane_size);
 }
@@ -95,7 +95,7 @@ void experimental_monitor_init(experimental_monitor_t* me, const experimental_mo
     me->row_db8 = NULL;
     me->half_buf = NULL;
     me->half_idx = 0;
-#if WF_NIBBLE
+#if EXPERIMENTAL_WF_NIBBLE
     // time_osr=2: half_buf keeps the previous block's second half (ping-pong) and the current
     // first half, as raw float bits in 32-bit-only IRAM when available (see half_put/half_get).
     // freq_osr=2: last_frame holds the windowed frame for the cos/sin-modulated FFTs and
@@ -126,7 +126,7 @@ void experimental_monitor_init(experimental_monitor_t* me, const experimental_mo
     me->max_bin = (int)(cfg->f_max * symbol_period) + 1;
     const int num_bins = me->max_bin - me->min_bin;
 
-#if WF_NIBBLE
+#if EXPERIMENTAL_WF_NIBBLE
     if (cfg->freq_osr > 1)
         me->aux_bins = (float*)malloc(2 * num_bins * sizeof(float));
     me->row_db8 = (uint8_t*)calloc(num_bins, 1);
@@ -165,7 +165,7 @@ static inline uint8_t db_to_u8(experimental_monitor_t* me, float mag2)
     return (uint8_t)((scaled < 0) ? 0 : ((scaled > 255) ? 255 : scaled));
 }
 
-#if WF_NIBBLE
+#if EXPERIMENTAL_WF_NIBBLE
 #define NIB_GROUP 16   // bins per noise-floor estimate (100 Hz)
 
 static int median16(const uint8_t* v, int n)
@@ -192,7 +192,7 @@ void experimental_monitor_store_row(ftx_waterfall_t* wf, int block, int sub, con
         int n = (g == ngroups - 1) ? nb - g * NIB_GROUP : NIB_GROUP;
         med[g] = median16(&db8[g * NIB_GROUP], n);
     }
-    WF_ELEM_T* row = wf->mag + (size_t)(sub >> 1) * wf->max_blocks * wf->block_stride + (size_t)block * wf->block_stride;
+    EXPERIMENTAL_WF_ELEM_T* row = wf->mag + (size_t)(sub >> 1) * wf->max_blocks * wf->block_stride + (size_t)block * wf->block_stride;
     const int shift = (sub & 1) * 4;
     const int other_shift = 4 - shift;
     for (int b = 0; b < nb; ++b)
@@ -223,7 +223,7 @@ void experimental_monitor_store_row(ftx_waterfall_t* wf, int block, int sub, con
 int experimental_monitor_row_level(const ftx_waterfall_t* wf, int block, int bin)
 {
     // 8-bit view (0.5 dB units, noise floor near 100) of sub-plane 0, for waterfall displays
-    const WF_ELEM_T* row = wf->mag + (size_t)block * wf->block_stride;
+    const EXPERIMENTAL_WF_ELEM_T* row = wf->mag + (size_t)block * wf->block_stride;
     return 100 + ftx_nib_level[wf_read_u8(&row[bin]) & 0x0F];
 }
 
@@ -342,7 +342,7 @@ void experimental_monitor_process(experimental_monitor_t* me, const float* frame
         work[pos] *= me->fft_norm * hann_i(pos, me->nfft);
     kiss_fftr(me->fft_cfg, work, (kiss_fft_cpx*)work);
     const kiss_fft_cpx* fd = (const kiss_fft_cpx*)work;
-    WF_ELEM_T* dst = &me->wf.mag[me->wf.num_blocks * me->wf.block_stride];
+    EXPERIMENTAL_WF_ELEM_T* dst = &me->wf.mag[me->wf.num_blocks * me->wf.block_stride];
     for (int bin = me->min_bin, i = 0; bin < me->max_bin; ++bin, ++i)
         wf_write_u8(&dst[i], db_to_u8(me, fd[bin].r * fd[bin].r + fd[bin].i * fd[bin].i));
     ++me->wf.num_blocks;
@@ -363,7 +363,7 @@ void experimental_monitor_resynth(const experimental_monitor_t* me, const candid
     offset = (offset * me->wf.freq_osr);     // + candidate->freq_sub;
     offset = (offset * me->wf.num_bins);     // + candidate->freq_offset;
 
-    WF_ELEM_T* el = me->wf.mag + offset;
+    EXPERIMENTAL_WF_ELEM_T* el = me->wf.mag + offset;
 
     // DFT frequency data - initialize to zero
     kiss_fft_cpx freqdata[num_ifft];

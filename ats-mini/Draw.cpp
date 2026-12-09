@@ -6,6 +6,7 @@
 #include "BleMode.h"
 #include "Draw.h"
 #include "src/ftx/FtxUi.h"
+#include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxUi.h"
@@ -919,6 +920,13 @@ void drawScreen()
   if(currentCmd == CMD_FTX_DECODER)
   {
     drawFtxDecoderPage();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  if(currentCmd == CMD_AMBERWAVE_FTX)
+  {
+    drawAmberwaveFtxUi();
     spr.pushSprite(0, 0);
     return;
   }

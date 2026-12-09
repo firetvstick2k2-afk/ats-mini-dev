@@ -306,7 +306,7 @@ static uint8_t dateTimeHour;
 static uint8_t dateTimeMinute;
 static uint8_t dateTimeSecond;
 
-uint8_t uiLayoutIdx = 5;
+uint8_t uiLayoutIdx = 10;
 static const char *uiLayoutDesc[] = { "Original", "S-Meter", "NewUI", "Waterfall", "Clean", "TEF6686", "TinyRadio", "HJB", "DAB", "Neon Bars", "phys1cs" };
 
 uint8_t usbModeIdx = USB_OFF;

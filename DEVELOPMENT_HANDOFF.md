@@ -1,6 +1,6 @@
 # ATS Mini Development Handoff
 
-Last updated: 2026-12-09 — Amberwave FT8 presentation adapter started on development; firmware build and device validation pending.
+Last updated: 2026-12-09 — Amberwave FT8 now has an independent screen command, UI controller and menu/input routing on development; firmware build and device validation pending.
 Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev
 Active branch: `development` only. Never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
 Current development HEAD at handoff update: see current GitHub branch ref.
@@ -18,6 +18,11 @@ Current development HEAD at handoff update: see current GitHub branch ref.
 - First renderer milestone committed on 2026-12-09: `ats-mini/src/ftx/AmberwaveFtxLayout.h/.cpp` (`f9a934f` and `eac03ed`). It provides isolated SPLIT, WATERFALL, LOG, and MAP view selection/rendering from the adapter snapshot. MAP plots decoded Maidenhead locators on a simple graticule. This is a first-pass native renderer, not yet a full-fidelity upstream Amberwave port: exact upstream palette/scale/controls, persisted settings, locator/database enrichment and action overlay remain open.
 - The renderer is not yet wired to `Draw.cpp`, menu selection, or the main input loop; no new screen command has been allocated yet. `FtxUi.cpp` remains untouched. No firmware compile, Actions run, flash, or device validation has been performed for these renderer commits.
 - The current service's waterfall API is a copied snapshot; the view layer must keep all expensive drawing and map work on the UI/main task and avoid blocking the audio/decoder worker.
+
+- Independent UI-controller milestone committed on 2026-12-09: added `ats-mini/src/ftx/AmberwaveFtxUi.h/.cpp`. The module owns a separate `FtxDecoderService` instance configured for `FtxEngine::Experimental`, subscribes to the existing `sharedAudioCapture()` producer (no second GPIO11 sampler), snapshots published messages/waterfall, and controls the independent four-view layout. It uses UTC synchronization, stops/restores the configured network mode on entry/exit, and restores the speaker mute/amplifier state without changing the user's volume.
+- Allocated `CMD_AMBERWAVE_FTX = 0x5000`. The `FT8 WATERFALL` menu entry now opens this independent screen; `FT8 ORIGINAL` remains routed through the existing `CMD_FTX_DECODER` and `FtxUi.cpp`. Added separate draw, encoder rotate, click/actions, tick and long-press exit dispatch. Actions overlay offers NEXT VIEW, EXIT and BACK. German, English and Italian menu templates were updated together.
+- Source-level integration checks on 2026-12-09 confirmed all three menu templates include and route the new UI, Draw/main-loop dispatch contains the new command handlers, the command is defined, and `FtxUi.cpp` retains its protected pre-A/B blob SHA `908b70a911548314ffd85d7e64bac8e5958030e0`. These checks are not a compiler or runtime test.
+- **Not yet verified:** firmware compilation, GitHub Actions, flash, display rendering, decoder reception, menu interaction or device-level audio/network restoration. No build was started by this change. The new controller and the first-pass renderer must be compiled and tested on the ATS Mini before treating the Amberwave UI as working.
 
 ## Binding current task — Multi Spectrum
 

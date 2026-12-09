@@ -2283,3 +2283,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Commits:** `e5b255ae`, `850e8952`, `77736e3c`, `9b854b61`, `11385d2c`, `d2910297`, `cd62d617`.
 - **Status:** Quelländerungen committed, aber noch nicht kompiliert, durch GitHub Actions bestätigt oder am Gerät getestet. Insbesondere PSRAM-Verfügbarkeit, 15-Sekunden-Puffergrenze, Queue-Verluste während der sequentiellen Dekodierung, Live-Textanzeige und Zähler müssen im Build und am ATS Mini geprüft werden.
 - **Noch offen:** ein separater LittleFS-A/B-Textlog mit A/B-Kennung, UTC-Slot, SNR, Frequenz und Nachricht; bislang ist die Anzeige umgesetzt, aber kein neuer dauerhafter A/B-Log ergänzt.
+
+
+### FT8 A/B – Live-Anzeige und LittleFS-Protokoll ergänzt (2026-12-09)
+- Die A/B-Seite zeigt jetzt oben die kumulativen Zähler `A: n | B: n` seit Testbeginn. Darunter stehen die letzten zwei Nachrichten von A / Original im oberen und die letzten zwei von B / Amberwave im unteren Anzeigebereich.
+- Das vorhandene Menü `LOGGING` startet im A/B-Modus eine eigene Datei mit Präfix `FT8_AB_`. Jede Zeile enthält Decoderkennung A/B, UTC-Slotzeit, Empfangsfrequenz, SNR, Audiofrequenz und dekodierten Nachrichtentext. Die normale FT8-Logging-Datei bleibt davon getrennt.
+- Die Textanzeige und das Schreiben nach LittleFS laufen im UI-Aktualisierungspfad, nicht im Audio-Capture-Callback.
+- **Aktueller Stand:** Variante B, getrennte Ergebnislisten, Live-Anzeige und A/B-Textlog sind committed. Noch kein Build/CI-Run und kein Gerätetest; ein Push-Run wurde für die bisher geprüfte Commit-ID nicht gefunden. Die manuelle Workflow-Auslösung ist in dieser Sitzung nicht verfügbar.
+- **Unverändert:** `FtxDecoder.cpp/.h`, `ExperimentalFtxDecoder.cpp/.h`, Original-FT8-Library und Audio-Capture-Dateien wurden von diesen Änderungen nicht angefasst.

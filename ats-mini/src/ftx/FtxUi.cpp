@@ -80,6 +80,25 @@ const char* countryForCall(const char* call)
   if(!strcmp(dxcc3,"ZD7") || !strcmp(dxcc3,"ZD8")) return "SH";
   if(!strcmp(dxcc3,"3D2")) return "FJ"; // Fiji
   if(!strcmp(dxcc3,"3W")) return "VN";
+  if(!strncmp(call,"EA8",3) || !strncmp(call,"EA9",3)) return "ES";
+  if(!strncmp(call,"EA6",3)) return "ES";
+  if(!strncmp(call,"KP4",3) || !strncmp(call,"KP3",3)) return "PR";
+  if(!strncmp(call,"KP2",3)) return "VI";
+  if(!strncmp(call,"KH6",3) || !strncmp(call,"KH7",3) || !strncmp(call,"KL7",3)) return "US";
+  if(!strncmp(call,"9M2",3) || !strncmp(call,"9M4",3) ||
+     !strncmp(call,"9M6",3) || !strncmp(call,"9M8",3)) return "MY";
+  if(!strncmp(call,"VP2E",4)) return "AI";
+  if(!strncmp(call,"VP2M",4)) return "MS";
+  if(!strncmp(call,"VP2V",4)) return "VG";
+  if(!strncmp(call,"VP6",3)) return "PN";
+  if(!strncmp(call,"VP8",3)) return "FK";
+  if(!strncmp(call,"ZL7",3) || !strncmp(call,"ZL8",3) || !strncmp(call,"ZL9",3)) return "NZ";
+  if(!strncmp(call,"VK9C",4)) return "CC";
+  if(!strncmp(call,"VK9N",4)) return "NF";
+  if(!strncmp(call,"VK9W",4) || !strncmp(call,"VK9X",4)) return "CX";
+  if(!strncmp(call,"YB",2) || !strncmp(call,"YC",2) || !strncmp(call,"YD",2) ||
+     !strncmp(call,"YE",2) || !strncmp(call,"YF",2) || !strncmp(call,"YG",2) ||
+     !strncmp(call,"YH",2)) return "ID";
   char prefix[4] = {};
   size_t n = 0;
   while(call[n] && !isdigit(static_cast<unsigned char>(call[n])) && n < 3) {

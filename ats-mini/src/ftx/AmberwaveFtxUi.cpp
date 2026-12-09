@@ -142,7 +142,6 @@ void startPresetPreview() {
   }
   previewPending = false;
   // Briefly open the speaker so the selected frequency can be auditioned.
-  previewSpeakerWasEnabled = speakerEnabled;
   setSpeaker(true);
 }
 
@@ -310,6 +309,7 @@ void amberwaveFtxUiClick() {
     case 1:
       presetDecoder = actionSelection == 0 ? DecoderKind::FT8 : DecoderKind::FT4;
       presetMenuOpen = true;
+      previewSpeakerWasEnabled = speakerEnabled;
       presetSelection = presetScroll = 0;
       schedulePresetPreview(millis());
       break;

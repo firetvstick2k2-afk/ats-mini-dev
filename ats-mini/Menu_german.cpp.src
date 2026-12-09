@@ -14,6 +14,7 @@
 #include "AllBandSpectrum.h"
 #include "src/radio/DecoderFrequencyList.h"
 #include "src/ftx/FtxUi.h"
+#include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"
@@ -1028,7 +1029,7 @@ static void clickDecoderMenu(int idx)
     case 2: if(cwUiOpen()) currentCmd = CMD_CW_DECODER; break;
     case 3: if(rttyUiOpen(45.45f)) currentCmd = CMD_RTTY_DECODER; break;
     case 4: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Original)) currentCmd = CMD_FTX_DECODER; break;
-    case 5: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Experimental)) currentCmd = CMD_FTX_DECODER; break;
+    case 5: if(amberwaveFtxUiOpen()) currentCmd = CMD_AMBERWAVE_FTX; break;
     default: currentCmd = CMD_PROGRAMMES; break;
   }
 }
@@ -1130,6 +1131,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_DECODER_MENU: clickDecoderMenu(decoderMenuIdx); break;
     case CMD_DECODER_FREQUENCIES: decoderFrequencyClick(); break;
     case CMD_FTX_DECODER: ftxUiExit(); break;
+    case CMD_AMBERWAVE_FTX: amberwaveFtxUiExit(); break;
     case CMD_SPECTRUM_MENU:
       if(spectrumMenuIdx == 0) spectrumScannerStart();
       else currentCmd = CMD_SPECTRUM_MENU; // Gesamtes Bandspektrum folgt später.

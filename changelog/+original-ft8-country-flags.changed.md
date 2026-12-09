@@ -1,0 +1,1 @@
+The Original FT8 decode list now recognizes additional DXCC callsign prefixes and draws compact country flags for a broader set of entities. Unresolved calls use a neutral marker instead of a two-letter code. The change is isolated from Amberwave and the decoder engine.

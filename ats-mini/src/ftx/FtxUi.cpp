@@ -755,7 +755,7 @@ void ftxAbLogMessage(char decoder, const FtxDecodedMessage& message)
   const bool haveTime = message.utcValid && gmtime_r(&message.slotUtc, &stamp) != nullptr;
   char timeText[24] = "unknown";
   if(haveTime) strftime(timeText, sizeof(timeText), "%Y-%m-%d %H:%M:%S", &stamp);
-  file.printf("%c | %s | %u.%03u | %.1f | %.1f | %s\\n",
+  file.printf("%c | %s | %u.%03u | %.1f | %.1f | %s\n",
     decoder, timeText, static_cast<unsigned>(currentFrequency / 1000),
     static_cast<unsigned>(currentFrequency % 1000), message.snrDb,
     message.audioFrequencyHz, message.text);

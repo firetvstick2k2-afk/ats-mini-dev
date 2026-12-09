@@ -2389,3 +2389,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Commits: `1f22041d7505256ebc275fe0018ef1d762c77dde` (flag graphics and initial mapping); `e487585b8c243bba41a2eb4fdd1bd4a973ba5c7b` (extended prefix handling).
 - Current `FtxUi.cpp` blob SHA: `9f110c33a3f50f10778d79354868b352fe876ed8`.
 - **Validation:** source edits only. No compile, GitHub Actions run, flash, or device test was started by the assistant. The user starts the manual firmware workflow. Confirm the new flag rendering and representative DXCC prefix mappings on-device after a successful build.
+
+
+### Original FT8 flag coverage follow-up (2026-12-09)
+- Added simplified native flag renderers for the remaining entities already returned by the Original FT8 callsign-prefix table, including the Nordic and Central European flags, additional African/Asian/American countries, and common island entities.
+- Source review confirms all 187 distinct ISO-style entity codes currently returned by `countryForCall()` now have a corresponding flag-rendering branch or an explicitly grouped territory flag renderer. This is source-level coverage only; visual accuracy at 22×14 pixels and the DXCC prefix table still require on-device review.
+- Follow-up commits: `823190e0ceaca2985688131afcf46e1db937ae97` (expanded flag set); `d0b54a92e4ae6434e2168fec1ad739303109500c` (additional entity flags); `87a930583a3f0cedd942f13d1a8bff2db8f5845c` (renderer branch-structure correction).
+- Current `FtxUi.cpp` blob SHA: `9dd6876dbeb1a650e6c5d228ed3fc44b4fc367f9`. A lexical source check confirms balanced braces; no compile was run.
+- No Actions run was started by the assistant. The latest branch-head commit should be checked for an automatically triggered push run; if none exists, the user can start the usual manual firmware workflow.

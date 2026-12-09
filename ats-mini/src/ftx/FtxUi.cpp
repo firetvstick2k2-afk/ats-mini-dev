@@ -1124,8 +1124,11 @@ void drawFtxDecoderPage()
     spr.setTextColor(cyan);
     spr.drawString("A / ORIGINAL", 10, 31, FONT_SMALL);
     for(int i=0;i<2;++i) {
-      if(compareOriginalMessages[i].text[0])
-        drawClippedText(compareOriginalMessages[i].text, 12, 49+i*21, 296, 0xFFFF);
+      if(compareOriginalMessages[i].text[0]) {
+        char line[FTX_MAX_MESSAGE_LENGTH+4] = {};
+        snprintf(line, sizeof(line), "A: %s", compareOriginalMessages[i].text);
+        drawClippedText(line, 12, 49+i*21, 296, 0xFFFF);
+      }
       else if(i==0) {
         spr.setTextColor(0x7BEF);
         spr.drawString("Waiting for A...", 12, 49, FONT_SMALL);
@@ -1136,8 +1139,11 @@ void drawFtxDecoderPage()
     spr.setTextColor(cyan);
     spr.drawString("B / AMBERWAVE", 10, 101, FONT_SMALL);
     for(int i=0;i<2;++i) {
-      if(compareAmberwaveMessages[i].text[0])
-        drawClippedText(compareAmberwaveMessages[i].text, 12, 119+i*21, 296, 0xFFFF);
+      if(compareAmberwaveMessages[i].text[0]) {
+        char line[FTX_MAX_MESSAGE_LENGTH+4] = {};
+        snprintf(line, sizeof(line), "B: %s", compareAmberwaveMessages[i].text);
+        drawClippedText(line, 12, 119+i*21, 296, 0xFFFF);
+      }
       else if(i==0) {
         spr.setTextColor(0x7BEF);
         spr.drawString("Waiting for B...", 12, 119, FONT_SMALL);

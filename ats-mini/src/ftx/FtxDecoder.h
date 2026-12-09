@@ -5,7 +5,7 @@
 #include "ft8_lib/common/monitor.h"
 
 enum class FtxMode : uint8_t { FT8 = 0, FT4 = 1 };
-enum class FtxEngine : uint8_t { Original = 0, Experimental = 1 };
+enum class FtxEngine : uint8_t { Original = 0, Experimental = 1, Compare = 2 };
 
 struct FtxDecodedMessage {
   char text[FTX_MAX_MESSAGE_LENGTH + 1] = {};

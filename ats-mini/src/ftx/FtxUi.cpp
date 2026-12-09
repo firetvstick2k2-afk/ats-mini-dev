@@ -24,6 +24,7 @@ bool pageActive = false;
 uint8_t restoreNetworkMode = NET_OFF;
 uint32_t lastPageRefresh = 0;
 FtxMode pageMode = FtxMode::FT8;
+bool pageCompare = false;
 
 FtxDecodedMessage recentMessages[4]{};
 uint32_t decodedMessageCount = 0;
@@ -752,6 +753,7 @@ void addRecentMessage(const FtxDecodedMessage& message)
 
 void refreshRecentMessages()
 {
+  if(pageCompare) return;
   FtxDecodedMessage messages[FtxDecoderService::kResultCapacity]{};
   const size_t count=decoderService.copyResults(messages,FtxDecoderService::kResultCapacity);
   if(!count) return;
@@ -792,6 +794,7 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
   pageMode = mode;
+  pageCompare = engine == FtxEngine::Compare;
   ftxOfflineSyncPreference = loadFtxOfflineSyncPreference();
   // Signal-derived synchronization is currently an FT8-only receive mode.
   // FT4 retains its existing UTC-boundary behavior.
@@ -856,6 +859,7 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
 void ftxUiExit()
 {
   if(!pageActive) return;
+  pageCompare = false;
   restoreFtxPresetOriginal();
   pageActive = false;
   ftxActionsOpen = false;
@@ -1055,6 +1059,24 @@ void drawFtxDecoderPage()
 {
   const uint16_t bg=0x0000, blue=0x001F, cyan=0x07FF;
   spr.fillSprite(bg);
+  if(pageCompare) {
+    const uint8_t originalCount = decoderService.originalLastSlotDecodes();
+    const uint8_t amberwaveCount = decoderService.experimentalLastSlotDecodes();
+    char originalText[4], amberwaveText[4];
+    snprintf(originalText, sizeof(originalText), "%u", static_cast<unsigned>(originalCount));
+    snprintf(amberwaveText, sizeof(amberwaveText), "%u", static_cast<unsigned>(amberwaveCount));
+    spr.setTextDatum(MC_DATUM);
+    spr.setTextColor(cyan);
+    spr.drawString("ORIGINAL", 82, 34, FONT_SMALL);
+    spr.drawString("AMBERWAVE", 238, 34, FONT_SMALL);
+    spr.setTextColor(0x07E0);
+    spr.drawString(originalText, 82, 82, &lgfx::fonts::Orbitron_Light_24);
+    spr.drawString(amberwaveText, 238, 82, &lgfx::fonts::Orbitron_Light_24);
+    spr.setTextColor(0xFFFF);
+    spr.drawString("OK", 82, 108, FONT_SMALL);
+    spr.drawString("OK", 238, 108, FONT_SMALL);
+    return;
+  }
   // Keep only the display's outer frame; message rows are borderless.
   char frequencyText[24];
   snprintf(frequencyText,sizeof(frequencyText),"%u.%03u", currentFrequency/1000,currentFrequency%1000);

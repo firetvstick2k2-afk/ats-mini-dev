@@ -40,6 +40,8 @@ public:
   uint32_t decoderBlockSize() const { return static_cast<uint32_t>(engine_ == FtxEngine::Experimental ? experimentalDecoder_.fftBlockSize() : decoder_.fftBlockSize()); }
   bool decoderCollecting() const { return engine_ == FtxEngine::Experimental ? experimentalDecoder_.collecting() : decoder_.collecting(); }
   size_t copyResults(FtxDecodedMessage* out, size_t capacity);
+  uint8_t originalLastSlotDecodes() const { return originalLastSlotDecodes_; }
+  uint8_t experimentalLastSlotDecodes() const { return experimentalLastSlotDecodes_; }
 
 private:
   struct AudioChunk {
@@ -72,6 +74,8 @@ private:
   size_t engineResultCount() const;
   FtxDecodedMessage engineResult(size_t index) const;
   FtxDecodedMessage published_[kResultCapacity]{};
+  volatile uint8_t originalLastSlotDecodes_ = 0;
+  volatile uint8_t experimentalLastSlotDecodes_ = 0;
   static constexpr size_t kOfflineWindowSamples = 60000;
   int16_t* offlineSamples_ = nullptr;
   size_t offlineWriteIndex_ = 0;

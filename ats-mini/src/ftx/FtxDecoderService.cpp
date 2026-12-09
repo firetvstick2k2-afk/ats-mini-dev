@@ -55,7 +55,8 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
   return false; // This board profile uses GPIO11 for SPI and has no ATS Mini audio input.
 #else
   if (!wifiOff || (!utcSynchronized && !offlineSignalSync) || (offlineSignalSync && mode != FtxMode::FT8) ||
-      (engine == FtxEngine::Experimental && (mode != FtxMode::FT8 || offlineSignalSync))) return false;
+      (engine == FtxEngine::Experimental && (mode != FtxMode::FT8 || offlineSignalSync)) ||
+      (engine == FtxEngine::Compare && (mode != FtxMode::FT8 || offlineSignalSync))) return false;
   engine_ = engine;
   if (!capture.begin() || !begin(capture)) return false;
 
@@ -87,6 +88,7 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
     xSemaphoreTake(resultMutex_, portMAX_DELAY);
     memset(published_, 0, sizeof(published_));
     xSemaphoreGive(resultMutex_);
+    originalLastSlotDecodes_ = experimentalLastSlotDecodes_ = 0;
     xQueueReset(queue_);
     BootDiagnostics::printf("[FTX][START] mode=%s sample_rate=%u block_samples=%u block_us=%lld",
       mode_ == FtxMode::FT4 ? "FT4" : "FT8",
@@ -121,24 +123,43 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
 bool FtxDecoderService::engineBegin(FtxMode mode) {
   if (engine_ == FtxEngine::Experimental)
     return mode == FtxMode::FT8 && experimentalDecoder_.begin(ExperimentalFtxMode::FT8);
+  if (engine_ == FtxEngine::Compare) {
+    if (mode != FtxMode::FT8 || !decoder_.begin(mode)) return false;
+    if (!experimentalDecoder_.begin(ExperimentalFtxMode::FT8)) { decoder_.end(); return false; }
+    return true;
+  }
   return decoder_.begin(mode);
 }
 void FtxDecoderService::engineEnd() {
-  if (engine_ == FtxEngine::Experimental) experimentalDecoder_.end(); else decoder_.end();
+  if (engine_ == FtxEngine::Compare) { experimentalDecoder_.end(); decoder_.end(); }
+  else if (engine_ == FtxEngine::Experimental) experimentalDecoder_.end();
+  else decoder_.end();
 }
 bool FtxDecoderService::engineStartSlot(time_t slot, bool utcValid) {
+  if (engine_ == FtxEngine::Compare) {
+    originalLastSlotDecodes_ = experimentalLastSlotDecodes_ = 0;
+    const bool originalStarted = decoder_.startSlot(slot, utcValid);
+    const bool experimentalStarted = experimentalDecoder_.startSlot(slot, utcValid);
+    return originalStarted && experimentalStarted;
+  }
   return engine_ == FtxEngine::Experimental ? experimentalDecoder_.startSlot(slot, utcValid) : decoder_.startSlot(slot, utcValid);
 }
 void FtxDecoderService::enginePushSamples(const int16_t* samples, size_t count) {
-  if (engine_ == FtxEngine::Experimental) experimentalDecoder_.pushSamples(samples, count); else decoder_.pushSamples(samples, count);
+  if (engine_ == FtxEngine::Compare) { decoder_.pushSamples(samples, count); experimentalDecoder_.pushSamples(samples, count); }
+  else if (engine_ == FtxEngine::Experimental) experimentalDecoder_.pushSamples(samples, count);
+  else decoder_.pushSamples(samples, count);
 }
 bool FtxDecoderService::engineSlotReady() const {
+  if (engine_ == FtxEngine::Compare) return decoder_.slotReady() && experimentalDecoder_.slotReady();
   return engine_ == FtxEngine::Experimental ? experimentalDecoder_.slotReady() : decoder_.slotReady();
 }
 void FtxDecoderService::engineDecodeSlot() {
-  if (engine_ == FtxEngine::Experimental) experimentalDecoder_.decodeSlot(); else decoder_.decodeSlot();
+  if (engine_ == FtxEngine::Compare) { decoder_.decodeSlot(); experimentalDecoder_.decodeSlot(); }
+  else if (engine_ == FtxEngine::Experimental) experimentalDecoder_.decodeSlot();
+  else decoder_.decodeSlot();
 }
 size_t FtxDecoderService::engineResultCount() const {
+  if (engine_ == FtxEngine::Compare) return decoder_.resultCount() + experimentalDecoder_.resultCount();
   return engine_ == FtxEngine::Experimental ? experimentalDecoder_.resultCount() : decoder_.resultCount();
 }
 FtxDecodedMessage FtxDecoderService::engineResult(size_t index) const {
@@ -392,6 +413,18 @@ void FtxDecoderService::decodeAndPublish() {
     static_cast<long long>(slotStart), static_cast<unsigned>(stackBeforeWords),
     static_cast<unsigned>(stackBeforeWords * sizeof(StackType_t)));
   engineDecodeSlot();
+  if (engine_ == FtxEngine::Compare) {
+    originalLastSlotDecodes_ = static_cast<uint8_t>(decoder_.resultCount());
+    experimentalLastSlotDecodes_ = static_cast<uint8_t>(experimentalDecoder_.resultCount());
+    if (originalLastSlotDecodes_ || experimentalLastSlotDecodes_) ++decodedSlots_;
+    const UBaseType_t stackAfterWords = uxTaskGetStackHighWaterMark(nullptr);
+    BootDiagnostics::printf("[FTX][AB] slot=%lld original=%u amberwave=%u stack_free_bytes=%u",
+      static_cast<long long>(slotStart), static_cast<unsigned>(originalLastSlotDecodes_),
+      static_cast<unsigned>(experimentalLastSlotDecodes_),
+      static_cast<unsigned>(stackAfterWords * sizeof(StackType_t)));
+    if (offlineSignalSync_ && offlineLocked_) offlineMissedSlots_ = 0;
+    return;
+  }
   const UBaseType_t stackAfterWords = uxTaskGetStackHighWaterMark(nullptr);
   BootDiagnostics::printf("[FTX][STACK][AFTER_DECODE] slot=%lld free_words=%u free_bytes=%u",
     static_cast<long long>(slotStart), static_cast<unsigned>(stackAfterWords),

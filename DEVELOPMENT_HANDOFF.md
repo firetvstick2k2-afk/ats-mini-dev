@@ -1,6 +1,6 @@
 # ATS Mini Development Handoff
 
-Last updated: 2026-12-08 — CW Academy remote-control foundation added on development; awaiting firmware build and device validation.
+Last updated: 2026-12-09 — FT8 A/B dual-engine comparison added on development; awaiting firmware build and device validation.
 Repository: https://github.com/firetvstick2k2-afk/ats-mini-dev
 Active branch: `development` only. Never modify `main` unless the user explicitly says “Bitte Main überschreiben”.
 Current development HEAD at handoff update: see current GitHub branch ref.
@@ -2232,3 +2232,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Geänderte Datei: ats-mini/PageMorseRemote.h (Commits fbee2891d2be267fd32e68ac94a75653e316f627 und 109e770438acaa80908766bd05b0fb3c7fd77626).
 - Noch offen / nicht bestätigt: Firmware-Build nach diesen Änderungen, Bedienung auf echtem ATS Mini, Paddle-Dot/Dash-Kalibrierung, Browser-Audio auf Android/PC. Die derzeitige Workflow-Datei ist ausschließlich workflow_dispatch; ein Workflow-Dispatch-Werkzeug steht in dieser Sitzung nicht zur Verfügung. Der letzte sichtbare erfolgreiche Build #122 lief auf einem älteren Commit und bestätigt diese CW-Seitenänderungen daher nicht.
 - Nächste Schritte: Build mit manuellem Workflow auslösen, Gerätetest durchführen; anschließend Zeichenabstände/Timing und Mehrzeichenübungen (Wörter, Rufzeichen, Q-Codes) mit sauberer Erkennung von Zeichen- und Wortpausen ergänzen.
+
+
+## FT8 A/B simultaneous decoder comparison (2026-12-09)
+
+- Added `FtxEngine::Compare` as a separate FT8 session. The existing Original and Experimental selections remain available; the production `FtxDecoder` implementation and original FT8 library sources are not modified.
+- In A/B mode, both decoder engines are initialized and receive the same captured `AudioChunk` samples and aligned FT8 slot boundaries from the single existing audio subscription/worker queue. Decoding runs sequentially in the existing worker task; no second ADC capture path, message list, or extra display visualization is added.
+- The A/B display is intentionally minimal: two labels (`ORIGINAL`, `AMBERWAVE`) and only the number of successful decodes from the most recently completed slot. Counts reset at the start of each slot. No decoded message text is rendered in this mode.
+- Added `FT8 A/B` to the Decoder menu in German, English and Italian templates; the three menus now expose matching Original / Experimental / A/B entries and route to the same engine modes.
+- A/B is FT8-only and requires UTC synchronization; offline signal-derived sync remains available only to the Original engine. The A/B worker uses the existing 16 KiB task stack; stack high-water logging remains active and a concise `[FTX][AB]` diagnostic records per-engine decode counts.
+- **Verification:** source changes only. No firmware compile, GitHub Actions run, flash or hardware test has been performed. User starts the manual workflow. On-device validation should confirm both counters update for the same slot, compare receive sensitivity under identical audio, and monitor worker stack margin / dropped audio blocks.

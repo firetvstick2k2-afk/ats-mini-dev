@@ -18,6 +18,59 @@ bool findLocator(const char*m,char*out,size_t cap){out[0]=0;char cp[FTX_MAX_MESS
 void findCall(const char*m,char*out,size_t cap){out[0]=0;char cp[FTX_MAX_MESSAGE_LENGTH+1]={};strncpy(cp,m,sizeof(cp)-1);char*save=nullptr;for(char*t=strtok_r(cp," ",&save);t;t=strtok_r(nullptr," ",&save)){bool d=false,a=false;size_t n=strlen(t);if(n<3||n>12)continue;for(const char*p=t;*p;++p){d|=isdigit(static_cast<unsigned char>(*p));a|=isalpha(static_cast<unsigned char>(*p));}if(d&&a){strncpy(out,t,cap-1);out[cap-1]=0;return;}}}
 int distanceKm(double a,double b,double c,double d){const double r=0.017453292519943295,dl=(a-c)*r,dn=(b-d)*r;const double q=sin(dl/2)*sin(dl/2)+cos(a*r)*cos(c*r)*sin(dn/2)*sin(dn/2);return static_cast<int>(6371.0*2.0*atan2(sqrt(q),sqrt(1.0-q))+0.5);}
 
+bool countryCenter(const char* code,double& lat,double& lon){
+  struct Center{const char* code;double lat,lon;};
+  static const Center centers[]={
+    {"DE",51.1,10.4},{"GB",54.0,-2.5},{"FR",46.6,2.5},{"IT",42.8,12.8},
+    {"ES",40.2,-3.5},{"PT",39.6,-8.0},{"NL",52.2,5.3},{"BE",50.6,4.7},
+    {"CH",46.8,8.2},{"AT",47.6,14.1},{"CZ",49.8,15.5},{"SK",48.7,19.5},
+    {"PL",52.1,19.4},{"SE",62.0,15.0},{"DK",56.0,9.5},{"NO",64.5,11.0},
+    {"FI",64.0,26.0},{"IE",53.2,-8.0},{"IS",65.0,-18.0},{"GR",39.0,22.0},
+    {"TR",39.0,35.0},{"RU",60.0,100.0},{"UA",49.0,32.0},{"BY",53.5,28.0},
+    {"RO",45.8,24.9},{"BG",42.7,25.5},{"HU",47.2,19.5},{"RS",44.0,21.0},
+    {"HR",45.2,15.5},{"SI",46.1,14.9},{"BA",44.0,17.8},{"ME",42.7,19.2},
+    {"MK",41.6,21.7},{"AL",41.2,20.0},{"EE",58.7,25.5},{"LV",56.9,24.6},
+    {"LT",55.2,23.9},{"MD",47.0,28.5},{"LU",49.8,6.1},{"MT",35.9,14.4},
+    {"CY",35.1,33.2},{"GI",36.1,-5.3},{"US",39.8,-98.6},{"CA",56.0,-106.0},
+    {"MX",23.6,-102.5},{"BR",-10.8,-52.9},{"AR",-38.4,-63.6},{"CL",-30.0,-71.0},
+    {"UY",-32.8,-56.0},{"PY",-23.4,-58.4},{"BO",-16.7,-64.7},{"PE",-9.2,-75.0},
+    {"EC",-1.4,-78.4},{"CO",4.6,-74.1},{"VE",7.0,-66.0},{"CU",21.5,-79.5},
+    {"JM",18.1,-77.3},{"BS",24.2,-76.0},{"BB",13.2,-59.5},{"TT",10.7,-61.2},
+    {"PR",18.2,-66.5},{"VI",18.3,-64.9},{"BM",32.3,-64.7},{"AI",18.2,-63.1},
+    {"MS",16.7,-62.2},{"VG",18.4,-64.6},{"CW",12.2,-69.0},{"BQ",12.2,-68.3},
+    {"SX",18.0,-63.1},{"AW",12.5,-69.9},{"GP",16.2,-61.6},{"MQ",14.6,-61.0},
+    {"GF",4.0,-53.0},{"JP",36.2,138.3},{"CN",35.9,104.2},{"KR",36.5,127.9},
+    {"TW",23.7,121.0},{"HK",22.3,114.2},{"MO",22.2,113.5},{"IN",22.8,79.0},
+    {"PK",30.4,69.3},{"BD",23.7,90.4},{"LK",7.9,80.7},{"NP",28.3,84.1},
+    {"TH",15.0,101.0},{"VN",16.2,107.8},{"MY",4.2,102.0},{"SG",1.35,103.8},
+    {"ID",-2.5,118.0},{"PH",12.9,122.0},{"KH",12.6,104.9},{"LA",19.8,102.6},
+    {"MM",21.9,95.9},{"AU",-25.3,133.8},{"NZ",-41.0,174.0},{"FJ",-17.8,178.1},
+    {"PG",-6.3,145.0},{"NC",-21.3,165.5},{"PF",-17.7,-149.4},{"ZA",-29.0,24.0},
+    {"EG",26.8,30.8},{"MA",31.8,-6.0},{"DZ",28.0,1.7},{"TN",34.0,9.0},
+    {"LY",26.3,17.2},{"SD",12.9,30.2},{"ET",9.1,40.5},{"KE",0.5,37.8},
+    {"TZ",-6.3,34.9},{"UG",1.4,32.3},{"GH",7.9,-1.0},{"NG",9.1,8.7},
+    {"SN",14.4,-14.5},{"CI",7.5,-5.5},{"CM",5.7,12.7},{"AO",-11.2,17.9},
+    {"MZ",-18.7,35.5},{"ZW",-19.0,29.9},{"NA",-22.1,17.2},{"BW",-22.2,24.0},
+    {"MU",-20.3,57.6},{"RE",-21.1,55.5},{"SH",-15.9,-5.7},{"BM",32.3,-64.7},
+    {"KH",12.6,104.9},{"SA",23.9,45.1},{"AE",24.2,54.3},{"QA",25.3,51.2},
+    {"BH",26.0,50.5},{"OM",20.6,56.0},{"IL",31.0,34.9},{"JO",31.2,36.4},
+    {"LB",33.9,35.9},{"IR",32.4,53.7},{"IQ",33.0,44.0},{"AZ",40.1,47.6},
+    {"AM",40.1,45.0},{"GE",42.0,43.5}
+  };
+  if(!code||!*code)return false;
+  for(const auto& c:centers)if(!strcmp(code,c.code)){lat=c.lat;lon=c.lon;return true;}
+  return false;
+}
+bool resolveDistance(const AmberwaveFtxPresentation::Message&m,double qlat,double qlon,char*out,size_t cap){
+  char loc[8]={};
+  if(findLocator(m.text,loc,sizeof(loc))){double lat=0,lon=0;if(toLatLon(loc,lat,lon)){snprintf(out,cap,"%d KM",distanceKm(qlat,qlon,lat,lon));return true;}}
+  char call[16]={};findCall(m.text,call,sizeof(call));
+  const char* country=call[0]?amberwaveCountryForCall(call):"";
+  double lat=0,lon=0;
+  if(countryCenter(country,lat,lon)){snprintf(out,cap,"~%d KM",distanceKm(qlat,qlon,lat,lon));return true;}
+  out[0]=0;return false;
+}
+
 void drawFitText(const char* text,int x,int y,int maxWidth){
   char fit[FTX_MAX_MESSAGE_LENGTH+1];strncpy(fit,text,sizeof(fit)-1);fit[sizeof(fit)-1]=0;
   while(fit[0]&&spr.textWidth(fit,FONT_DEFAULT)>maxWidth)fit[strlen(fit)-1]=0;
@@ -28,8 +81,8 @@ void drawSplit(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int 
   double qlat=0,qlon=0;bool have=toLatLon(s.qthLocator,qlat,qlon);
   for(size_t i=0;i<n;++i){
     const auto&m=s.messages[s.messageCount-n+i];int yy=y+static_cast<int>(i)*rh;
-    char loc[8]={},km[16]={};
-    if(have&&findLocator(m.text,loc,sizeof(loc))){double lat=0,lon=0;if(toLatLon(loc,lat,lon))snprintf(km,sizeof(km),"%d KM",distanceKm(qlat,qlon,lat,lon));}
+    char km[16]={};
+    if(have)resolveDistance(m,qlat,qlon,km,sizeof(km));
     int kmWidth=km[0]?spr.textWidth(km,FONT_DEFAULT)+2:0;
     drawFitText(m.text,x,yy,w-kmWidth-5);
     if(km[0]){spr.setTextDatum(TR_DATUM);spr.setFont(FONT_DEFAULT);spr.setTextColor(kCyan,kBg);spr.drawString(km,x+w,yy);}
@@ -44,9 +97,9 @@ void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int ro
   size_t n=s.messageCount<static_cast<size_t>(rows)?s.messageCount:static_cast<size_t>(rows);
   for(size_t i=0;i<n;++i){
     const auto&m=s.messages[s.messageCount-n+i];int yy=y+13+static_cast<int>(i)*rh;
-    char call[16]={},country[4]={},loc[8]={},dist[12]="---",hz[12]={};
+    char call[16]={},country[4]={},dist[16]="---",hz[12]={};
     findCall(m.text,call,sizeof(call));if(call[0])strncpy(country,amberwaveCountryForCall(call),sizeof(country)-1);
-    if(have&&findLocator(m.text,loc,sizeof(loc))){double lat=0,lon=0;if(toLatLon(loc,lat,lon))snprintf(dist,sizeof(dist),"%d",distanceKm(qlat,qlon,lat,lon));}
+    if(have)resolveDistance(m,qlat,qlon,dist,sizeof(dist));
     snprintf(hz,sizeof(hz),"%.0f",m.audioFrequencyHz);
     amberwaveDrawFlag(country,x,yy+0);
     // Center the decoded line vertically against the 14 px flag.

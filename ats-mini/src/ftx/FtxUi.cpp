@@ -872,7 +872,6 @@ void drawFlag(const char* country, int x, int y)
     spr.fillRect(x+1,y+1,20,12,green); spr.fillTriangle(x+1,y+1,x+11,y+7,x+1,y+13,0xFFE0); spr.fillCircle(x+11,y+7,2,black);
   } else if(!strcmp(country,"JM")) {
     spr.fillRect(x+1,y+1,20,12,green); spr.drawLine(x+1,y+1,x+21,y+13,0xFFE0); spr.drawLine(x+1,y+13,x+21,y+1,0xFFE0);
-  }
   } else if(!strcmp(country,"BF")) {
     spr.fillRect(x+1,y+1,20,6,red); spr.fillRect(x+1,y+7,20,6,green); spr.fillCircle(x+11,y+7,2,0xFFE0);
   } else if(!strcmp(country,"BM")) {

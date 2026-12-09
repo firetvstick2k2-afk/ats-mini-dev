@@ -2297,3 +2297,10 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die Kennzeichnung von Audioverlusten verwendet nun 32-Bit-UTC-Slot-IDs statt 64-Bit-Zeitstempel in gemeinsam genutzten Callback-Daten. Slots, die von bekannten Queue-Verlusten betroffen sein können, werden konservativ aus dem Vergleich ausgeschlossen.
 - Der gemeinsame Samplepuffer besitzt eine zusätzliche Blockreserve für die Sample-/Slotgrenzen.
 - Diese letzten Änderungen betreffen weiterhin nur den A/B-Service. Originaldecoder und Audio-Capture-Code bleiben unverändert.
+
+
+### FT8 A/B – Bedienung und Nachrichtenkennzeichnung (2026-12-09)
+- Die A/B-Ansicht hat jetzt ein eigenes, erreichbares Aktionsmenü mit `LOGGING`, `BACK` und `EXIT A/B`. Logging kann während des Tests ein- und ausgeschaltet werden; die Datei wird unter `FT8_AB_...` in LittleFS geführt.
+- Jede angezeigte Nachricht ist zusätzlich mit `A:` oder `B:` gekennzeichnet.
+- **Änderungsumfang seit dem A/B-Diagnose-Commit:** nur `FtxDecoderService.h/.cpp`, `FtxUi.cpp` und `DEVELOPMENT_HANDOFF.md`. Keine Änderungen an `FtxDecoder.cpp/.h`, `ExperimentalFtxDecoder.cpp/.h`, der FT8-Bibliothek oder Audio-Capture-Dateien.
+- **Buildstatus:** weiterhin nicht gebaut. Für den aktuellen Commit wurde kein automatischer Push-Run gefunden; in der verfügbaren GitHub-Verbindung ist keine Workflow-Dispatch-Aktion vorhanden. Bitte den vorhandenen manuellen Firmware-Workflow in GitHub starten.

@@ -40,11 +40,6 @@ public:
   uint32_t decoderBlockSize() const { return static_cast<uint32_t>(engine_ == FtxEngine::Experimental ? experimentalDecoder_.fftBlockSize() : decoder_.fftBlockSize()); }
   bool decoderCollecting() const { return engine_ == FtxEngine::Experimental ? experimentalDecoder_.collecting() : decoder_.collecting(); }
   size_t copyResults(FtxDecodedMessage* out, size_t capacity);
-  size_t copyCompareResults(bool original, FtxDecodedMessage* out, size_t capacity);
-  uint32_t originalTotalDecodes() const { return originalTotalDecodes_; }
-  uint32_t experimentalTotalDecodes() const { return experimentalTotalDecodes_; }
-  uint8_t originalLastSlotDecodes() const { return originalLastSlotDecodes_; }
-  uint8_t experimentalLastSlotDecodes() const { return experimentalLastSlotDecodes_; }
 
 private:
   struct AudioChunk {
@@ -65,13 +60,6 @@ private:
   SemaphoreHandle_t engineMutex_ = nullptr;
   SemaphoreHandle_t resultMutex_ = nullptr;
   TaskHandle_t task_ = nullptr;
-  static constexpr size_t kCompareSlotSamples = 60000 + AudioCaptureService::kBlockSamples;
-  int16_t* compareSamples_ = nullptr;
-  size_t compareSampleCount_ = 0;
-  volatile bool compareSlotValid_ = true;
-  volatile bool compareAudioGap_ = false;
-  volatile uint32_t compareFirstDropSlot_ = 0;
-  volatile uint32_t compareLastDropSlot_ = 0;
   FtxDecoder decoder_;
   ExperimentalFtxDecoder experimentalDecoder_;
   FtxEngine engine_ = FtxEngine::Original;
@@ -84,12 +72,6 @@ private:
   size_t engineResultCount() const;
   FtxDecodedMessage engineResult(size_t index) const;
   FtxDecodedMessage published_[kResultCapacity]{};
-  FtxDecodedMessage publishedOriginal_[kResultCapacity]{};
-  FtxDecodedMessage publishedExperimental_[kResultCapacity]{};
-  volatile uint32_t originalTotalDecodes_ = 0;
-  volatile uint32_t experimentalTotalDecodes_ = 0;
-  volatile uint8_t originalLastSlotDecodes_ = 0;
-  volatile uint8_t experimentalLastSlotDecodes_ = 0;
   static constexpr size_t kOfflineWindowSamples = 60000;
   int16_t* offlineSamples_ = nullptr;
   size_t offlineWriteIndex_ = 0;

@@ -2,7 +2,11 @@
 
 #include <Arduino.h>
 #include <time.h>
+
+// Load the namespaced Amberwave declarations before the monitor uses them.
 #include "ExperimentalSymbols.h"
+#include "ft8/decode.h"
+#include "fft/kiss_fftr.h"
 #include "common/ExperimentalMonitor.h"
 
 enum class ExperimentalFtxMode : uint8_t { FT8 = 0, FT4 = 1 };

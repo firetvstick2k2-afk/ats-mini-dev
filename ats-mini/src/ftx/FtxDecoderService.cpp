@@ -140,7 +140,10 @@ bool FtxDecoderService::engineStartSlot(time_t slot, bool utcValid) {
     originalLastSlotDecodes_ = experimentalLastSlotDecodes_ = 0;
     const bool originalStarted = decoder_.startSlot(slot, utcValid);
     const bool experimentalStarted = experimentalDecoder_.startSlot(slot, utcValid);
-    return originalStarted && experimentalStarted;
+    BootDiagnostics::printf("[FTX][AB][SLOT_START] original=%u amberwave=%u",
+      originalStarted ? 1U : 0U, experimentalStarted ? 1U : 0U);
+    // Keep the working engine running if the other engine cannot start this slot.
+    return originalStarted || experimentalStarted;
   }
   return engine_ == FtxEngine::Experimental ? experimentalDecoder_.startSlot(slot, utcValid) : decoder_.startSlot(slot, utcValid);
 }
@@ -326,7 +329,7 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
         static_cast<unsigned>(before), static_cast<unsigned>(decoderBlocks()),
         static_cast<unsigned>(decoderMaxBlocks()), readyAtBoundary ? 1U : 0U,
         static_cast<unsigned>(decoderFrameFill()));
-      if (readyAtBoundary) decodeAndPublish();
+      if (readyAtBoundary || engine_ == FtxEngine::Compare) decodeAndPublish();
       collecting_ = false;
       activeSlotStartUs_ = 0;
 
@@ -342,7 +345,7 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
           offlineSignalSync_ ? "monotonic" : "utc");
         if (before < chunk.count) {
           enginePushSamples(chunk.samples + before, chunk.count - before);
-          if (engineSlotReady()) {
+          if (engine_ != FtxEngine::Compare && engineSlotReady()) {
             decodeAndPublish();
             collecting_ = false;
             activeSlotStartUs_ = 0;
@@ -358,7 +361,7 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
     }
 
     enginePushSamples(chunk.samples, chunk.count);
-    if (engineSlotReady()) {
+    if (engine_ != FtxEngine::Compare && engineSlotReady()) {
       decodeAndPublish();
       collecting_ = false;
       activeSlotStartUs_ = 0;
@@ -395,7 +398,7 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
       offlineSignalSync_ ? "monotonic" : "utc",
       static_cast<unsigned>(offset), static_cast<unsigned>(chunk.count));
     enginePushSamples(chunk.samples + offset, chunk.count - offset);
-    if (engineSlotReady()) {
+    if (engine_ != FtxEngine::Compare && engineSlotReady()) {
       decodeAndPublish();
       collecting_ = false;
       activeSlotStartUs_ = 0;
@@ -412,19 +415,38 @@ void FtxDecoderService::decodeAndPublish() {
   BootDiagnostics::printf("[FTX][STACK][BEFORE_DECODE] slot=%lld free_words=%u free_bytes=%u",
     static_cast<long long>(slotStart), static_cast<unsigned>(stackBeforeWords),
     static_cast<unsigned>(stackBeforeWords * sizeof(StackType_t)));
-  engineDecodeSlot();
   if (engine_ == FtxEngine::Compare) {
+    // Decode each engine independently at the slot boundary. One engine may
+    // reach its waterfall limit before the other; that must not suppress its result.
+    const bool originalReady = decoder_.slotReady();
+    const bool experimentalReady = experimentalDecoder_.slotReady();
+    if (originalReady) decoder_.decodeSlot();
+    if (experimentalReady) experimentalDecoder_.decodeSlot();
     originalLastSlotDecodes_ = static_cast<uint8_t>(decoder_.resultCount());
     experimentalLastSlotDecodes_ = static_cast<uint8_t>(experimentalDecoder_.resultCount());
     if (originalLastSlotDecodes_ || experimentalLastSlotDecodes_) ++decodedSlots_;
     const UBaseType_t stackAfterWords = uxTaskGetStackHighWaterMark(nullptr);
-    BootDiagnostics::printf("[FTX][AB] slot=%lld original=%u amberwave=%u stack_free_bytes=%u",
-      static_cast<long long>(slotStart), static_cast<unsigned>(originalLastSlotDecodes_),
+    BootDiagnostics::printf(
+      "[FTX][AB][SLOT] slot=%lld ready_original=%u blocks_original=%u/%u "
+      "decodes_original=%u ready_amberwave=%u blocks_amberwave=%u/%u "
+      "decodes_amberwave=%u audio_rms=%u received=%u dropped=%u stack_free_bytes=%u",
+      static_cast<long long>(slotStart),
+      originalReady ? 1U : 0U,
+      static_cast<unsigned>(decoder_.symbolsCollected()),
+      static_cast<unsigned>(decoder_.waterfallMaxBlocks()),
+      static_cast<unsigned>(originalLastSlotDecodes_),
+      experimentalReady ? 1U : 0U,
+      static_cast<unsigned>(experimentalDecoder_.symbolsCollected()),
+      static_cast<unsigned>(experimentalDecoder_.waterfallMaxBlocks()),
       static_cast<unsigned>(experimentalLastSlotDecodes_),
+      static_cast<unsigned>(audioLevel_),
+      static_cast<unsigned>(receivedBlocks_),
+      static_cast<unsigned>(droppedBlocks_),
       static_cast<unsigned>(stackAfterWords * sizeof(StackType_t)));
     if (offlineSignalSync_ && offlineLocked_) offlineMissedSlots_ = 0;
     return;
   }
+  engineDecodeSlot();
   const UBaseType_t stackAfterWords = uxTaskGetStackHighWaterMark(nullptr);
   BootDiagnostics::printf("[FTX][STACK][AFTER_DECODE] slot=%lld free_words=%u free_bytes=%u",
     static_cast<long long>(slotStart), static_cast<unsigned>(stackAfterWords),

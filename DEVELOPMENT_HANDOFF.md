@@ -2262,3 +2262,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Startup no longer overwrites the restored setting with a hard-coded value. Existing `DEFAULT_VOLUME` 35 is only the initial default when no stored setting exists.
 - A/B speaker-path behavior is independent of the volume value; the audio mute/amplifier handling remains unchanged by this volume-only cleanup.
 - **Status:** source changes only; compile, firmware flash and device validation still required. Original production decoder implementation and its library remain untouched.
+
+
+## FT8 A/B – unabhängige Slot-Bereitschaft und Diagnose (2026-12-09)
+
+- Erster gezielter A/B-Fix: Original und Amberwave müssen einen FT8-Slot nicht mehr gemeinsam erfolgreich starten. Wenn einer startet und der andere fehlschlägt, läuft der verfügbare Decoder weiter; beide Startresultate werden protokolliert.
+- Im A/B-Modus wird nicht mehr mitten im Slot beendet, sobald beide Decoder gleichzeitig `slotReady()` melden. Beide erhalten weiter denselben Audiostrom; am Slotende wird jeder Decoder unabhängig geprüft und nur dann dekodiert, wenn sein eigener Waterfall bereit ist. Damit kann ein Decoder mit abweichender Block-/Waterfall-Grenze den anderen nicht mehr vom Ergebnis abschneiden.
+- Pro Slot wird eine strukturierte Diagnose über die vorhandene BootDiagnostics-Seriellog-Ausgabe geschrieben: Ready-Status, gesammelte/maximale Waterfall-Blöcke, Dekodieranzahl je Engine, Audio-RMS, empfangene/verlorene Audioblöcke und Worker-Stackreserve.
+- Wichtig: Eine erfolgreiche Dekodierung wird weiterhin anhand der Decoder-Ergebnisanzahl gezählt. Es ist keine Display- oder Textausgabe erforderlich.
+- **Status:** Quelländerung auf development; noch nicht kompiliert, gebaut, geflasht oder am Gerät getestet. Diagnose wird zunächst über den vorhandenen seriellen Diagnosepfad ausgegeben, nicht als Roh-Audio in LittleFS geschrieben. Ein kompakter, dauerhaft gespeicherter A/B-Log kann nach dem ersten Build-/Gerätetest ergänzt werden, falls die vorhandenen Diagnosewerte dafür nicht bequem genug abrufbar sind.
+- Originaler Produktionsdecoder und seine Bibliothek bleiben unverändert.

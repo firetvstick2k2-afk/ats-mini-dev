@@ -2373,3 +2373,9 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Increased the valid saved-layout upper bound from 9 to 10, so Phys1cs is accepted and restored after reboot instead of being reset to TinyRadio.
 - Changed the initial in-memory layout default to index 10 (Phys1cs) in German, English, and Italian menu templates. This is the fresh-install default only: an existing valid saved `UILayout` value still overrides it during settings load, preserving each user's last selected layout.
 - No firmware build, GitHub Actions run, flash, or device test was started/performed for these changes.
+
+## Build fix – FT8 settings persistence include (09.12.2026)
+- GitHub Actions Run #135 failed during OSPI-DE compilation because `FtxUi.cpp` called `prefsRequestSave(SAVE_SETTINGS)` without including the declarations from `Storage.h`.
+- Added the direct `../../Storage.h` include to `ats-mini/src/ftx/FtxUi.cpp`; no runtime behavior or decoder logic changed.
+- Fix commit: `159f9fe8d5bcd1f10a1285314ae8aa0af8eaf785`.
+- A new firmware build has not yet been started; compilation remains unverified until the next Actions run.

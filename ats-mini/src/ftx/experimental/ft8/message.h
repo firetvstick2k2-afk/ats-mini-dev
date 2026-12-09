@@ -1,5 +1,5 @@
-#ifndef _INCLUDE_MESSAGE_H_
-#define _INCLUDE_MESSAGE_H_
+#ifndef ATS_FTX_EXPERIMENTAL_INCLUDE_MESSAGE_H_
+#define ATS_FTX_EXPERIMENTAL_INCLUDE_MESSAGE_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -157,4 +157,4 @@ void ftx_message_print(ftx_message_t* msg);
 }
 #endif
 
-#endif // _INCLUDE_MESSAGE_H_
+#endif // ATS_FTX_EXPERIMENTAL_INCLUDE_MESSAGE_H_

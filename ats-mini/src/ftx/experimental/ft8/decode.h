@@ -1,5 +1,5 @@
-#ifndef _INCLUDE_DECODE_H_
-#define _INCLUDE_DECODE_H_
+#ifndef ATS_FTX_EXPERIMENTAL_INCLUDE_DECODE_H_
+#define ATS_FTX_EXPERIMENTAL_INCLUDE_DECODE_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -150,4 +150,4 @@ float ftx_message_snr(const ftx_waterfall_t* wf, const ftx_candidate_t* cand, co
 }
 #endif
 
-#endif // _INCLUDE_DECODE_H_
+#endif // ATS_FTX_EXPERIMENTAL_INCLUDE_DECODE_H_

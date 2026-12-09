@@ -6,8 +6,8 @@
  *  See COPYING file for more information.
  */
 
-#ifndef KISS_FTR_H
-#define KISS_FTR_H
+#ifndef ATS_FTX_EXPERIMENTAL_KISS_FTR_H
+#define ATS_FTX_EXPERIMENTAL_KISS_FTR_H
 
 #include "kiss_fft.h"
 #ifdef __cplusplus

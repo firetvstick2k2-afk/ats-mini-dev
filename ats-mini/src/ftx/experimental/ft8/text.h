@@ -1,5 +1,5 @@
-#ifndef _INCLUDE_TEXT_H_
-#define _INCLUDE_TEXT_H_
+#ifndef ATS_FTX_EXPERIMENTAL_INCLUDE_TEXT_H_
+#define ATS_FTX_EXPERIMENTAL_INCLUDE_TEXT_H_
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -79,4 +79,4 @@ int nchar(char c, ft8_char_table_e table);
 }
 #endif
 
-#endif // _INCLUDE_TEXT_H_
+#endif // ATS_FTX_EXPERIMENTAL_INCLUDE_TEXT_H_

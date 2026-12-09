@@ -1,5 +1,5 @@
-#ifndef _DEBUG_H_INCLUDED_
-#define _DEBUG_H_INCLUDED_
+#ifndef ATS_FTX_EXPERIMENTAL_DEBUG_H_INCLUDED_
+#define ATS_FTX_EXPERIMENTAL_DEBUG_H_INCLUDED_
 
 #define LOG_DEBUG 0
 #define LOG_INFO  1
@@ -19,4 +19,4 @@
 #define LOG(level, ...)
 #endif
 
-#endif // _DEBUG_H_INCLUDED_
+#endif // ATS_FTX_EXPERIMENTAL_DEBUG_H_INCLUDED_

@@ -1,5 +1,5 @@
-#ifndef _INCLUDE_LDPC_H_
-#define _INCLUDE_LDPC_H_
+#ifndef ATS_FTX_EXPERIMENTAL_INCLUDE_LDPC_H_
+#define ATS_FTX_EXPERIMENTAL_INCLUDE_LDPC_H_
 
 #include <stdint.h>
 
@@ -20,4 +20,4 @@ void bp_decode(float codeword[], int max_iters, uint8_t plain[], int* ok);
 }
 #endif
 
-#endif // _INCLUDE_LDPC_H_
+#endif // ATS_FTX_EXPERIMENTAL_INCLUDE_LDPC_H_

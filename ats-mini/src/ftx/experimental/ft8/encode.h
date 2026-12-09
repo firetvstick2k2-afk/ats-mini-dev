@@ -1,5 +1,5 @@
-#ifndef _INCLUDE_ENCODE_H_
-#define _INCLUDE_ENCODE_H_
+#ifndef ATS_FTX_EXPERIMENTAL_INCLUDE_ENCODE_H_
+#define ATS_FTX_EXPERIMENTAL_INCLUDE_ENCODE_H_
 
 #include <stdint.h>
 
@@ -38,4 +38,4 @@ void ft4_encode(const uint8_t* payload, uint8_t* tones);
 }
 #endif
 
-#endif // _INCLUDE_ENCODE_H_
+#endif // ATS_FTX_EXPERIMENTAL_INCLUDE_ENCODE_H_

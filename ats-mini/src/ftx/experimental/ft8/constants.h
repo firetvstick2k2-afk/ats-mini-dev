@@ -1,5 +1,5 @@
-#ifndef _INCLUDE_CONSTANTS_H_
-#define _INCLUDE_CONSTANTS_H_
+#ifndef ATS_FTX_EXPERIMENTAL_INCLUDE_CONSTANTS_H_
+#define ATS_FTX_EXPERIMENTAL_INCLUDE_CONSTANTS_H_
 
 #include <stdint.h>
 
@@ -88,4 +88,4 @@ extern const uint8_t kFTX_LDPC_Nm_slot[FTX_LDPC_M][7];
 }
 #endif
 
-#endif // _INCLUDE_CONSTANTS_H_
+#endif // ATS_FTX_EXPERIMENTAL_INCLUDE_CONSTANTS_H_

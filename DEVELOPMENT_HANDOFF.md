@@ -2252,3 +2252,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Manual volume changes made from the FT8 Actions menu now request persistence through the existing delayed Preferences save mechanism.
 - A/B speaker output is enabled on entry while preserving the previous mute/amplifier state for restoration on exit. Other decoder pages keep their existing silent-on-entry behavior.
 - **Status:** source changes only; not compiled, flashed or device-tested. Original production decoder implementation and its library sources remain untouched.
+
+
+## Decoder volume – one shared user setting, no automatic overrides (2026-12-09)
+
+- User clarified the required behavior: the receiver's current volume is the only source of truth across the normal radio UI, FT8/FT4/Experimental/A-B decoder pages, and reboot. Example: set radio volume 20 -> every decoder starts at 20; change it to 25 in the decoder Actions menu -> leaving the decoder and rebooting both retain 25.
+- Removed all automatic decoder-start volume boosts and decoder-exit volume restoration from `FtxUi.cpp`. No fixed 35/50 target remains in any decoder mode. The decoder uses the current `volume` value without changing it on entry or exit.
+- Manual volume adjustment in the decoder Actions menu continues to call `rx.setVolume(volume)` and `prefsRequestSave(SAVE_SETTINGS)`, so the same global setting is applied immediately and persisted through the existing Preferences mechanism.
+- Startup no longer overwrites the restored setting with a hard-coded value. Existing `DEFAULT_VOLUME` 35 is only the initial default when no stored setting exists.
+- A/B speaker-path behavior is independent of the volume value; the audio mute/amplifier handling remains unchanged by this volume-only cleanup.
+- **Status:** source changes only; compile, firmware flash and device validation still required. Original production decoder implementation and its library remain untouched.

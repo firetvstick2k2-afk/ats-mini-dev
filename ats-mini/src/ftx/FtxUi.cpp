@@ -32,10 +32,6 @@ uint32_t decodedMessageCount = 0;
 uint64_t lastProcessedSlot = 0;
 bool haveProcessedSlot = false;
 
-// FT8 monitoring uses a moderate 35/63 receiver level; FT4 retains its
-// previous 50/63 boost. A/B never changes the user's current volume.
-uint8_t volumeBeforeFtx = 0;
-bool ftxVolumeBoostActive = false;
 // Toggle only the external speaker amplifier; keep SI473x audio and GPIO11 ADC capture alive.
 bool ftxSpeakerAmpBefore = true;
 bool ftxAudioMuteBefore = true;
@@ -827,20 +823,6 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
 
-  // FT8 uses 35 instead of the former fixed 50. A/B deliberately preserves
-  // the exact user setting so its audio remains a faithful receive monitor.
-  // FT4 retains the previous 50-level monitoring boost.
-  ftxVolumeBoostActive = false;
-  if(engine != FtxEngine::Compare) {
-    const uint8_t targetVolume = mode == FtxMode::FT8 ? 35 : 50;
-    volumeBeforeFtx = volume;
-    if(volume < targetVolume) {
-      volume = targetVolume;
-      rx.setVolume(volume);
-    }
-    ftxVolumeBoostActive = true;
-  }
-
   // Keep the amplifier powered for the GPIO11 decoder tap. Speaker ON/OFF
   // uses the separate active-high L/R mute line (GPIO3), not AMP_EN.
   ftxSpeakerAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
@@ -875,11 +857,6 @@ void ftxUiExit()
   digitalWrite(AUDIO_MUTE, ftxAudioMuteBefore ? HIGH : LOW);
   if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, ftxSpeakerAmpBefore ? HIGH : LOW);
   ftxSpeakerEnabled = ftxSpeakerAmpBefore && !ftxAudioMuteBefore;
-  if(ftxVolumeBoostActive) {
-    volume = volumeBeforeFtx;
-    rx.setVolume(volume);
-    ftxVolumeBoostActive = false;
-  }
   netInit(restoreNetworkMode);
   currentCmd = CMD_NONE;
 }

@@ -268,7 +268,6 @@ void amberwaveFtxUiRotate(int delta) {
     const int count = presetCount();
     if (previewActive) {
       restorePresetPreview(false);
-      setSpeaker(false);
     }
     int next = static_cast<int>(presetSelection) + (delta > 0 ? 1 : -1);
     if (next < 0) next = count - 1;

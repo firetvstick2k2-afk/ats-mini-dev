@@ -153,7 +153,7 @@ static const char *decoderCategoryLabels[] = {
 };
 static uint8_t decoderCategoryIndex = 0;
 static uint8_t decoderMenuIdx = 0;
-static const char *decoderMenu[] = { "ZURÜCK", "DECODER-FREQUENZEN", "CW-DECODER", "RTTY-DECODER", "FT8 ORIGINAL", "FT8 EXPERIMENTAL", "FT8 A/B" };
+static const char *decoderMenu[] = { "ZURÜCK", "DECODER-FREQUENZEN", "CW-DECODER", "RTTY-DECODER", "FT8 ORIGINAL", "FT8 WATERFALL" };
 static uint8_t decoderPresetIndex = 0;
 static bool decoderPresetView = false;
 static bool decoderPreviewSpeakerWasEnabled = true;
@@ -1029,7 +1029,6 @@ static void clickDecoderMenu(int idx)
     case 3: if(rttyUiOpen(45.45f)) currentCmd = CMD_RTTY_DECODER; break;
     case 4: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Original)) currentCmd = CMD_FTX_DECODER; break;
     case 5: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Experimental)) currentCmd = CMD_FTX_DECODER; break;
-    case 6: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Compare)) currentCmd = CMD_FTX_DECODER; break;
     default: currentCmd = CMD_PROGRAMMES; break;
   }
 }

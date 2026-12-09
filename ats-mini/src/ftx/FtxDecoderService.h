@@ -5,6 +5,7 @@
 #include <freertos/queue.h>
 #include <freertos/semphr.h>
 #include "FtxDecoder.h"
+#include "experimental/ExperimentalFtxDecoder.h"
 #include "../audio/AudioCaptureService.h"
 
 class FtxDecoderService {
@@ -12,7 +13,7 @@ public:
   static constexpr size_t kResultCapacity = FtxDecoder::kMaxResults;
 
   bool begin(AudioCaptureService& capture);
-  bool enter(FtxMode mode, bool wifiOff, bool utcSynchronized, bool offlineSignalSync, AudioCaptureService& capture);
+  bool enter(FtxMode mode, bool wifiOff, bool utcSynchronized, bool offlineSignalSync, AudioCaptureService& capture, FtxEngine engine = FtxEngine::Original);
   void exit();
   bool active() const { return active_; }
   uint16_t audioLevel() const { return audioLevel_; }
@@ -33,11 +34,11 @@ public:
   int64_t lastChunkEndUs() const { return lastChunkEndUs_; }
   int64_t lastBoundaryUs() const { return lastBoundaryUs_; }
   int64_t lastChunkDeltaUs() const { return lastChunkDeltaUs_; }
-  uint32_t decoderBlocks() const { return decoder_.symbolsCollected(); }
-  uint32_t decoderMaxBlocks() const { return static_cast<uint32_t>(decoder_.waterfallMaxBlocks()); }
-  uint32_t decoderFrameFill() const { return static_cast<uint32_t>(decoder_.pendingFrameSamples()); }
-  uint32_t decoderBlockSize() const { return static_cast<uint32_t>(decoder_.fftBlockSize()); }
-  bool decoderCollecting() const { return decoder_.collecting(); }
+  uint32_t decoderBlocks() const { return engine_ == FtxEngine::Experimental ? experimentalDecoder_.symbolsCollected() : decoder_.symbolsCollected(); }
+  uint32_t decoderMaxBlocks() const { return static_cast<uint32_t>(engine_ == FtxEngine::Experimental ? experimentalDecoder_.waterfallMaxBlocks() : decoder_.waterfallMaxBlocks()); }
+  uint32_t decoderFrameFill() const { return static_cast<uint32_t>(engine_ == FtxEngine::Experimental ? experimentalDecoder_.pendingFrameSamples() : decoder_.pendingFrameSamples()); }
+  uint32_t decoderBlockSize() const { return static_cast<uint32_t>(engine_ == FtxEngine::Experimental ? experimentalDecoder_.fftBlockSize() : decoder_.fftBlockSize()); }
+  bool decoderCollecting() const { return engine_ == FtxEngine::Experimental ? experimentalDecoder_.collecting() : decoder_.collecting(); }
   size_t copyResults(FtxDecodedMessage* out, size_t capacity);
 
 private:
@@ -60,6 +61,16 @@ private:
   SemaphoreHandle_t resultMutex_ = nullptr;
   TaskHandle_t task_ = nullptr;
   FtxDecoder decoder_;
+  ExperimentalFtxDecoder experimentalDecoder_;
+  FtxEngine engine_ = FtxEngine::Original;
+  bool engineBegin(FtxMode mode);
+  void engineEnd();
+  bool engineStartSlot(time_t slot, bool utcValid);
+  void enginePushSamples(const int16_t* samples, size_t count);
+  bool engineSlotReady() const;
+  void engineDecodeSlot();
+  size_t engineResultCount() const;
+  FtxDecodedMessage engineResult(size_t index) const;
   FtxDecodedMessage published_[kResultCapacity]{};
   static constexpr size_t kOfflineWindowSamples = 60000;
   int16_t* offlineSamples_ = nullptr;

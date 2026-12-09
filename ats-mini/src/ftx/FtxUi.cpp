@@ -785,7 +785,7 @@ void drawClippedText(const char* value, int x, int y, int maxWidth, uint16_t col
 }
 }
 
-bool ftxUiOpen(FtxMode mode)
+bool ftxUiOpen(FtxMode mode, FtxEngine engine)
 {
   if(decoderInputBlockedByLayout()) {
     statusShow("Please change layout first", "GPIO 11 is used by Multi-Spectrum");
@@ -795,7 +795,7 @@ bool ftxUiOpen(FtxMode mode)
   ftxOfflineSyncPreference = loadFtxOfflineSyncPreference();
   // Signal-derived synchronization is currently an FT8-only receive mode.
   // FT4 retains its existing UTC-boundary behavior.
-  ftxOfflineSyncActive = mode == FtxMode::FT8 && ftxOfflineSyncPreference;
+  ftxOfflineSyncActive = engine == FtxEngine::Original && mode == FtxMode::FT8 && ftxOfflineSyncPreference;
   if(!ftxOfflineSyncActive && !clockAvailable())
   {
     statusShow("UTC time not available", "Wait for NTP or RDS CT");
@@ -815,7 +815,7 @@ bool ftxUiOpen(FtxMode mode)
   netStop();
 
   if(getWiFiStatus() != 0 || (!ftxOfflineSyncActive && !clockAvailable()) ||
-     !decoderService.enter(mode, true, clockAvailable(), ftxOfflineSyncActive, sharedAudioCapture()))
+     !decoderService.enter(mode, true, clockAvailable(), ftxOfflineSyncActive, sharedAudioCapture(), engine))
   {
     decoderService.exit();
     netInit(restoreNetworkMode);

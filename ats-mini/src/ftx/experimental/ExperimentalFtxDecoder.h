@@ -31,6 +31,7 @@ public:
   void pushSamples(const int16_t* samples, size_t count);
   bool slotReady() const { return slotReady_; }
   size_t decodeSlot();
+  bool copyWaterfall(uint8_t* out, uint16_t maxRows, uint16_t outBins, uint16_t& rows, uint16_t& bins) const;
   size_t resultCount() const { return resultCount_; }
   const ExperimentalFtxDecodedMessage& result(size_t index) const { return results_[index < resultCount_ ? index : 0]; }
   uint32_t samplesPerSymbol() const { return static_cast<uint32_t>(monitor_.block_size); }

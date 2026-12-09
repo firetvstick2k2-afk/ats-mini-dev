@@ -48,17 +48,19 @@ bool FtxDecoderService::begin(AudioCaptureService& capture) {
   return true;
 }
 
-bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, bool offlineSignalSync, AudioCaptureService& capture) {
+bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, bool offlineSignalSync, AudioCaptureService& capture, FtxEngine engine) {
   exit();
 #if defined(LILYGO_SI473X)
-  (void)mode; (void)wifiOff; (void)utcSynchronized; (void)offlineSignalSync;
+  (void)mode; (void)wifiOff; (void)utcSynchronized; (void)offlineSignalSync; (void)engine;
   return false; // This board profile uses GPIO11 for SPI and has no ATS Mini audio input.
 #else
-  if (!wifiOff || (!utcSynchronized && !offlineSignalSync) || (offlineSignalSync && mode != FtxMode::FT8)) return false;
+  if (!wifiOff || (!utcSynchronized && !offlineSignalSync) || (offlineSignalSync && mode != FtxMode::FT8) ||
+      (engine == FtxEngine::Experimental && (mode != FtxMode::FT8 || offlineSignalSync))) return false;
+  engine_ = engine;
   if (!capture.begin() || !begin(capture)) return false;
 
   xSemaphoreTake(engineMutex_, portMAX_DELAY);
-  bool ready = decoder_.begin(mode);
+  bool ready = engineBegin(mode);
   if (ready) {
     mode_ = mode;
     offlineSignalSync_ = offlineSignalSync;
@@ -69,7 +71,7 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
     if (offlineSignalSync_) {
       offlineSamples_ = static_cast<int16_t*>(heap_caps_malloc(kOfflineWindowSamples * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
       if (!offlineSamples_) {
-        decoder_.end();
+        engineEnd();
         ready = false;
       }
     }
@@ -92,8 +94,8 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
       static_cast<unsigned>(AudioCaptureService::kBlockSamples),
       static_cast<long long>(kBlockDurationUs));
     BootDiagnostics::printf("[FTX][DSP] initialized=%u fft_block_size=%u wf_max_blocks=%u",
-      decoder_.initialized() ? 1U : 0U, static_cast<unsigned>(decoder_.fftBlockSize()),
-      static_cast<unsigned>(decoder_.waterfallMaxBlocks()));
+      engine_ == FtxEngine::Experimental ? (experimentalDecoder_.initialized() ? 1U : 0U) : (decoder_.initialized() ? 1U : 0U),
+      static_cast<unsigned>(decoderBlockSize()), static_cast<unsigned>(decoderMaxBlocks()));
   }
   xSemaphoreGive(engineMutex_);
   if (!ready) {
@@ -106,13 +108,49 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
   if (!capture_->subscribe(this, onAudioSamples)) {
     active_ = false;
     xSemaphoreTake(engineMutex_, portMAX_DELAY);
-    decoder_.end();
+    engineEnd();
     xSemaphoreGive(engineMutex_);
     BootDiagnostics::write("[FTX][START_FAIL] audio subscriber registration failed");
     return false;
   }
   return true;
 #endif
+}
+
+
+bool FtxDecoderService::engineBegin(FtxMode mode) {
+  if (engine_ == FtxEngine::Experimental)
+    return mode == FtxMode::FT8 && experimentalDecoder_.begin(ExperimentalFtxMode::FT8);
+  return decoder_.begin(mode);
+}
+void FtxDecoderService::engineEnd() {
+  if (engine_ == FtxEngine::Experimental) experimentalDecoder_.end(); else decoder_.end();
+}
+bool FtxDecoderService::engineStartSlot(time_t slot, bool utcValid) {
+  return engine_ == FtxEngine::Experimental ? experimentalDecoder_.startSlot(slot, utcValid) : decoder_.startSlot(slot, utcValid);
+}
+void FtxDecoderService::enginePushSamples(const int16_t* samples, size_t count) {
+  if (engine_ == FtxEngine::Experimental) experimentalDecoder_.pushSamples(samples, count); else decoder_.pushSamples(samples, count);
+}
+bool FtxDecoderService::engineSlotReady() const {
+  return engine_ == FtxEngine::Experimental ? experimentalDecoder_.slotReady() : decoder_.slotReady();
+}
+void FtxDecoderService::engineDecodeSlot() {
+  if (engine_ == FtxEngine::Experimental) experimentalDecoder_.decodeSlot(); else decoder_.decodeSlot();
+}
+size_t FtxDecoderService::engineResultCount() const {
+  return engine_ == FtxEngine::Experimental ? experimentalDecoder_.resultCount() : decoder_.resultCount();
+}
+FtxDecodedMessage FtxDecoderService::engineResult(size_t index) const {
+  if (engine_ == FtxEngine::Original) return decoder_.result(index);
+  const ExperimentalFtxDecodedMessage& source = experimentalDecoder_.result(index);
+  FtxDecodedMessage result{};
+  strncpy(result.text, source.text, sizeof(result.text) - 1);
+  result.audioFrequencyHz = source.audioFrequencyHz; result.snrDb = source.snrDb;
+  result.syncScore = source.syncScore; result.ldpcErrors = source.ldpcErrors;
+  result.slotUtc = source.slotUtc; result.slotOffsetSeconds = source.slotOffsetSeconds;
+  result.utcValid = source.utcValid;
+  return result;
 }
 
 void FtxDecoderService::exit() {
@@ -124,7 +162,7 @@ void FtxDecoderService::exit() {
     collecting_ = false;
     activeSlotStartUs_ = 0;
     lastBlockStartUs_ = 0;
-    decoder_.end();
+    engineEnd();
     if (offlineSamples_) { heap_caps_free(offlineSamples_); offlineSamples_ = nullptr; }
     offlineSignalSync_ = offlineLocked_ = false;
     offlineWriteIndex_ = offlineSampleCount_ = 0;
@@ -258,22 +296,22 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
       size_t before = untilBoundary <= 0 ? 0 :
         static_cast<size_t>((untilBoundary * AudioCaptureService::kSampleRate + 999999LL) / 1000000LL);
       if (before > chunk.count) before = chunk.count;
-      if (before) decoder_.pushSamples(chunk.samples, before);
-      const bool readyAtBoundary = decoder_.slotReady();
+      if (before) enginePushSamples(chunk.samples, before);
+      const bool readyAtBoundary = engineSlotReady();
       BootDiagnostics::printf("[FTX][SLOT][END] mode=%s slot_start=%lld boundary=%lld chunk_start=%lld chunk_end=%lld samples_in_chunk=%u samples_before=%u wf_blocks=%u/%u ready=%u frame_fill=%u",
         mode_ == FtxMode::FT4 ? "FT4" : "FT8", static_cast<long long>(previousSlotStart),
         static_cast<long long>(nextBoundary), static_cast<long long>(chunkStart),
         static_cast<long long>(chunkEnd), static_cast<unsigned>(chunk.count),
-        static_cast<unsigned>(before), static_cast<unsigned>(decoder_.symbolsCollected()),
-        static_cast<unsigned>(decoder_.waterfallMaxBlocks()), readyAtBoundary ? 1U : 0U,
-        static_cast<unsigned>(decoder_.pendingFrameSamples()));
+        static_cast<unsigned>(before), static_cast<unsigned>(decoderBlocks()),
+        static_cast<unsigned>(decoderMaxBlocks()), readyAtBoundary ? 1U : 0U,
+        static_cast<unsigned>(decoderFrameFill()));
       if (readyAtBoundary) decodeAndPublish();
       collecting_ = false;
       activeSlotStartUs_ = 0;
 
       ++slotStartAttempts_;
       if (offlineSignalSync_ && !offlineLocked_) return;
-      const bool nextStarted = decoder_.startSlot(offlineSignalSync_ ? 0 : static_cast<time_t>(nextBoundary / 1000000LL), !offlineSignalSync_);
+      const bool nextStarted = engineStartSlot(offlineSignalSync_ ? 0 : static_cast<time_t>(nextBoundary / 1000000LL), !offlineSignalSync_);
       if (nextStarted) {
         ++slotStartSuccesses_;
         activeSlotStartUs_ = nextBoundary;
@@ -282,8 +320,8 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
           mode_ == FtxMode::FT4 ? "FT4" : "FT8", static_cast<long long>(nextBoundary / 1000000LL),
           offlineSignalSync_ ? "monotonic" : "utc");
         if (before < chunk.count) {
-          decoder_.pushSamples(chunk.samples + before, chunk.count - before);
-          if (decoder_.slotReady()) {
+          enginePushSamples(chunk.samples + before, chunk.count - before);
+          if (engineSlotReady()) {
             decodeAndPublish();
             collecting_ = false;
             activeSlotStartUs_ = 0;
@@ -298,8 +336,8 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
       return;
     }
 
-    decoder_.pushSamples(chunk.samples, chunk.count);
-    if (decoder_.slotReady()) {
+    enginePushSamples(chunk.samples, chunk.count);
+    if (engineSlotReady()) {
       decodeAndPublish();
       collecting_ = false;
       activeSlotStartUs_ = 0;
@@ -320,7 +358,7 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
       return;
     }
     ++slotStartAttempts_;
-    if (!decoder_.startSlot(offlineSignalSync_ ? 0 : static_cast<time_t>(nextBoundary / 1000000LL), !offlineSignalSync_)) {
+    if (!engineStartSlot(offlineSignalSync_ ? 0 : static_cast<time_t>(nextBoundary / 1000000LL), !offlineSignalSync_)) {
       ++slotStartFailures_;
       BootDiagnostics::printf("[FTX][SLOT][START_FAIL] mode=%s slot_start=%lld timebase=%s source=first-boundary offset=%u count=%u",
         mode_ == FtxMode::FT4 ? "FT4" : "FT8", static_cast<long long>(nextBoundary / 1000000LL),
@@ -335,8 +373,8 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
       mode_ == FtxMode::FT4 ? "FT4" : "FT8", static_cast<long long>(nextBoundary / 1000000LL),
       offlineSignalSync_ ? "monotonic" : "utc",
       static_cast<unsigned>(offset), static_cast<unsigned>(chunk.count));
-    decoder_.pushSamples(chunk.samples + offset, chunk.count - offset);
-    if (decoder_.slotReady()) {
+    enginePushSamples(chunk.samples + offset, chunk.count - offset);
+    if (engineSlotReady()) {
       decodeAndPublish();
       collecting_ = false;
       activeSlotStartUs_ = 0;
@@ -346,27 +384,27 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
 
 void FtxDecoderService::decodeAndPublish() {
   ++completedSlots_;
-  const int blocksBeforeDecode = decoder_.symbolsCollected();
-  const int maxBlocksBeforeDecode = decoder_.waterfallMaxBlocks();
+  const int blocksBeforeDecode = static_cast<int>(decoderBlocks());
+  const int maxBlocksBeforeDecode = static_cast<int>(decoderMaxBlocks());
   const int64_t slotStart = activeSlotStartUs_;
   const UBaseType_t stackBeforeWords = uxTaskGetStackHighWaterMark(nullptr);
   BootDiagnostics::printf("[FTX][STACK][BEFORE_DECODE] slot=%lld free_words=%u free_bytes=%u",
     static_cast<long long>(slotStart), static_cast<unsigned>(stackBeforeWords),
     static_cast<unsigned>(stackBeforeWords * sizeof(StackType_t)));
-  decoder_.decodeSlot();
+  engineDecodeSlot();
   const UBaseType_t stackAfterWords = uxTaskGetStackHighWaterMark(nullptr);
   BootDiagnostics::printf("[FTX][STACK][AFTER_DECODE] slot=%lld free_words=%u free_bytes=%u",
     static_cast<long long>(slotStart), static_cast<unsigned>(stackAfterWords),
     static_cast<unsigned>(stackAfterWords * sizeof(StackType_t)));
   BootDiagnostics::printf("[FTX][DECODE] mode=%s slot_start=%lld wf_blocks=%d/%d results=%u",
     mode_ == FtxMode::FT4 ? "FT4" : "FT8", static_cast<long long>(slotStart),
-    blocksBeforeDecode, maxBlocksBeforeDecode, static_cast<unsigned>(decoder_.resultCount()));
-  if (decoder_.resultCount() > 0) ++decodedSlots_;
+    blocksBeforeDecode, maxBlocksBeforeDecode, static_cast<unsigned>(engineResultCount()));
+  if (engineResultCount() > 0) ++decodedSlots_;
   FtxDecodedMessage fresh[kResultCapacity]{};
-  const size_t count = decoder_.resultCount() < kResultCapacity ?
-    decoder_.resultCount() : kResultCapacity;
+  const size_t count = engineResultCount() < kResultCapacity ?
+    engineResultCount() : kResultCapacity;
   for (size_t i = 0; i < count; ++i) {
-    fresh[i] = decoder_.result(i);
+    fresh[i] = engineResult(i);
     fresh[i].slotId = offlineSignalSync_ ? static_cast<uint64_t>(slotStart) : static_cast<uint64_t>(slotStart / 1000000LL);
     fresh[i].utcValid = !offlineSignalSync_;
   }
@@ -395,7 +433,7 @@ void FtxDecoderService::decodeAndPublish() {
 void FtxDecoderService::scanOfflineWindow(int64_t nowUs) {
   offlineLastScanUs_ = nowUs;
   if (!offlineSamples_ || offlineSampleCount_ < kOfflineWindowSamples) return;
-  if (!decoder_.startSlot(0, false)) return;
+  if (engine_ == FtxEngine::Experimental || !decoder_.startSlot(0, false)) return;
 
   size_t samplesToDecode = static_cast<size_t>(decoder_.waterfallMaxBlocks()) *
                            static_cast<size_t>(decoder_.fftBlockSize());
@@ -440,7 +478,9 @@ bool FtxDecoderService::copyWaterfall(uint8_t* out, uint16_t maxRows, uint16_t o
   rows = bins = 0;
   if (!active_ || !engineMutex_ ||
       xSemaphoreTake(engineMutex_, pdMS_TO_TICKS(5)) != pdTRUE) return false;
-  const bool copied = decoder_.copyWaterfall(out, maxRows, outBins, rows, bins);
+  const bool copied = engine_ == FtxEngine::Experimental
+    ? experimentalDecoder_.copyWaterfall(out, maxRows, outBins, rows, bins)
+    : decoder_.copyWaterfall(out, maxRows, outBins, rows, bins);
   xSemaphoreGive(engineMutex_);
   return copied;
 }

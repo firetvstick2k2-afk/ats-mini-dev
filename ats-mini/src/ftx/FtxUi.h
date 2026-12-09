@@ -2,7 +2,7 @@
 
 #include "FtxDecoder.h"
 
-bool ftxUiOpen(FtxMode mode);
+bool ftxUiOpen(FtxMode mode, FtxEngine engine = FtxEngine::Original);
 void ftxUiExit();
 void ftxUiClick();
 void ftxUiRotate(int delta);

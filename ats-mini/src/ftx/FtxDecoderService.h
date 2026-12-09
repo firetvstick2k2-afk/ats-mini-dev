@@ -70,8 +70,8 @@ private:
   size_t compareSampleCount_ = 0;
   volatile bool compareSlotValid_ = true;
   volatile bool compareAudioGap_ = false;
-  volatile int64_t compareFirstDropUs_ = 0;
-  volatile int64_t compareLastDropUs_ = 0;
+  volatile uint32_t compareFirstDropSlot_ = 0;
+  volatile uint32_t compareLastDropSlot_ = 0;
   FtxDecoder decoder_;
   ExperimentalFtxDecoder experimentalDecoder_;
   FtxEngine engine_ = FtxEngine::Original;

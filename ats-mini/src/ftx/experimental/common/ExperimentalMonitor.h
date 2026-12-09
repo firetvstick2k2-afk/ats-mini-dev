@@ -32,7 +32,7 @@ typedef struct
     float* aux_bins;     ///< freq_osr=2 scratch (2 * num_bins floats)
     uint32_t* half_buf;  ///< time_osr=2: 3 half-blocks of float bits (IRAM on ESP32)
     int half_idx;        ///< which half of half_buf holds the previous block's second half
-    uint8_t* row_db8;    ///< WF_NIBBLE: latest block's unquantized magnitudes (0.5 dB units, 2*dB+240), for displays
+    uint8_t* row_db8;    ///< EXPERIMENTAL_WF_NIBBLE: latest block's unquantized magnitudes (0.5 dB units, 2*dB+240), for displays
     ftx_waterfall_t wf;  ///< Waterfall object
     float max_mag;       ///< Maximum detected magnitude (debug stats)
 
@@ -51,7 +51,7 @@ void experimental_monitor_reset(experimental_monitor_t* me);
 // frame is overwritten: the FFT runs in place, so it must hold block_size + 2 floats
 void experimental_monitor_process(experimental_monitor_t* me, const float* frame);
 void experimental_monitor_free(experimental_monitor_t* me);
-#if WF_NIBBLE
+#if EXPERIMENTAL_WF_NIBBLE
 /// Quantize one row of 8-bit magnitudes (0.5 dB units) into nibble sub-plane `sub` of `block`
 void experimental_monitor_store_row(ftx_waterfall_t* wf, int block, int sub, const uint8_t* db8, int keep_other);
 /// 8-bit display level (0.5 dB units, noise floor ~100) of sub-plane 0 at (block, bin)

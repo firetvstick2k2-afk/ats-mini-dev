@@ -2334,3 +2334,14 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Not yet ported:** Amberwave's complete native FT8 layout/waterfall has not yet been integrated into our firmware. The current menu label is prepared, but the Amberwave UI port requires a separate, isolated design that does not alter `FtxUi.cpp` or the Original decoder. Do not claim the original Amberwave layout is already active.
 - The user also requested a comprehensive set of country flags for the Original FT8 decode list; this remains a separate follow-up task and must not affect decoder logic.
 - No firmware build, flash or device validation has been performed after this rollback.
+
+
+## Amberwave FT8 actions menu – receiver controls and band probe (2026-12-09)
+
+- Expanded only the isolated `ats-mini/src/ftx/AmberwaveFtxUi.cpp` controller. The Actions menu now contains FT8 Frequencies, FT4 Frequencies, decoder-local Speaker ON/OFF, shared receiver Volume, Next View, Back and Exit.
+- FT8/FT4 frequency selection uses the existing `DecoderFrequencyList.h` preset table. Selecting a frequency schedules a 2-second probe tune so the operator can listen before confirming; confirming keeps the selected frequency, while cancelling/restoring the preview returns to the previous VFO/band state.
+- Volume adjustment uses the existing global `volume` variable, immediately calls `rx.setVolume(volume)`, and requests persistence via `prefsRequestSave(SAVE_SETTINGS)`. No decoder-specific volume shadow value is introduced in the Amberwave UI.
+- Speaker mute is deliberately local to the Amberwave decoder session: GPIO3 is switched independently, speaker output starts enabled, and decoder exit releases mute so normal radio audio returns. The amplifier remains powered for the GPIO11 decoder capture path and its previous enable state is restored on exit.
+- **Protected source:** `ats-mini/src/ftx/FtxUi.cpp` was not changed; its current blob SHA remains `908b70a911548314ffd85d7e64bac8e5958030e0`. The original decoder and FT8 library remain untouched.
+- **Important remaining integration decision:** the current protected Original decoder source still contains its historical automatic volume-50 boost and restores its previous value on exit. Therefore the single-global-volume behavior is implemented in the Amberwave menu, but is not yet unified across the protected Original decoder until the user explicitly authorizes changing that protected file or a separate shared volume-control design is approved.
+- **Validation:** source edits only. No firmware compilation, GitHub Actions run, flash or device test has been performed. The user starts the manual firmware workflow. Verify the preview rollback/commit path, band-memory behavior, speaker release, and persistent volume on device.

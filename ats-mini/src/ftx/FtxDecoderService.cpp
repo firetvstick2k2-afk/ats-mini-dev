@@ -273,6 +273,7 @@ void FtxDecoderService::onAudioSamples(void* context, const int16_t* samples,
     ++self->droppedBlocks_;
     if (self->engine_ == FtxEngine::Compare) {
       self->compareAudioGap_ = true;
+      if (!self->compareFirstDropUs_) self->compareFirstDropUs_ = chunk.startMicros;
       self->compareLastDropUs_ = chunk.startMicros;
     }
   }
@@ -465,8 +466,9 @@ void FtxDecoderService::decodeAndPublish() {
     // Variant B: capture the slot once, then replay the identical sample array
     // into each engine sequentially. This removes decoder CPU contention while
     // recording and guarantees both engines see the same samples in the same order.
-    const bool droppedInThisSlot = compareLastDropUs_ >= slotStart &&
-      compareLastDropUs_ < slotStart + 15000000LL;
+    const bool droppedInThisSlot = compareFirstDropUs_ > 0 &&
+      compareFirstDropUs_ < slotStart + 15000000LL &&
+      compareLastDropUs_ >= slotStart;
     if (droppedInThisSlot) compareSlotValid_ = false;
     compareAudioGap_ = droppedInThisSlot;
     if (compareSlotValid_ && compareSamples_ && compareSampleCount_ > 0) {

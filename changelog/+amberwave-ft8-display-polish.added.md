@@ -1,0 +1,1 @@
+Amberwave FT8 display polish: align view headers, remove the SPLIT SNR column, expand rolling SPLIT/LOG message rows, reuse Original FT8 flags in LOG, add persistent editable QTH locator storage, and centre MAP on the configured QTH using only decoded Maidenhead locators.

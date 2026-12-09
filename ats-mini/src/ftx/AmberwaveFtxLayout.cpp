@@ -1,201 +1,26 @@
 #include "AmberwaveFtxLayout.h"
-
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
+#include "AmberwaveFtxFlags.h"
 #include "Common.h"
-
 namespace {
-constexpr uint16_t kBg = 0x0000;
-constexpr uint16_t kPanel = 0x0861;
-constexpr uint16_t kGrid = 0x2124;
-constexpr uint16_t kText = 0xFFFF;
-constexpr uint16_t kMuted = 0x7BEF;
-constexpr uint16_t kCyan = 0x07FF;
-constexpr uint16_t kGreen = 0x07E0;
-constexpr uint16_t kYellow = 0xFFE0;
-constexpr uint16_t kRed = 0xF800;
-AmberwaveFtxView selectedView = AmberwaveFtxView::Split;
-
-uint16_t waterfallColor(uint8_t value) {
-  if (value < 48) return static_cast<uint16_t>(0x0000 | ((value >> 2) & 0x1F));
-  if (value < 112) {
-    const uint8_t v = value - 48;
-    return static_cast<uint16_t>(((v >> 1) << 11) | ((v >> 1) << 5) | 0x001F);
-  }
-  if (value < 192) {
-    const uint8_t v = value - 112;
-    return static_cast<uint16_t>(0xF800 | ((v >> 1) << 5));
-  }
-  const uint8_t v = value - 192;
-  return static_cast<uint16_t>(0xF800 | (0x07E0 & (v << 3)));
+constexpr uint16_t kBg=0x0000,kPanel=0x0861,kGrid=0x2124,kText=0xFFFF,kMuted=0x7BEF,kCyan=0x07FF,kGreen=0x07E0,kYellow=0xFFE0;
+AmberwaveFtxView selectedView=AmberwaveFtxView::Split;
+uint16_t waterfallColor(uint8_t v){if(v<48)return static_cast<uint16_t>((v>>2)&0x1F);if(v<112){uint8_t n=v-48;return static_cast<uint16_t>(((n>>1)<<11)|((n>>1)<<5)|0x001F);}if(v<192){uint8_t n=v-112;return static_cast<uint16_t>(0xF800|((n>>1)<<5));}return static_cast<uint16_t>(0xF800|(0x07E0&((v-192)<<3)));}
+void drawHeader(const char* name,const AmberwaveFtxPresentation::Snapshot&s){char f[20],st[28];snprintf(f,sizeof(f),"%u.%03u",currentFrequency/1000,currentFrequency%1000);snprintf(st,sizeof(st),"DEC %lu  SNR %u",static_cast<unsigned long>(s.decodedSlots),s.audioLevel);spr.fillSprite(kBg);spr.setFont(&lgfx::fonts::Orbitron_Light_24);spr.setTextDatum(TL_DATUM);spr.setTextColor(kText,kBg);spr.drawString(f,7,3);spr.setFont(FONT_SMALL);spr.setTextColor(kCyan,kBg);spr.setTextDatum(BL_DATUM);spr.drawString("kHz",127,27);spr.drawString(name,204,27);spr.setTextDatum(BR_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString(st,313,27);spr.drawFastHLine(7,31,306,kGrid);}
+void drawWaterfall(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int h){spr.fillRect(x,y,w,h,kBg);if(!s.waterfallRows||!s.waterfallBins){spr.setTextDatum(MC_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("WAITING FOR WATERFALL",x+w/2,y+h/2);return;}uint16_t rows=s.waterfallRows>AmberwaveFtxPresentation::kWaterfallRows?AmberwaveFtxPresentation::kWaterfallRows:s.waterfallRows,bins=s.waterfallBins>AmberwaveFtxPresentation::kWaterfallBins?AmberwaveFtxPresentation::kWaterfallBins:s.waterfallBins;for(int py=0;py<h;++py){uint16_t row=static_cast<uint16_t>((static_cast<uint32_t>(py)*rows)/h);for(int px=0;px<w;++px){uint16_t bin=static_cast<uint16_t>((static_cast<uint32_t>(px)*bins)/w);spr.drawPixel(x+px,y+py,waterfallColor(s.waterfall[row*AmberwaveFtxPresentation::kWaterfallBins+bin]));}}}
+bool validLocator(const char*v){if(!v)return false;size_t n=strlen(v);if(n!=4&&n!=6)return false;char a=toupper(static_cast<unsigned char>(v[0])),b=toupper(static_cast<unsigned char>(v[1]));if(a<'A'||a>'R'||b<'A'||b>'R'||!isdigit(static_cast<unsigned char>(v[2]))||!isdigit(static_cast<unsigned char>(v[3])))return false;return n==4||(toupper(static_cast<unsigned char>(v[4]))>='A'&&toupper(static_cast<unsigned char>(v[4]))<='X'&&toupper(static_cast<unsigned char>(v[5]))>='A'&&toupper(static_cast<unsigned char>(v[5]))<='X');}
+bool toLatLon(const char*v,double&lat,double&lon){if(!validLocator(v))return false;lon=-180.0+(toupper(v[0])-'A')*20.0+(v[2]-'0')*2.0+1.0;lat=-90.0+(toupper(v[1])-'A')*10.0+(v[3]-'0')+0.5;if(strlen(v)==6){lon+=(toupper(v[4])-'A'-11.5)*(2.0/24.0);lat+=(toupper(v[5])-'A'-11.5)*(1.0/24.0);}return true;}
+bool findLocator(const char*m,char*out,size_t cap){out[0]=0;char cp[FTX_MAX_MESSAGE_LENGTH+1]={};strncpy(cp,m,sizeof(cp)-1);char*save=nullptr;for(char*t=strtok_r(cp," ",&save);t;t=strtok_r(nullptr," ",&save))if(validLocator(t)){strncpy(out,t,cap-1);out[cap-1]=0;return true;}return false;}
+void findCall(const char*m,char*out,size_t cap){out[0]=0;char cp[FTX_MAX_MESSAGE_LENGTH+1]={};strncpy(cp,m,sizeof(cp)-1);char*save=nullptr;for(char*t=strtok_r(cp," ",&save);t;t=strtok_r(nullptr," ",&save)){bool d=false,a=false;size_t n=strlen(t);if(n<3||n>12)continue;for(const char*p=t;*p;++p){d|=isdigit(static_cast<unsigned char>(*p));a|=isalpha(static_cast<unsigned char>(*p));}if(d&&a){strncpy(out,t,cap-1);out[cap-1]=0;return;}}}
+int distanceKm(double a,double b,double c,double d){const double r=0.017453292519943295,dl=(a-c)*r,dn=(b-d)*r;const double q=sin(dl/2)*sin(dl/2)+cos(a*r)*cos(c*r)*sin(dn/2)*sin(dn/2);return static_cast<int>(6371.0*2.0*atan2(sqrt(q),sqrt(1.0-q))+0.5);}
+void drawSplit(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int rows,int rh){size_t n=s.messageCount<static_cast<size_t>(rows)?s.messageCount:static_cast<size_t>(rows);for(size_t i=0;i<n;++i){const auto&m=s.messages[s.messageCount-n+i];int yy=y+static_cast<int>(i)*rh;spr.setTextDatum(TL_DATUM);spr.setFont(FONT_DEFAULT);spr.setTextColor(kText,kBg);spr.drawString(m.text,x,yy);spr.setTextDatum(TR_DATUM);spr.setTextColor(kCyan,kBg);char hz[12];snprintf(hz,sizeof(hz),"%.0f",m.audioFrequencyHz);spr.drawString(hz,x+w,yy);}if(!n){spr.setTextDatum(TL_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("Waiting for decoded stations...",x,y);}}
+void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int rows,int rh){size_t n=s.messageCount<static_cast<size_t>(rows)?s.messageCount:static_cast<size_t>(rows);double qlat=0,qlon=0;bool have=toLatLon(s.qthLocator,qlat,qlon);for(size_t i=0;i<n;++i){const auto&m=s.messages[s.messageCount-n+i];int yy=y+static_cast<int>(i)*rh;char call[16]={},country[4]={},loc[8]={},dist[12]="---";findCall(m.text,call,sizeof(call));if(call[0])strncpy(country,amberwaveCountryForCall(call),sizeof(country)-1);if(findLocator(m.text,loc,sizeof(loc))&&have){double lat=0,lon=0;if(toLatLon(loc,lat,lon))snprintf(dist,sizeof(dist),"%d",distanceKm(qlat,qlon,lat,lon));}amberwaveDrawFlag(country,x,yy);spr.setTextDatum(TL_DATUM);spr.setFont(FONT_DEFAULT);spr.setTextColor(kText,kBg);spr.drawString(m.text,x+26,yy);spr.setTextDatum(TR_DATUM);spr.setTextColor(kCyan,kBg);spr.drawString(dist,x+w,yy);}if(!n){spr.setTextDatum(TL_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("Waiting for decoded stations...",x,y);}}
+void drawMap(const AmberwaveFtxPresentation::Snapshot&s){constexpr int x=8,y=39,w=304,h=119;spr.fillRoundRect(x,y,w,h,3,kPanel);double qlat=0,qlon=0;if(!toLatLon(s.qthLocator,qlat,qlon)){spr.setTextDatum(MC_DATUM);spr.setTextColor(kMuted,kPanel);spr.drawString("SET A VALID QTH LOCATOR",x+w/2,y+h/2);return;}for(int d=-45;d<=45;d+=15)spr.drawFastVLine(x+w/2+d*(w-8)/90,y+3,h-6,kGrid);for(int d=-20;d<=20;d+=10)spr.drawFastHLine(x+3,y+h/2-d*(h-8)/50,w-6,kGrid);spr.setTextDatum(TL_DATUM);spr.setTextColor(kCyan,kPanel);spr.setFont(FONT_SMALL);char label[24];snprintf(label,sizeof(label),"QTH %s",s.qthLocator);spr.drawString(label,x+5,y+4);int cx=x+w/2,cy=y+h/2;spr.drawCircle(cx,cy,5,kYellow);spr.drawFastHLine(cx-7,cy,15,kYellow);spr.drawFastVLine(cx,cy-7,15,kYellow);size_t plotted=0;for(size_t i=0;i<s.messageCount;++i){char loc[8]={};if(!findLocator(s.messages[i].text,loc,sizeof(loc)))continue;double lat=0,lon=0;if(!toLatLon(loc,lat,lon))continue;double dx=lon-qlon;while(dx>180)dx-=360;while(dx< -180)dx+=360;double dy=lat-qlat;if(fabs(dx)>45||fabs(dy)>25)continue;int px=cx+static_cast<int>(dx*(w-8)/90.0),py=cy-static_cast<int>(dy*(h-8)/50.0);spr.fillCircle(px,py,3,kGreen);spr.setTextDatum(TL_DATUM);spr.setTextColor(kText,kPanel);spr.setFont(FONT_SMALL);spr.drawString(loc,px+4,py-5);++plotted;}spr.setTextDatum(TR_DATUM);spr.setTextColor(kMuted,kBg);spr.setFont(FONT_SMALL);snprintf(label,sizeof(label),"%u DX",static_cast<unsigned>(plotted));spr.drawString(label,311,163);if(!plotted){spr.setTextDatum(MC_DATUM);spr.setTextColor(kMuted,kPanel);spr.drawString("WAITING FOR LOCATOR DECODES",cx,y+h-13);}}
 }
-
-void drawHeader(const char* viewName, const AmberwaveFtxPresentation::Snapshot& s) {
-  char freq[20], stats[28];
-  snprintf(freq, sizeof(freq), "%u.%03u", currentFrequency / 1000, currentFrequency % 1000);
-  snprintf(stats, sizeof(stats), "DEC %lu  SNR %u", static_cast<unsigned long>(s.decodedSlots), s.audioLevel);
-  spr.fillSprite(kBg);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(kText, kBg);
-  spr.setFont(&lgfx::fonts::Orbitron_Light_24);
-  spr.drawString(freq, 7, 3);
-  spr.setTextDatum(TR_DATUM);
-  spr.setTextColor(kCyan, kBg);
-  spr.setFont(FONT_SMALL);
-  spr.drawString("kHz", 127, 13);
-  spr.setTextDatum(MC_DATUM);
-  spr.setTextColor(kCyan, kBg);
-  spr.drawString(viewName, 204, 12);
-  spr.setTextDatum(TR_DATUM);
-  spr.setTextColor(kMuted, kBg);
-  spr.drawString(stats, 313, 12);
-  spr.drawFastHLine(7, 31, 306, kGrid);
-}
-
-void drawWaterfall(const AmberwaveFtxPresentation::Snapshot& s, int x, int y, int w, int h) {
-  spr.fillRect(x, y, w, h, kBg);
-  if (!s.waterfallRows || !s.waterfallBins) {
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(kMuted, kBg);
-    spr.drawString("WAITING FOR WATERFALL", x + w / 2, y + h / 2);
-    return;
-  }
-  const uint16_t rows = s.waterfallRows > AmberwaveFtxPresentation::kWaterfallRows ?
-    AmberwaveFtxPresentation::kWaterfallRows : s.waterfallRows;
-  const uint16_t bins = s.waterfallBins > AmberwaveFtxPresentation::kWaterfallBins ?
-    AmberwaveFtxPresentation::kWaterfallBins : s.waterfallBins;
-  for (int py = 0; py < h; ++py) {
-    const uint16_t row = static_cast<uint16_t>((static_cast<uint32_t>(py) * rows) / h);
-    for (int px = 0; px < w; ++px) {
-      const uint16_t bin = static_cast<uint16_t>((static_cast<uint32_t>(px) * bins) / w);
-      spr.drawPixel(x + px, y + py,
-        waterfallColor(s.waterfall[row * AmberwaveFtxPresentation::kWaterfallBins + bin]));
-    }
-  }
-}
-
-void drawMessages(const AmberwaveFtxPresentation::Snapshot& s, int x, int y, int w, int rows, int rowHeight) {
-  const size_t count = s.messageCount < static_cast<size_t>(rows) ? s.messageCount : static_cast<size_t>(rows);
-  for (size_t i = 0; i < count; ++i) {
-    const auto& m = s.messages[s.messageCount - count + i];
-    const int yy = y + static_cast<int>(i) * rowHeight;
-    spr.setTextDatum(TL_DATUM);
-    spr.setFont(FONT_DEFAULT);
-    spr.setTextColor(m.snrDb >= -10.0f ? kGreen : m.snrDb >= -18.0f ? kYellow : kText, kBg);
-    char snr[10];
-    snprintf(snr, sizeof(snr), "%+.0f", m.snrDb);
-    spr.drawString(snr, x, yy);
-    spr.setTextColor(kText, kBg);
-    spr.drawString(m.text, x + 29, yy);
-    spr.setTextDatum(TR_DATUM);
-    char hz[12];
-    snprintf(hz, sizeof(hz), "%.0f", m.audioFrequencyHz);
-    spr.setTextColor(kCyan, kBg);
-    spr.drawString(hz, x + w, yy);
-  }
-  if (!count) {
-    spr.setTextDatum(TL_DATUM);
-    spr.setTextColor(kMuted, kBg);
-    spr.drawString("Waiting for decoded stations...", x, y);
-  }
-}
-
-bool maidenheadToLatLon(const char* locator, float& lat, float& lon) {
-  if (!locator || strlen(locator) < 4) return false;
-  const char a = static_cast<char>(toupper(locator[0]));
-  const char b = static_cast<char>(toupper(locator[1]));
-  const char c = locator[2], d = locator[3];
-  if (a < 'A' || a > 'R' || b < 'A' || b > 'R' || c < '0' || c > '9' || d < '0' || d > '9') return false;
-  lon = -180.0f + (a - 'A') * 20.0f + (c - '0') * 2.0f + 1.0f;
-  lat = -90.0f + (b - 'A') * 10.0f + (d - '0') + 0.5f;
-  if (strlen(locator) >= 6 && isalpha(locator[4]) && isalpha(locator[5])) {
-    lon += (toupper(locator[4]) - 'A' - 2.5f) * (2.0f / 24.0f);
-    lat += (toupper(locator[5]) - 'A' - 2.5f) * (1.0f / 24.0f);
-  }
-  return true;
-}
-
-void drawMap(const AmberwaveFtxPresentation::Snapshot& s) {
-  constexpr int x = 8, y = 39, w = 304, h = 119;
-  spr.fillRoundRect(x, y, w, h, 3, kPanel);
-  // A restrained graticule gives the Maidenhead points geographic context.
-  for (int i = 1; i < 6; ++i) spr.drawFastVLine(x + i * w / 6, y, h, kGrid);
-  for (int i = 1; i < 4; ++i) spr.drawFastHLine(x, y + i * h / 4, w, kGrid);
-  size_t plotted = 0;
-  for (size_t i = 0; i < s.messageCount; ++i) {
-    const char* p = s.messages[i].text;
-    float lat = 0.0f, lon = 0.0f;
-    // Search tokens for a Maidenhead locator (4- or 6-character form).
-    char token[7] = {};
-    while (*p) {
-      while (*p && !isalnum(static_cast<unsigned char>(*p))) ++p;
-      size_t n = 0;
-      while (*p && isalnum(static_cast<unsigned char>(*p)) && n < 6) token[n++] = *p++;
-      token[n] = 0;
-      if ((n == 4 || n == 6) && maidenheadToLatLon(token, lat, lon)) break;
-      memset(token, 0, sizeof(token));
-    }
-    if (!token[0] || !maidenheadToLatLon(token, lat, lon)) continue;
-    const int px = x + static_cast<int>((lon + 180.0f) * (w - 4) / 360.0f) + 2;
-    const int py = y + static_cast<int>((90.0f - lat) * (h - 4) / 180.0f) + 2;
-    spr.fillCircle(px, py, 2, kCyan);
-    ++plotted;
-  }
-  spr.setTextDatum(TR_DATUM);
-  spr.setTextColor(kMuted, kBg);
-  char label[32];
-  snprintf(label, sizeof(label), "%u STATIONS", static_cast<unsigned>(plotted));
-  spr.drawString(label, 311, 163);
-  if (!plotted) {
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(kMuted, kPanel);
-    spr.drawString("MAP APPEARS WITH LOCATOR DECODES", x + w / 2, y + h / 2);
-  }
-}
-}
-
-void amberwaveFtxLayoutReset() { selectedView = AmberwaveFtxView::Split; }
-
-void amberwaveFtxLayoutRotate(int steps) {
-  while (steps > 0) {
-    selectedView = static_cast<AmberwaveFtxView>((static_cast<uint8_t>(selectedView) + 1) % 4);
-    --steps;
-  }
-  while (steps < 0) {
-    selectedView = static_cast<AmberwaveFtxView>((static_cast<uint8_t>(selectedView) + 3) % 4);
-    ++steps;
-  }
-}
-
-AmberwaveFtxView amberwaveFtxLayoutView() { return selectedView; }
-
-void drawAmberwaveFtxLayout(const AmberwaveFtxPresentation::Snapshot& s) {
-  switch (selectedView) {
-    case AmberwaveFtxView::Waterfall:
-      drawHeader("WATERFALL", s);
-      drawWaterfall(s, 7, 38, 306, 119);
-      break;
-    case AmberwaveFtxView::Log:
-      drawHeader("LOG", s);
-      drawMessages(s, 9, 39, 302, 8, 15);
-      break;
-    case AmberwaveFtxView::Map:
-      drawHeader("MAP", s);
-      drawMap(s);
-      break;
-    case AmberwaveFtxView::Split:
-    default:
-      drawHeader("SPLIT", s);
-      drawWaterfall(s, 7, 38, 174, 119);
-      spr.drawFastVLine(187, 38, 119, kGrid);
-      drawMessages(s, 194, 40, 118, 7, 16);
-      break;
-  }
-  spr.setTextDatum(BL_DATUM);
-  spr.setTextColor(kMuted, kBg);
-  spr.setFont(FONT_DEFAULT);
-  spr.drawString("ROTATE: VIEW   PRESS: ACTIONS", 8, 168);
-}
+void amberwaveFtxLayoutReset(){selectedView=AmberwaveFtxView::Split;}
+void amberwaveFtxLayoutRotate(int steps){while(steps>0){selectedView=static_cast<AmberwaveFtxView>((static_cast<uint8_t>(selectedView)+1)%4);--steps;}while(steps<0){selectedView=static_cast<AmberwaveFtxView>((static_cast<uint8_t>(selectedView)+3)%4);++steps;}}
+AmberwaveFtxView amberwaveFtxLayoutView(){return selectedView;}
+void drawAmberwaveFtxLayout(const AmberwaveFtxPresentation::Snapshot&s){switch(selectedView){case AmberwaveFtxView::Waterfall:drawHeader("WATERFALL",s);drawWaterfall(s,7,38,306,119);break;case AmberwaveFtxView::Log:drawHeader("LOG",s);drawLog(s,9,39,302,8,15);break;case AmberwaveFtxView::Map:drawHeader("MAP",s);drawMap(s);break;case AmberwaveFtxView::Split:default:drawHeader("SPLIT",s);drawWaterfall(s,7,38,174,119);spr.drawFastVLine(187,38,119,kGrid);drawSplit(s,194,40,118,7,16);break;}spr.setTextDatum(BL_DATUM);spr.setTextColor(kMuted,kBg);spr.setFont(FONT_DEFAULT);spr.drawString("ROTATE: VIEW   PRESS: ACTIONS",8,168);}

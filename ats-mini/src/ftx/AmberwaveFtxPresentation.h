@@ -28,6 +28,7 @@ public:
   struct Snapshot {
     Message messages[kMessageCapacity]{};
     size_t messageCount = 0;
+    char qthLocator[7] = "JO31TV";
     uint8_t waterfall[kWaterfallRows * kWaterfallBins]{};
     uint16_t waterfallRows = 0;
     uint16_t waterfallBins = 0;

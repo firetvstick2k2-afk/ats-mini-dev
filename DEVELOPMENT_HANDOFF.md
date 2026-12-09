@@ -2397,3 +2397,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Follow-up commits: `823190e0ceaca2985688131afcf46e1db937ae97` (expanded flag set); `d0b54a92e4ae6434e2168fec1ad739303109500c` (additional entity flags); `87a930583a3f0cedd942f13d1a8bff2db8f5845c` (renderer branch-structure correction).
 - Current `FtxUi.cpp` blob SHA: `9dd6876dbeb1a650e6c5d228ed3fc44b4fc367f9`. A lexical source check confirms balanced braces; no compile was run.
 - No Actions run was started by the assistant. The latest branch-head commit should be checked for an automatically triggered push run; if none exists, the user can start the usual manual firmware workflow.
+
+
+## Amberwave FT8 display and QTH locator update — 2026-12-09
+- User-approved display scope: align SPLIT/MAP/LOG view labels with the kHz baseline; remove the SNR column from SPLIT; use the available rows in SPLIT and LOG as rolling recent-message lists; show country flags in LOG; centre MAP on the configured QTH and plot only decoded Maidenhead locators.
+- Added a persistent six-character MY QTH LOCATOR editor to Amberwave Actions. It defaults to the existing Original FT8 QTH value JO31TV and stores edits immediately in a dedicated Preferences/NVS namespace `amberwave`, key `QTH`. It does not alter Original FT8 settings or UI.
+- LOG reuses the Original FT8 country-prefix recognition and compact 22x14 flag renderer through a new isolated `AmberwaveFtxFlags` module. Original `FtxUi.cpp`, decoder core, libraries, audio path and hardware configuration remain unchanged.
+- MAP is now a QTH-centred local locator plot. It uses actual 4/6-character locators parsed from decoded message text; no synthetic reception coordinates are created. LOG distance uses a real decoded locator only and displays `---` if none is present.
+- Source review only. No firmware build, Actions run, flash or device verification was performed; user starts the firmware build manually.

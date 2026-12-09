@@ -41,7 +41,13 @@ bool previewTargetBandSnapshotValid = false;
 
 constexpr uint32_t kSnapshotRefreshMs = 180;
 constexpr uint32_t kPresetPreviewDelayMs = 2000;
-constexpr uint8_t kActionCount = 7;
+constexpr uint8_t kActionCount = 8;
+constexpr uint16_t kPanel=0x0861,kCyan=0x07FF,kYellow=0xFFE0,kText=0xFFFF;
+char qthLocator[7]="JO31TV",locatorEdit[7]="JO31TV";
+uint8_t locatorEditPosition=0;bool locatorEditing=false;
+bool validQthLocator(const char*v){return v&&strlen(v)==6&&v[0]>='A'&&v[0]<='R'&&v[1]>='A'&&v[1]<='R'&&v[2]>='0'&&v[2]<='9'&&v[3]>='0'&&v[3]<='9'&&v[4]>='A'&&v[4]<='X'&&v[5]>='A'&&v[5]<='X';}
+void loadQthLocator(){char stored[8]={};prefs.begin("amberwave",true,STORAGE_PARTITION);prefs.getString("QTH",stored,sizeof(stored));prefs.end();strncpy(qthLocator,validQthLocator(stored)?stored:"JO31TV",sizeof(qthLocator)-1);}
+void saveQthLocator(){prefs.begin("amberwave",false,STORAGE_PARTITION);prefs.putString("QTH",qthLocator);prefs.end();}
 
 uint8_t presetCount() {
   uint8_t count = 0;
@@ -156,6 +162,13 @@ void commitPresetPreview() {
 
 void drawActionsOverlay() {
   if (!actionsOpen) return;
+  if (locatorEditing) {
+    spr.fillRoundRect(34,52,252,82,5,kPanel); spr.drawRoundRect(34,52,252,82,5,kCyan);
+    spr.setTextDatum(MC_DATUM); spr.setTextColor(kCyan,kPanel); spr.setFont(FONT_SMALL); spr.drawString("MY QTH LOCATOR",160,64);
+    spr.setFont(&lgfx::fonts::Orbitron_Light_24);
+    for(uint8_t i=0;i<6;++i){int cx=112+i*19;if(i==locatorEditPosition)spr.drawRoundRect(cx-8,74,17,29,2,kYellow);spr.setTextColor(i==locatorEditPosition?kYellow:kText,kPanel);char ch[2]={locatorEdit[i],0};spr.drawString(ch,cx,88);}
+    spr.setFont(FONT_SMALL);spr.setTextColor(kText,kPanel);spr.drawString("TURN: CHANGE  CLICK: NEXT / SAVE",160,119);return;
+  }
   if (presetMenuOpen) {
     const uint8_t count = presetCount();
     char storage[kDecoderFrequencyPresetCount + 2][40] = {};
@@ -180,10 +193,10 @@ void drawActionsOverlay() {
 
   const char* labels[kActionCount] = {
     "FT8 FREQUENCIES", "FT4 FREQUENCIES", "SPEAKER", "VOLUME",
-    "NEXT VIEW", "BACK", "EXIT FT8"
+    "LOCATOR", "NEXT VIEW", "BACK", "EXIT FT8"
   };
   const char* values[kActionCount] = {
-    nullptr, nullptr, speakerEnabled ? "ON" : "OFF", nullptr, nullptr, nullptr, nullptr
+    nullptr, nullptr, speakerEnabled ? "ON" : "OFF", nullptr, qthLocator, nullptr, nullptr, nullptr
   };
   char volumeText[8];
   snprintf(volumeText, sizeof(volumeText), "%u", static_cast<unsigned>(volume));
@@ -225,8 +238,9 @@ bool amberwaveFtxUiOpen() {
   setSpeaker(true);
   amberwaveFtxLayoutReset();
   memset(&snapshot, 0, sizeof(snapshot));
-  actionsOpen = presetMenuOpen = volumeAdjusting = false;
+  actionsOpen = presetMenuOpen = volumeAdjusting = locatorEditing = false;
   actionSelection = presetSelection = presetScroll = 0;
+  loadQthLocator();
   presetDecoder = DecoderKind::FT8;
   lastSnapshotAt = 0;
   pageActive = true;
@@ -251,6 +265,10 @@ void amberwaveFtxUiRotate(int delta) {
   if (!actionsOpen) {
     amberwaveFtxLayoutRotate(delta);
     return;
+  }
+  if (locatorEditing) {
+    static const char* alpha[6]={"ABCDEFGHIJKLMNOPQR","ABCDEFGHIJKLMNOPQR","0123456789","0123456789","ABCDEFGHIJKLMNOPQRSTUVWX","ABCDEFGHIJKLMNOPQRSTUVWX"};
+    const char* chars=alpha[locatorEditPosition];int count=strlen(chars),idx=0;while(idx<count&&chars[idx]!=locatorEdit[locatorEditPosition])++idx;if(idx>=count)idx=0;idx=(idx+(delta>0?1:count-1))%count;locatorEdit[locatorEditPosition]=chars[idx];return;
   }
   if (volumeAdjusting) {
     int next = static_cast<int>(volume) + (delta > 0 ? 1 : -1);
@@ -284,6 +302,7 @@ void amberwaveFtxUiRotate(int delta) {
 
 void amberwaveFtxUiClick() {
   if (!pageActive) return;
+  if(locatorEditing){if(locatorEditPosition<5){++locatorEditPosition;return;}locatorEdit[6]=0;if(validQthLocator(locatorEdit)){strncpy(qthLocator,locatorEdit,sizeof(qthLocator)-1);saveQthLocator();strncpy(snapshot.qthLocator,qthLocator,sizeof(snapshot.qthLocator)-1);}locatorEditing=false;actionsOpen=false;return;}
   if (!actionsOpen) {
     actionsOpen = true;
     actionSelection = 0;
@@ -320,13 +339,15 @@ void amberwaveFtxUiClick() {
       volumeAdjusting = true;
       break;
     case 4:
-      amberwaveFtxLayoutRotate(1);
-      actionsOpen = false;
+      strncpy(locatorEdit,qthLocator,sizeof(locatorEdit));locatorEditPosition=0;locatorEditing=true;
       break;
     case 5:
-      actionsOpen = false;
+      amberwaveFtxLayoutRotate(1);actionsOpen=false;
       break;
     case 6:
+      actionsOpen=false;
+      break;
+    case 7:
       amberwaveFtxUiExit();
       break;
   }
@@ -344,6 +365,7 @@ bool amberwaveFtxUiTick(uint32_t now) {
     return changed;
   lastSnapshotAt = now;
   presentation.capture(decoderService, snapshot);
+  strncpy(snapshot.qthLocator,qthLocator,sizeof(snapshot.qthLocator)-1);
   return true;
 }
 

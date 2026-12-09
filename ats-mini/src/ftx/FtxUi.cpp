@@ -17,7 +17,6 @@
 #include "../radio/DecoderFrequencyList.h"
 #include "Themes.h"
 #include "Utils.h"
-#include "Storage.h"
 
 namespace {
 FtxDecoderService decoderService;
@@ -25,17 +24,17 @@ bool pageActive = false;
 uint8_t restoreNetworkMode = NET_OFF;
 uint32_t lastPageRefresh = 0;
 FtxMode pageMode = FtxMode::FT8;
-bool pageCompare = false;
 
 FtxDecodedMessage recentMessages[4]{};
-FtxDecodedMessage compareOriginalMessages[2]{};
-FtxDecodedMessage compareAmberwaveMessages[2]{};
-uint64_t compareOriginalLastSlot = 0;
-uint64_t compareAmberwaveLastSlot = 0;
 uint32_t decodedMessageCount = 0;
 uint64_t lastProcessedSlot = 0;
 bool haveProcessedSlot = false;
 
+// Temporarily raise receiver audio while the digital decoder is active.
+// The original user volume is restored when leaving the decoder page.
+constexpr uint8_t kFtxPlaybackVolume = 50;
+uint8_t volumeBeforeFtx = 0;
+bool ftxVolumeBoostActive = false;
 // Toggle only the external speaker amplifier; keep SI473x audio and GPIO11 ADC capture alive.
 bool ftxSpeakerAmpBefore = true;
 bool ftxAudioMuteBefore = true;
@@ -671,7 +670,6 @@ bool saveFtxOfflineSyncPreference(bool offline)
 
 uint8_t ftxActionCount()
 {
-  if(pageCompare) return 3;
   return pageMode == FtxMode::FT8 ? kFtxMenuItems : kFtxMenuItems - 4;
 }
 
@@ -685,7 +683,7 @@ bool ftxLogStart()
   const bool haveDate = clockAvailable() &&
     clockGetDate(&year, &month, &day, nullptr);
   char base[32] = {};
-  const char* modeName = pageCompare ? "FT8_AB" : (pageMode == FtxMode::FT4 ? "FT4" : "FT8");
+  const char* modeName = pageMode == FtxMode::FT4 ? "FT4" : "FT8";
   if(haveDate) {
     snprintf(base, sizeof(base), "%s_%02u.%02u.%02u", modeName,
              static_cast<unsigned>(day), static_cast<unsigned>(month),
@@ -699,11 +697,8 @@ bool ftxLogStart()
     if(!LittleFS.exists(ftxLogPath)) {
       File file = LittleFS.open(ftxLogPath, "w");
       if(!file) { ftxLogPath[0] = 0; return false; }
-      if(pageCompare)
-        file.print("# FT8 A/B comparison log\n# Both engines decoded the same captured slot samples sequentially\n# Columns: Decoder | UTC slot | Frequency kHz | SNR dB | Audio frequency Hz | Message\n");
-      else
-        file.printf("# %s reception log\n# Date/time: UTC when valid; unknown for offline reception\n# QTH: JO31TV\n# Columns: UTC | Frequency kHz | Mode | Country | Locator | Distance km | SNR dB | Message\n",
-                    modeName);
+      file.printf("# %s reception log\n# Date/time: UTC when valid; unknown for offline reception\n# QTH: JO31TV\n# Columns: UTC | Frequency kHz | Mode | Country | Locator | Distance km | SNR dB | Message\n",
+                  modeName);
       file.flush();
       file.close();
       ftxLogEnabled = true;
@@ -747,23 +742,6 @@ void ftxLogMessage(const FtxDecodedMessage& message)
   file.close();
 }
 
-void ftxAbLogMessage(char decoder, const FtxDecodedMessage& message)
-{
-  if(!ftxLogEnabled || !ftxLogPath[0] || !message.text[0]) return;
-  File file = LittleFS.open(ftxLogPath, "a");
-  if(!file) { ftxLogStop(); return; }
-  struct tm stamp = {};
-  const bool haveTime = message.utcValid && gmtime_r(&message.slotUtc, &stamp) != nullptr;
-  char timeText[24] = "unknown";
-  if(haveTime) strftime(timeText, sizeof(timeText), "%Y-%m-%d %H:%M:%S", &stamp);
-  file.printf("%c | %s | %u.%03u | %.1f | %.1f | %s\n",
-    decoder, timeText, static_cast<unsigned>(currentFrequency / 1000),
-    static_cast<unsigned>(currentFrequency % 1000), message.snrDb,
-    message.audioFrequencyHz, message.text);
-  file.flush();
-  file.close();
-}
-
 void addRecentMessage(const FtxDecodedMessage& message)
 {
   if(!message.text[0]) return;
@@ -772,40 +750,8 @@ void addRecentMessage(const FtxDecodedMessage& message)
   ++decodedMessageCount;
 }
 
-void addCompareMessage(FtxDecodedMessage target[2], const FtxDecodedMessage& message)
-{
-  if(!message.text[0]) return;
-  target[1] = target[0];
-  target[0] = message;
-}
-
 void refreshRecentMessages()
 {
-  if(pageCompare) {
-    FtxDecodedMessage original[FtxDecoderService::kResultCapacity]{};
-    FtxDecodedMessage amberwave[FtxDecoderService::kResultCapacity]{};
-    const size_t originalCount = decoderService.copyCompareResults(true, original, FtxDecoderService::kResultCapacity);
-    const size_t amberwaveCount = decoderService.copyCompareResults(false, amberwave, FtxDecoderService::kResultCapacity);
-    uint64_t originalSlot = compareOriginalLastSlot;
-    uint64_t amberwaveSlot = compareAmberwaveLastSlot;
-    for(size_t i=0;i<originalCount;++i) if(original[i].slotId>originalSlot) originalSlot=original[i].slotId;
-    for(size_t i=0;i<amberwaveCount;++i) if(amberwave[i].slotId>amberwaveSlot) amberwaveSlot=amberwave[i].slotId;
-    if(originalSlot>compareOriginalLastSlot) {
-      for(size_t i=0;i<originalCount;++i) if(original[i].slotId==originalSlot) {
-        ftxAbLogMessage('A', original[i]);
-        addCompareMessage(compareOriginalMessages,original[i]);
-      }
-      compareOriginalLastSlot=originalSlot;
-    }
-    if(amberwaveSlot>compareAmberwaveLastSlot) {
-      for(size_t i=0;i<amberwaveCount;++i) if(amberwave[i].slotId==amberwaveSlot) {
-        ftxAbLogMessage('B', amberwave[i]);
-        addCompareMessage(compareAmberwaveMessages,amberwave[i]);
-      }
-      compareAmberwaveLastSlot=amberwaveSlot;
-    }
-    return;
-  }
   FtxDecodedMessage messages[FtxDecoderService::kResultCapacity]{};
   const size_t count=decoderService.copyResults(messages,FtxDecoderService::kResultCapacity);
   if(!count) return;
@@ -846,7 +792,6 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
   pageMode = mode;
-  pageCompare = engine == FtxEngine::Compare;
   ftxOfflineSyncPreference = loadFtxOfflineSyncPreference();
   // Signal-derived synchronization is currently an FT8-only receive mode.
   // FT4 retains its existing UTC-boundary behavior.
@@ -879,20 +824,27 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
 
+  // Raise the SI473x output level for audible monitoring and a stronger
+  // signal at the existing audio tap. The decoder samples themselves are
+  // untouched; only the receiver's output volume register is changed.
+  volumeBeforeFtx = volume;
+  if(volume < kFtxPlaybackVolume) {
+    volume = kFtxPlaybackVolume;
+    rx.setVolume(volume);
+  }
+  ftxVolumeBoostActive = true;
+
   // Keep the amplifier powered for the GPIO11 decoder tap. Speaker ON/OFF
   // uses the separate active-high L/R mute line (GPIO3), not AMP_EN.
   ftxSpeakerAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
   ftxAudioMuteBefore = digitalRead(AUDIO_MUTE) == HIGH;
-  // A/B is an audible receive comparison at the user's current volume.
-  // Other FT8/FT4 pages retain their existing silent default.
-  ftxSpeakerEnabled = pageCompare;
+  // FT8/FT4 always opens silently. The user can explicitly enable the speaker
+  // from the decoder Actions menu; the previous speaker state is restored on exit.
+  ftxSpeakerEnabled = false;
   if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
-  digitalWrite(AUDIO_MUTE, pageCompare ? LOW : HIGH);
+  digitalWrite(AUDIO_MUTE, HIGH);
 
   memset(recentMessages,0,sizeof(recentMessages));
-  memset(compareOriginalMessages,0,sizeof(compareOriginalMessages));
-  memset(compareAmberwaveMessages,0,sizeof(compareAmberwaveMessages));
-  compareOriginalLastSlot = compareAmberwaveLastSlot = 0;
   decodedMessageCount=0;
   lastProcessedSlot=0;
   haveProcessedSlot=false;
@@ -904,7 +856,6 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
 void ftxUiExit()
 {
   if(!pageActive) return;
-  pageCompare = false;
   restoreFtxPresetOriginal();
   pageActive = false;
   ftxActionsOpen = false;
@@ -916,6 +867,11 @@ void ftxUiExit()
   digitalWrite(AUDIO_MUTE, ftxAudioMuteBefore ? HIGH : LOW);
   if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, ftxSpeakerAmpBefore ? HIGH : LOW);
   ftxSpeakerEnabled = ftxSpeakerAmpBefore && !ftxAudioMuteBefore;
+  if(ftxVolumeBoostActive) {
+    volume = volumeBeforeFtx;
+    rx.setVolume(volume);
+    ftxVolumeBoostActive = false;
+  }
   netInit(restoreNetworkMode);
   currentCmd = CMD_NONE;
 }
@@ -930,7 +886,6 @@ void ftxUiRotate(int delta)
     if(nextVolume != volume) {
       volume = static_cast<uint8_t>(nextVolume);
       rx.setVolume(volume);
-      prefsRequestSave(SAVE_SETTINGS);
     }
     return;
   }
@@ -964,17 +919,6 @@ void ftxUiClick()
     ftxVolumeAdjusting = false;
     ftxPresetMenuOpen = false;
     ftxMenuSelection = 0;
-    return;
-  }
-  if(pageCompare) {
-    switch(ftxMenuSelection) {
-      case 0:
-        if(ftxLogEnabled) ftxLogStop();
-        else if(!ftxLogStart()) statusShow("Logging unavailable", "Could not create A/B log");
-        break;
-      case 1: ftxActionsOpen = false; break;
-      case 2: ftxUiExit(); break;
-    }
     return;
   }
   if(ftxPresetMenuOpen) {
@@ -1111,52 +1055,6 @@ void drawFtxDecoderPage()
 {
   const uint16_t bg=0x0000, blue=0x001F, cyan=0x07FF;
   spr.fillSprite(bg);
-  if(pageCompare) {
-    char counters[28];
-    snprintf(counters, sizeof(counters), "A: %lu  |  B: %lu",
-      static_cast<unsigned long>(decoderService.originalTotalDecodes()),
-      static_cast<unsigned long>(decoderService.experimentalTotalDecodes()));
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(0x07E0);
-    spr.drawString(counters, 160, 13, FONT_SMALL);
-
-    spr.setTextDatum(TL_DATUM);
-    spr.setTextColor(cyan);
-    spr.drawString("A / ORIGINAL", 10, 31, FONT_SMALL);
-    for(int i=0;i<2;++i) {
-      if(compareOriginalMessages[i].text[0]) {
-        char line[FTX_MAX_MESSAGE_LENGTH+4] = {};
-        snprintf(line, sizeof(line), "A: %s", compareOriginalMessages[i].text);
-        drawClippedText(line, 12, 49+i*21, 296, 0xFFFF);
-      }
-      else if(i==0) {
-        spr.setTextColor(0x7BEF);
-        spr.drawString("Waiting for A...", 12, 49, FONT_SMALL);
-      }
-    }
-
-    spr.drawFastHLine(8, 94, 304, 0x39E7);
-    spr.setTextColor(cyan);
-    spr.drawString("B / AMBERWAVE", 10, 101, FONT_SMALL);
-    for(int i=0;i<2;++i) {
-      if(compareAmberwaveMessages[i].text[0]) {
-        char line[FTX_MAX_MESSAGE_LENGTH+4] = {};
-        snprintf(line, sizeof(line), "B: %s", compareAmberwaveMessages[i].text);
-        drawClippedText(line, 12, 119+i*21, 296, 0xFFFF);
-      }
-      else if(i==0) {
-        spr.setTextColor(0x7BEF);
-        spr.drawString("Waiting for B...", 12, 119, FONT_SMALL);
-      }
-    }
-    if(ftxActionsOpen) {
-      const char* labels[3] = {"LOGGING", "BACK", "EXIT A/B"};
-      const char* values[3] = {ftxLogEnabled ? "ON" : "OFF", nullptr, nullptr};
-      DecoderMenuUi::draw("FT8 A/B ACTIONS", labels, values, 3, ftxMenuSelection,
-                          "TURN: SELECT", "CLICK: OPEN", nullptr, true);
-    }
-    return;
-  }
   // Keep only the display's outer frame; message rows are borderless.
   char frequencyText[24];
   snprintf(frequencyText,sizeof(frequencyText),"%u.%03u", currentFrequency/1000,currentFrequency%1000);

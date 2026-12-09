@@ -62,6 +62,11 @@ private:
   SemaphoreHandle_t engineMutex_ = nullptr;
   SemaphoreHandle_t resultMutex_ = nullptr;
   TaskHandle_t task_ = nullptr;
+  static constexpr size_t kCompareSlotSamples = 60000;
+  int16_t* compareSamples_ = nullptr;
+  size_t compareSampleCount_ = 0;
+  volatile bool compareSlotValid_ = true;
+  volatile bool compareAudioGap_ = false;
   FtxDecoder decoder_;
   ExperimentalFtxDecoder experimentalDecoder_;
   FtxEngine engine_ = FtxEngine::Original;

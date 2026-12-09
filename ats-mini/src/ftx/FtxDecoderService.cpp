@@ -58,6 +58,14 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
       (engine == FtxEngine::Experimental && (mode != FtxMode::FT8 || offlineSignalSync)) ||
       (engine == FtxEngine::Compare && (mode != FtxMode::FT8 || offlineSignalSync))) return false;
   engine_ = engine;
+  if (engine_ == FtxEngine::Compare) {
+    if (!compareSamples_) compareSamples_ = static_cast<int16_t*>(
+      heap_caps_malloc(kCompareSlotSamples * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (!compareSamples_) return false;
+    compareSampleCount_ = 0;
+    compareSlotValid_ = true;
+    compareAudioGap_ = false;
+  }
   if (!capture.begin() || !begin(capture)) return false;
 
   xSemaphoreTake(engineMutex_, portMAX_DELAY);
@@ -137,6 +145,9 @@ void FtxDecoderService::engineEnd() {
 }
 bool FtxDecoderService::engineStartSlot(time_t slot, bool utcValid) {
   if (engine_ == FtxEngine::Compare) {
+    compareSampleCount_ = 0;
+    compareSlotValid_ = true;
+    compareAudioGap_ = false;
     originalLastSlotDecodes_ = experimentalLastSlotDecodes_ = 0;
     const bool originalStarted = decoder_.startSlot(slot, utcValid);
     const bool experimentalStarted = experimentalDecoder_.startSlot(slot, utcValid);
@@ -148,7 +159,15 @@ bool FtxDecoderService::engineStartSlot(time_t slot, bool utcValid) {
   return engine_ == FtxEngine::Experimental ? experimentalDecoder_.startSlot(slot, utcValid) : decoder_.startSlot(slot, utcValid);
 }
 void FtxDecoderService::enginePushSamples(const int16_t* samples, size_t count) {
-  if (engine_ == FtxEngine::Compare) { decoder_.pushSamples(samples, count); experimentalDecoder_.pushSamples(samples, count); }
+  if (engine_ == FtxEngine::Compare) {
+    if (!compareSamples_ || !compareSlotValid_ || count > kCompareSlotSamples - compareSampleCount_) {
+      compareSlotValid_ = false;
+      return;
+    }
+    memcpy(compareSamples_ + compareSampleCount_, samples, count * sizeof(int16_t));
+    compareSampleCount_ += count;
+    return;
+  }
   else if (engine_ == FtxEngine::Experimental) experimentalDecoder_.pushSamples(samples, count);
   else decoder_.pushSamples(samples, count);
 }
@@ -188,6 +207,10 @@ void FtxDecoderService::exit() {
     lastBlockStartUs_ = 0;
     engineEnd();
     if (offlineSamples_) { heap_caps_free(offlineSamples_); offlineSamples_ = nullptr; }
+    if (compareSamples_) { heap_caps_free(compareSamples_); compareSamples_ = nullptr; }
+    compareSampleCount_ = 0;
+    compareSlotValid_ = true;
+    compareAudioGap_ = false;
     offlineSignalSync_ = offlineLocked_ = false;
     offlineWriteIndex_ = offlineSampleCount_ = 0;
     offlineWindowStartUs_ = offlineLastScanUs_ = offlineGridOriginUs_ = 0;
@@ -230,7 +253,10 @@ void FtxDecoderService::onAudioSamples(void* context, const int16_t* samples,
   }
   self->audioLevel_ = static_cast<uint16_t>(sqrtf(static_cast<float>(squareSum / count)));
   ++self->receivedBlocks_;
-  if (xQueueSend(self->queue_, &chunk, 0) != pdTRUE) ++self->droppedBlocks_;
+  if (xQueueSend(self->queue_, &chunk, 0) != pdTRUE) {
+    ++self->droppedBlocks_;
+    if (self->engine_ == FtxEngine::Compare) self->compareAudioGap_ = true;
+  }
 }
 
 void FtxDecoderService::taskEntry(void* arg) {
@@ -293,6 +319,7 @@ void FtxDecoderService::processChunk(const AudioChunk& chunk) {
   lastChunkDeltaUs_ = lastBlockStartUs_ ? chunkStart - lastBlockStartUs_ : 0;
   if (lastBlockStartUs_ && chunkStart - lastBlockStartUs_ > kBlockDurationUs * 2) {
     ++timestampGaps_;
+    if (engine_ == FtxEngine::Compare) compareAudioGap_ = true;
     BootDiagnostics::printf("[FTX][TIMING][GAP] delta_us=%lld expected_us=%lld chunk_start=%lld previous_start=%lld collecting=%u slot_start=%lld",
       static_cast<long long>(chunkStart - lastBlockStartUs_), static_cast<long long>(kBlockDurationUs),
       static_cast<long long>(chunkStart), static_cast<long long>(lastBlockStartUs_),
@@ -416,10 +443,20 @@ void FtxDecoderService::decodeAndPublish() {
     static_cast<long long>(slotStart), static_cast<unsigned>(stackBeforeWords),
     static_cast<unsigned>(stackBeforeWords * sizeof(StackType_t)));
   if (engine_ == FtxEngine::Compare) {
-    // Decode each engine independently at the slot boundary. One engine may
-    // reach its waterfall limit before the other; that must not suppress its result.
-    const bool originalReady = decoder_.slotReady();
-    const bool experimentalReady = experimentalDecoder_.slotReady();
+    // Variant B: capture the slot once, then replay the identical sample array
+    // into each engine sequentially. This removes decoder CPU contention while
+    // recording and guarantees both engines see the same samples in the same order.
+    if (compareAudioGap_) compareSlotValid_ = false;
+    if (compareSlotValid_ && compareSamples_ && compareSampleCount_ > 0) {
+      decoder_.pushSamples(compareSamples_, compareSampleCount_);
+      experimentalDecoder_.pushSamples(compareSamples_, compareSampleCount_);
+    } else {
+      BootDiagnostics::printf("[FTX][AB][INVALID_SLOT] samples=%u audio_gap=%u valid=%u",
+        static_cast<unsigned>(compareSampleCount_), compareAudioGap_ ? 1U : 0U,
+        compareSlotValid_ ? 1U : 0U);
+    }
+    const bool originalReady = compareSlotValid_ && decoder_.slotReady();
+    const bool experimentalReady = compareSlotValid_ && experimentalDecoder_.slotReady();
     if (originalReady) decoder_.decodeSlot();
     if (experimentalReady) experimentalDecoder_.decodeSlot();
     originalLastSlotDecodes_ = static_cast<uint8_t>(decoder_.resultCount());
@@ -429,7 +466,7 @@ void FtxDecoderService::decodeAndPublish() {
     BootDiagnostics::printf(
       "[FTX][AB][SLOT] slot=%lld ready_original=%u blocks_original=%u/%u "
       "decodes_original=%u ready_amberwave=%u blocks_amberwave=%u/%u "
-      "decodes_amberwave=%u audio_rms=%u received=%u dropped=%u stack_free_bytes=%u",
+      "decodes_amberwave=%u samples=%u audio_gap=%u audio_rms=%u received=%u dropped=%u stack_free_bytes=%u",
       static_cast<long long>(slotStart),
       originalReady ? 1U : 0U,
       static_cast<unsigned>(decoder_.symbolsCollected()),
@@ -439,10 +476,15 @@ void FtxDecoderService::decodeAndPublish() {
       static_cast<unsigned>(experimentalDecoder_.symbolsCollected()),
       static_cast<unsigned>(experimentalDecoder_.waterfallMaxBlocks()),
       static_cast<unsigned>(experimentalLastSlotDecodes_),
+      static_cast<unsigned>(compareSampleCount_),
+      compareAudioGap_ ? 1U : 0U,
       static_cast<unsigned>(audioLevel_),
       static_cast<unsigned>(receivedBlocks_),
       static_cast<unsigned>(droppedBlocks_),
       static_cast<unsigned>(stackAfterWords * sizeof(StackType_t)));
+    compareSampleCount_ = 0;
+    compareSlotValid_ = true;
+    compareAudioGap_ = false;
     if (offlineSignalSync_ && offlineLocked_) offlineMissedSlots_ = 0;
     return;
   }

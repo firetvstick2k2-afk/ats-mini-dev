@@ -2364,3 +2364,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - No fixed default was changed. Existing valid saved choices 0–10 remain restored; only invalid values above 10 fall back to TinyRadio (index 6). Fresh-install default remains unchanged.
 - Commits: English selector `c789c6a5b382f120513afdf4a0822694cce9bda5`; Italian selector `fb94b2cd455315e6fcef56062f5909ef4e0101dc`; storage validation `a230863c3cbcd22c9fa6c2d3663d6e37f4e80009`.
 - Validation: source review only; no compile, Actions run, flash or device test. Verify by selecting Phys1cs, rebooting, and checking that it returns; repeat with another layout.
+
+
+## UI layout persistence and Phys1cs default (2026-12-09)
+
+- The selected radio layout remains a persistent user preference: `Storage.cpp` already writes `uiLayoutIdx` to the `UILayout` NVS key and restores it during `prefsLoad(SAVE_SETTINGS)`. Changing the layout through the UI follows the normal settings save path.
+- Added Phys1cs (index 10) to the English and Italian layout selectors; German already listed it. All three language templates now expose the same 11 layout choices.
+- Increased the valid saved-layout upper bound from 9 to 10, so Phys1cs is accepted and restored after reboot instead of being reset to TinyRadio.
+- Changed the initial in-memory layout default to index 10 (Phys1cs) in German, English, and Italian menu templates. This is the fresh-install default only: an existing valid saved `UILayout` value still overrides it during settings load, preserving each user's last selected layout.
+- No firmware build, GitHub Actions run, flash, or device test was started/performed for these changes.

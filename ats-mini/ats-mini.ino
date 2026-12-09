@@ -26,6 +26,7 @@
 #include "AllBandSpectrum.h"
 #include "MultiSpectrumCapture.h"
 #include "src/ftx/FtxUi.h"
+#include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"
@@ -944,6 +945,14 @@ void loop()
     encCount = encCountAccel = 0;
   }
 
+  if(currentCmd == CMD_AMBERWAVE_FTX && encCount)
+  {
+    amberwaveFtxUiRotate(encCount);
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime;
+    encCount = encCountAccel = 0;
+  }
+
   if(currentCmd == CMD_CW_DECODER && encCount)
   {
     cwUiRotate(encCount);
@@ -1081,6 +1090,13 @@ void loop()
       needRedraw = true;
       elapsedSleep = elapsedCommand = currentTime = millis();
     }
+    else if(pb1st.isLongPressed && currentCmd == CMD_AMBERWAVE_FTX && !decoderMenuLongPressHandled)
+    {
+      decoderMenuLongPressHandled = true;
+      amberwaveFtxUiExit();
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+    }
     else if(pb1st.isLongPressed && currentCmd == CMD_CW_DECODER && !decoderMenuLongPressHandled)
     {
       decoderMenuLongPressHandled = true;
@@ -1142,6 +1158,13 @@ void loop()
     else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_FTX_DECODER)
     {
       ftxUiClick();
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+    }
+    else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_AMBERWAVE_FTX)
+    {
+      amberwaveFtxUiClick();
       needRedraw = true;
       elapsedSleep = elapsedCommand = currentTime = millis();
       pb1st.wasClicked = pb1st.wasShortPressed = false;
@@ -1278,6 +1301,8 @@ void loop()
     needRedraw = true;
   if(currentCmd == CMD_FTX_DECODER && ftxUiTick(currentTime))
     needRedraw = true;
+  if(currentCmd == CMD_AMBERWAVE_FTX && amberwaveFtxUiTick(currentTime))
+    needRedraw = true;
   if(currentCmd == CMD_RTTY_DECODER && rttyUiTick(currentTime))
     needRedraw = true;
   if(currentCmd == CMD_CW_DECODER && cwUiTick(currentTime))
@@ -1288,7 +1313,7 @@ void loop()
 
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
     {
       currentCmd = CMD_NONE;
       needRedraw = true;

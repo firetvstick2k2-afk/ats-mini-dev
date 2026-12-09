@@ -40,6 +40,9 @@ public:
   uint32_t decoderBlockSize() const { return static_cast<uint32_t>(engine_ == FtxEngine::Experimental ? experimentalDecoder_.fftBlockSize() : decoder_.fftBlockSize()); }
   bool decoderCollecting() const { return engine_ == FtxEngine::Experimental ? experimentalDecoder_.collecting() : decoder_.collecting(); }
   size_t copyResults(FtxDecodedMessage* out, size_t capacity);
+  size_t copyCompareResults(bool original, FtxDecodedMessage* out, size_t capacity);
+  uint32_t originalTotalDecodes() const { return originalTotalDecodes_; }
+  uint32_t experimentalTotalDecodes() const { return experimentalTotalDecodes_; }
   uint8_t originalLastSlotDecodes() const { return originalLastSlotDecodes_; }
   uint8_t experimentalLastSlotDecodes() const { return experimentalLastSlotDecodes_; }
 
@@ -80,6 +83,10 @@ private:
   size_t engineResultCount() const;
   FtxDecodedMessage engineResult(size_t index) const;
   FtxDecodedMessage published_[kResultCapacity]{};
+  FtxDecodedMessage publishedOriginal_[kResultCapacity]{};
+  FtxDecodedMessage publishedExperimental_[kResultCapacity]{};
+  volatile uint32_t originalTotalDecodes_ = 0;
+  volatile uint32_t experimentalTotalDecodes_ = 0;
   volatile uint8_t originalLastSlotDecodes_ = 0;
   volatile uint8_t experimentalLastSlotDecodes_ = 0;
   static constexpr size_t kOfflineWindowSamples = 60000;

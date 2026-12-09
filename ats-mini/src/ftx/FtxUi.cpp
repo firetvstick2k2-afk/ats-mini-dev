@@ -17,6 +17,7 @@
 #include "../radio/DecoderFrequencyList.h"
 #include "Themes.h"
 #include "Utils.h"
+#include "Storage.h"
 
 namespace {
 FtxDecoderService decoderService;
@@ -31,9 +32,8 @@ uint32_t decodedMessageCount = 0;
 uint64_t lastProcessedSlot = 0;
 bool haveProcessedSlot = false;
 
-// Temporarily raise receiver audio while the digital decoder is active.
-// The original user volume is restored when leaving the decoder page.
-constexpr uint8_t kFtxPlaybackVolume = 50;
+// FT8 monitoring uses a moderate 35/63 receiver level; FT4 retains its
+// previous 50/63 boost. A/B never changes the user's current volume.
 uint8_t volumeBeforeFtx = 0;
 bool ftxVolumeBoostActive = false;
 // Toggle only the external speaker amplifier; keep SI473x audio and GPIO11 ADC capture alive.
@@ -827,25 +827,29 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
 
-  // Raise the SI473x output level for audible monitoring and a stronger
-  // signal at the existing audio tap. The decoder samples themselves are
-  // untouched; only the receiver's output volume register is changed.
-  volumeBeforeFtx = volume;
-  if(volume < kFtxPlaybackVolume) {
-    volume = kFtxPlaybackVolume;
-    rx.setVolume(volume);
+  // FT8 uses 35 instead of the former fixed 50. A/B deliberately preserves
+  // the exact user setting so its audio remains a faithful receive monitor.
+  // FT4 retains the previous 50-level monitoring boost.
+  ftxVolumeBoostActive = false;
+  if(engine != FtxEngine::Compare) {
+    const uint8_t targetVolume = mode == FtxMode::FT8 ? 35 : 50;
+    volumeBeforeFtx = volume;
+    if(volume < targetVolume) {
+      volume = targetVolume;
+      rx.setVolume(volume);
+    }
+    ftxVolumeBoostActive = true;
   }
-  ftxVolumeBoostActive = true;
 
   // Keep the amplifier powered for the GPIO11 decoder tap. Speaker ON/OFF
   // uses the separate active-high L/R mute line (GPIO3), not AMP_EN.
   ftxSpeakerAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
   ftxAudioMuteBefore = digitalRead(AUDIO_MUTE) == HIGH;
-  // FT8/FT4 always opens silently. The user can explicitly enable the speaker
-  // from the decoder Actions menu; the previous speaker state is restored on exit.
-  ftxSpeakerEnabled = false;
+  // A/B is an audible receive comparison at the user's current volume.
+  // Other FT8/FT4 pages retain their existing silent default.
+  ftxSpeakerEnabled = pageCompare;
   if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
-  digitalWrite(AUDIO_MUTE, HIGH);
+  digitalWrite(AUDIO_MUTE, pageCompare ? LOW : HIGH);
 
   memset(recentMessages,0,sizeof(recentMessages));
   decodedMessageCount=0;
@@ -890,6 +894,7 @@ void ftxUiRotate(int delta)
     if(nextVolume != volume) {
       volume = static_cast<uint8_t>(nextVolume);
       rx.setVolume(volume);
+      prefsRequestSave(SAVE_SETTINGS);
     }
     return;
   }

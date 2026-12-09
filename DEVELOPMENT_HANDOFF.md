@@ -2242,3 +2242,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Added `FT8 A/B` to the Decoder menu in German, English and Italian templates; the three menus now expose matching Original / Experimental / A/B entries and route to the same engine modes.
 - A/B is FT8-only and requires UTC synchronization; offline signal-derived sync remains available only to the Original engine. The A/B worker uses the existing 16 KiB task stack; stack high-water logging remains active and a concise `[FTX][AB]` diagnostic records per-engine decode counts.
 - **Verification:** source changes only. No firmware compile, GitHub Actions run, flash or hardware test has been performed. User starts the manual workflow. On-device validation should confirm both counters update for the same slot, compare receive sensitivity under identical audio, and monitor worker stack margin / dropped audio blocks.
+
+
+## FT8 audio level and persistent startup volume (2026-12-09)
+
+- Confirmed boot sequence already loads `volume` from the existing `settings` Preferences namespace (`prefsLoad(SAVE_SETTINGS|SAVE_VERIFY)`) and `Storage.cpp` already saves it as the `Volume` setting.
+- Root cause of lost startup volume: `ats-mini.ino` immediately overwrote the restored setting with a hard-coded `volume = 30`. Removed that override. The existing `DEFAULT_VOLUME` is 35 and is now used only for a first/default configuration; valid saved volume is retained across reboot.
+- FT8 monitoring boost changed from 50 to 35 for the normal FT8/FT8 Experimental page. FT4 retains its former 50 boost. A/B does not alter the user's selected volume.
+- Manual volume changes made from the FT8 Actions menu now request persistence through the existing delayed Preferences save mechanism.
+- A/B speaker output is enabled on entry while preserving the previous mute/amplifier state for restoration on exit. Other decoder pages keep their existing silent-on-entry behavior.
+- **Status:** source changes only; not compiled, flashed or device-tested. Original production decoder implementation and its library sources remain untouched.

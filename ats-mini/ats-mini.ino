@@ -282,8 +282,8 @@ void setup()
     while(digitalRead(ENCODER_PUSH_BUTTON)==LOW) delay(100);
   }
 
-  // Start at a comfortable moderate volume, regardless of the previous session.
-  volume = 30;
+  // prefsLoad(SAVE_SETTINGS) above restores the user's last saved volume.
+  // DEFAULT_VOLUME (35) is used only when no valid setting exists.
 
   webDiagLog("BOOT: startup");
 

@@ -1,8 +1,8 @@
-#include "monitor.h"
-#include <common/common.h>
+#include "ExperimentalMonitor.h"
+#include "common.h"
 
 // #define LOG_LEVEL LOG_INFO
-#include <ft8/debug.h>
+#include "../ft8/debug.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -78,7 +78,7 @@ static void waterfall_free(ftx_waterfall_t* me)
     free(me->mag);
 }
 
-void monitor_init(monitor_t* me, const monitor_config_t* cfg)
+void experimental_monitor_init(experimental_monitor_t* me, const experimental_monitor_config_t* cfg)
 {
     float slot_time = (cfg->protocol == FTX_PROTOCOL_FT4) ? FT4_SLOT_TIME : FT8_SLOT_TIME;
     float symbol_period = (cfg->protocol == FTX_PROTOCOL_FT4) ? FT4_SYMBOL_PERIOD : FT8_SYMBOL_PERIOD;
@@ -139,7 +139,7 @@ void monitor_init(monitor_t* me, const monitor_config_t* cfg)
     me->max_mag = -120.0f;
 }
 
-void monitor_free(monitor_t* me)
+void experimental_monitor_free(experimental_monitor_t* me)
 {
     waterfall_free(&me->wf);
     free(me->fft_work);
@@ -150,13 +150,13 @@ void monitor_free(monitor_t* me)
     if (me->window) free(me->window);
 }
 
-void monitor_reset(monitor_t* me)
+void experimental_monitor_reset(experimental_monitor_t* me)
 {
     me->wf.num_blocks = 0;
     me->max_mag = -120.0f;
 }
 
-static inline uint8_t db_to_u8(monitor_t* me, float mag2)
+static inline uint8_t db_to_u8(experimental_monitor_t* me, float mag2)
 {
     float db = 10.0f * log10f(1E-12f + mag2);
     if (db > me->max_mag) me->max_mag = db;
@@ -180,7 +180,7 @@ static int median16(const uint8_t* v, int n)
     return s[n / 2];
 }
 
-void monitor_store_row(ftx_waterfall_t* wf, int block, int sub, const uint8_t* db8, int keep_other)
+void experimental_monitor_store_row(ftx_waterfall_t* wf, int block, int sub, const uint8_t* db8, int keep_other)
 {
     const int nb = wf->num_bins;
     const int ngroups = (nb + NIB_GROUP - 1) / NIB_GROUP;
@@ -219,7 +219,7 @@ void monitor_store_row(ftx_waterfall_t* wf, int block, int sub, const uint8_t* d
     }
 }
 
-int monitor_row_level(const ftx_waterfall_t* wf, int block, int bin)
+int experimental_monitor_row_level(const ftx_waterfall_t* wf, int block, int bin)
 {
     // 8-bit view (0.5 dB units, noise floor near 100) of sub-plane 0, for waterfall displays
     const WF_ELEM_T* row = wf->mag + (size_t)block * wf->block_stride;
@@ -227,7 +227,7 @@ int monitor_row_level(const ftx_waterfall_t* wf, int block, int bin)
 }
 
 // Windowed FFT of me->nfft samples in buf (nfft+2 floats, in place); bins min..max -> db8
-static void fft_row(monitor_t* me, float* buf, uint8_t* db8)
+static void fft_row(experimental_monitor_t* me, float* buf, uint8_t* db8)
 {
     kiss_fftr(me->fft_cfg, buf, (kiss_fft_cpx*)buf);
     const kiss_fft_cpx* fd = (const kiss_fft_cpx*)buf;
@@ -235,14 +235,14 @@ static void fft_row(monitor_t* me, float* buf, uint8_t* db8)
         db8[i] = db_to_u8(me, fd[bin].r * fd[bin].r + fd[bin].i * fd[bin].i);
 }
 
-static inline float win(monitor_t* me, int pos)
+static inline float win(experimental_monitor_t* me, int pos)
 {
     return me->fft_norm * hann_i(pos, me->nfft);
 }
 
 // Process one block (block_size new samples); frame must hold block_size + 2 floats and is
 // used as FFT work space.
-void monitor_process(monitor_t* me, const float* frame)
+void experimental_monitor_process(experimental_monitor_t* me, const float* frame)
 {
     if (!me || !me->wf.mag || !me->fft_cfg || !me->row_db8)
         return;
@@ -275,7 +275,7 @@ void monitor_process(monitor_t* me, const float* frame)
                 work[half + pos] = half_get(cur0, pos) * win(me, half + pos);
             }
             fft_row(me, work, db8);
-            monitor_store_row(&me->wf, blk - 1, 1, db8, 1);
+            experimental_monitor_store_row(&me->wf, blk - 1, 1, db8, 1);
         }
         for (int pos = 0; pos < half; ++pos)
         {
@@ -284,7 +284,7 @@ void monitor_process(monitor_t* me, const float* frame)
         }
         me->half_idx = 1 - me->half_idx;
         fft_row(me, work, db8);
-        monitor_store_row(&me->wf, blk, 0, db8, 0);
+        experimental_monitor_store_row(&me->wf, blk, 0, db8, 0);
     }
     else if (me->wf.freq_osr == 2 && me->last_frame && me->aux_bins)
     {
@@ -314,23 +314,23 @@ void monitor_process(monitor_t* me, const float* frame)
             float im = fa[bin].i - me->aux_bins[2 * i];
             db8[i] = db_to_u8(me, re * re + im * im);
         }
-        monitor_store_row(&me->wf, blk, 1, db8, 0);
+        experimental_monitor_store_row(&me->wf, blk, 1, db8, 0);
         fft_row(me, work, db8);
-        monitor_store_row(&me->wf, blk, 0, db8, 1);
+        experimental_monitor_store_row(&me->wf, blk, 0, db8, 1);
     }
     else
     {
         for (int pos = 0; pos < n; ++pos)
             work[pos] *= win(me, pos);
         fft_row(me, work, db8);
-        monitor_store_row(&me->wf, blk, 0, db8, 0);
+        experimental_monitor_store_row(&me->wf, blk, 0, db8, 0);
     }
 
     ++me->wf.num_blocks;
 }
 #else
 // 8-bit magnitudes, time_osr = freq_osr = 1 only
-void monitor_process(monitor_t* me, const float* frame)
+void experimental_monitor_process(experimental_monitor_t* me, const float* frame)
 {
     if (!me || !me->wf.mag || !me->fft_cfg)
         return;
@@ -349,7 +349,7 @@ void monitor_process(monitor_t* me, const float* frame)
 #endif
 
 #ifdef WATERFALL_USE_PHASE
-void monitor_resynth(const monitor_t* me, const candidate_t* candidate, float* signal)
+void experimental_monitor_resynth(const experimental_monitor_t* me, const candidate_t* candidate, float* signal)
 {
     const int num_ifft = me->nifft;
     const int num_shift = num_ifft / 2;

@@ -44,3 +44,18 @@ waterfall representation and FFT symbols must not collide with the baseline.
 The Amberwave FT8 library is MIT licensed; KISS FFT carries its own BSD
 license notices. Retain all notices in this experimental copy and re-check
 the upstream license files before redistribution.
+
+
+## Experimental monitor isolation
+
+- `common/ExperimentalMonitor.h` and `common/ExperimentalMonitor.cpp`
+  are the Amberwave monitor implementation copied into a C++ translation
+  unit for the ATS-MINI experimental path.
+- Its monitor types and public entry points use the
+  `experimental_monitor_*` namespace, so the baseline `monitor_*` API is
+  not replaced.
+- The algorithm body is preserved; only public symbol names and include
+  paths are adapted. This is a source-isolation step, not yet proof that the
+  experimental decoder links or runs on hardware.
+- The experimental decoder must use these APIs explicitly before this monitor
+  is part of the firmware build. Keep the baseline monitor unchanged.

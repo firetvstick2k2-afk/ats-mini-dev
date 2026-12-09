@@ -2379,3 +2379,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Added the direct `../../Storage.h` include to `ats-mini/src/ftx/FtxUi.cpp`; no runtime behavior or decoder logic changed.
 - Fix commit: `159f9fe8d5bcd1f10a1285314ae8aa0af8eaf785`.
 - A new firmware build has not yet been started; compilation remains unverified until the next Actions run.
+
+
+## Original FT8 country flags – expanded display and DXCC prefixes (2026-12-09)
+
+- User approved expanding country recognition and showing real flag graphics only in the Original FT8 decode list. Amberwave, its MAP/LOG views, and all decoder-engine/library files are explicitly out of scope.
+- Updated `ats-mini/src/ftx/FtxUi.cpp` only: added compact 22×14 flag drawings for a wider set of countries (including Russia, Ukraine, Bulgaria, Ireland, Portugal, Greece, Romania, Hungary, the Baltic states, Israel, Turkey, India, Brazil, Argentina, China, Taiwan, South Africa, and others). The old two-letter ISO-code badge fallback is removed; truly unresolved calls now receive a neutral globe marker rather than a potentially misleading country code.
+- Fixed longest-prefix handling for special callsign prefixes that were previously unreachable with the two-character parser, including `3B8`, `3B9`, `VP9`, `PJ2`, `PJ4`, `PJ5`, `PJ7`, `VP5`, `ZD7`, `ZD8`, `3D2`, and additional island/territory prefixes.
+- Commits: `1f22041d7505256ebc275fe0018ef1d762c77dde` (flag graphics and initial mapping); `e487585b8c243bba41a2eb4fdd1bd4a973ba5c7b` (extended prefix handling).
+- Current `FtxUi.cpp` blob SHA: `9f110c33a3f50f10778d79354868b352fe876ed8`.
+- **Validation:** source edits only. No compile, GitHub Actions run, flash, or device test was started by the assistant. The user starts the manual firmware workflow. Confirm the new flag rendering and representative DXCC prefix mappings on-device after a successful build.

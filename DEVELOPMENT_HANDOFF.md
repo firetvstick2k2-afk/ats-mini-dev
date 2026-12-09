@@ -2272,3 +2272,14 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Wichtig: Eine erfolgreiche Dekodierung wird weiterhin anhand der Decoder-Ergebnisanzahl gezählt. Es ist keine Display- oder Textausgabe erforderlich.
 - **Status:** Quelländerung auf development; noch nicht kompiliert, gebaut, geflasht oder am Gerät getestet. Diagnose wird zunächst über den vorhandenen seriellen Diagnosepfad ausgegeben, nicht als Roh-Audio in LittleFS geschrieben. Ein kompakter, dauerhaft gespeicherter A/B-Log kann nach dem ersten Build-/Gerätetest ergänzt werden, falls die vorhandenen Diagnosewerte dafür nicht bequem genug abrufbar sind.
 - Originaler Produktionsdecoder und seine Bibliothek bleiben unverändert.
+
+
+## FT8 A/B – identischer Slot-Mitschnitt und getrennte Live-Ergebnisse (2026-12-09)
+
+- Umsetzung von Variante B auf `development`: Im A/B-Modus wird ein FT8-Slot einmalig in einem gemeinsamen PSRAM-Puffer (bis zu 60.000 Samples / 15 Sekunden) aufgenommen. Am Slotende wird exakt derselbe Sample-Puffer zuerst an den Original-Decoder und danach an Amberwave übergeben. Während der Aufnahme laufen keine parallelen Decoder-Pushes.
+- Ein Slot mit erkanntem Audio-Queue-Verlust, Zeitlücke oder Pufferüberlauf wird als ungültig markiert und nicht als fairer A/B-Vergleich gewertet. Der Drop-Zeitstempel wird dem betroffenen UTC-Slot zugeordnet.
+- Separate Ergebnislisten für Original und Amberwave werden über die Service-Schicht bereitgestellt; die A/B-Anzeige zeigt kumulative A-/B-Zähler seit Testbeginn und jeweils die letzten zwei Texte in getrennten oberen/unteren Bereichen.
+- **Schutzregel:** Es wurden ausschließlich `FtxDecoderService.h/.cpp` und `FtxUi.cpp` geändert. `FtxDecoder.cpp/.h`, die Original-FT8-Bibliothek und die Audio-Capture-Implementierung wurden nicht geändert. Die Original-Engine wird nur über ihre bestehende öffentliche API aufgerufen.
+- **Commits:** `e5b255ae`, `850e8952`, `77736e3c`, `9b854b61`, `11385d2c`, `d2910297`, `cd62d617`.
+- **Status:** Quelländerungen committed, aber noch nicht kompiliert, durch GitHub Actions bestätigt oder am Gerät getestet. Insbesondere PSRAM-Verfügbarkeit, 15-Sekunden-Puffergrenze, Queue-Verluste während der sequentiellen Dekodierung, Live-Textanzeige und Zähler müssen im Build und am ATS Mini geprüft werden.
+- **Noch offen:** ein separater LittleFS-A/B-Textlog mit A/B-Kennung, UTC-Slot, SNR, Frequenz und Nachricht; bislang ist die Anzeige umgesetzt, aber kein neuer dauerhafter A/B-Log ergänzt.

@@ -8,12 +8,23 @@ bool NavtexService::begin() {
 #else
   if (initialized_) return decoderMutex_ != nullptr && captureTask_ != nullptr;
   decoderMutex_ = xSemaphoreCreateMutex();
-  if (!decoderMutex_) return false;
+  workerStopped_ = xSemaphoreCreateBinary();
+  if (!decoderMutex_ || !workerStopped_) {
+    if (decoderMutex_) vSemaphoreDelete(decoderMutex_);
+    if (workerStopped_) vSemaphoreDelete(workerStopped_);
+    decoderMutex_ = nullptr;
+    workerStopped_ = nullptr;
+    return false;
+  }
+  stopRequested_ = false;
   pinMode(kAudioPin, INPUT);
   if (xTaskCreatePinnedToCore(captureTaskEntry, "navtex-6k-capture", 4096,
                               this, 3, &captureTask_, 0) != pdPASS) {
     vSemaphoreDelete(decoderMutex_);
+    vSemaphoreDelete(workerStopped_);
     decoderMutex_ = nullptr;
+    workerStopped_ = nullptr;
+    captureTask_ = nullptr;
     return false;
   }
   initialized_ = true;
@@ -46,7 +57,19 @@ bool NavtexService::enter() {
   return true;
 }
 
-void NavtexService::exit() { active_ = false; }
+void NavtexService::exit() {
+  active_ = false;
+  if (!initialized_ && !captureTask_) return;
+  stopRequested_ = true;
+  if (captureTask_ && workerStopped_) {
+    if (xSemaphoreTake(workerStopped_, portMAX_DELAY) == pdTRUE)
+      captureTask_ = nullptr;
+  }
+  if (decoderMutex_) { vSemaphoreDelete(decoderMutex_); decoderMutex_ = nullptr; }
+  if (workerStopped_) { vSemaphoreDelete(workerStopped_); workerStopped_ = nullptr; }
+  initialized_ = false;
+  stopRequested_ = false;
+}
 
 void NavtexService::captureTaskEntry(void* arg) {
   static_cast<NavtexService*>(arg)->captureTask();
@@ -59,6 +82,11 @@ void NavtexService::captureTask() {
   int64_t base = 0, next = 0;
   uint64_t index = 0;
   for (;;) {
+    if (stopRequested_) {
+      if (workerStopped_) xSemaphoreGive(workerStopped_);
+      vTaskDelete(nullptr);
+      return;
+    }
     if (!active_) {
       count = 0; base = next = 0; index = 0;
       vTaskDelay(pdMS_TO_TICKS(20));

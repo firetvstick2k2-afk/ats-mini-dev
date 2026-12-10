@@ -3,11 +3,6 @@
 #include <math.h>
 #include <string.h>
 
-#if defined(ARDUINO)
-#include "Board.h"
-#endif
-
-#if !defined(ARDUINO) || defined(BOARD_V3S)
 
 namespace wefax {
 
@@ -297,4 +292,3 @@ void Decoder::lineReady()
 
 } // namespace wefax
 
-#endif

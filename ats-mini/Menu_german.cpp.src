@@ -152,6 +152,7 @@ static const char *decoderCategoryLabels[] = {
   "SSB-QSO",
   "Signal / Datenfunk",
   "CB-Funk",
+  "NAVTEX",
 };
 static uint8_t decoderCategoryIndex = 0;
 static uint8_t decoderMenuIdx = 0;

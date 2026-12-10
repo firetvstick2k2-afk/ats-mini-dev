@@ -317,6 +317,7 @@ bool BandOpeningService::fetchVhfConditions(Snapshot& result) {
 
   const String propagationUrl = String(kVhfApiBase) + "propagation";
   const bool propagationOk = fetchJsonDocument(propagationUrl.c_str(), doc, "PROP");
+  if (stopRequested_) return false;
   if (propagationOk) {
     europeEsMufMHz = doc["europe"]["highest"]["esMuf"] | 0.0f;
   }
@@ -324,8 +325,10 @@ bool BandOpeningService::fetchVhfConditions(Snapshot& result) {
   // The service asks for a six-hour spot window. A spot proves reported
   // activity, not that the whole band is closed when no spot is present.
   vTaskDelay(pdMS_TO_TICKS(1100));
+  if (stopRequested_) return false;
   const String twoMeterUrl = String(kVhfApiBase) + "spots?band=144&hours=6&limit=30";
   const bool twoMeterOk = fetchJsonDocument(twoMeterUrl.c_str(), doc, "144");
+  if (stopRequested_) return false;
   if (twoMeterOk || propagationOk) {
     size_t spots = twoMeterOk ? doc["spots"].size() : 0;
     Status status = Status::Unknown;
@@ -345,8 +348,10 @@ bool BandOpeningService::fetchVhfConditions(Snapshot& result) {
   result.rows[28] = result.rows[26];
 
   vTaskDelay(pdMS_TO_TICKS(1100));
+  if (stopRequested_) return false;
   const String seventyCmUrl = String(kVhfApiBase) + "spots?band=432&hours=6&limit=30";
   const bool seventyCmOk = fetchJsonDocument(seventyCmUrl.c_str(), doc, "432");
+  if (stopRequested_) return false;
   if (seventyCmOk) {
     const size_t spots = doc["spots"].size();
     Status status = Status::Unknown;

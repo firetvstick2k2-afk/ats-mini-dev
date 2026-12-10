@@ -1,6 +1,5 @@
 #include "WefaxUi.h"
 #include "WefaxService.h"
-#include "../audio/AudioCaptureService.h"
 #include "../DecoderMenuUi.h"
 #include "../radio/DecoderFrequencyList.h"
 #include "Common.h"
@@ -164,7 +163,7 @@ bool wefaxUiOpen() {
   }
   restoreNetworkMode = wifiModeIdx;
   netStop();
-  if (getWiFiStatus() != 0 || !service.enter(sharedAudioCapture())) {
+  if (getWiFiStatus() != 0 || !service.enter()) {
     service.exit();
     netInit(restoreNetworkMode);
     statusShow("WEFAX decoder start failed", "Check audio input and Wi-Fi");

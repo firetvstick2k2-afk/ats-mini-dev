@@ -27,6 +27,7 @@ uint8_t presetScroll = 0;
 DecoderKind presetDecoder = DecoderKind::FT8;
 uint8_t restoreNetworkMode = NET_OFF;
 bool speakerAmpBefore = true;
+bool speakerMuteBefore = true;
 bool speakerEnabled = true;
 uint32_t lastSnapshotAt = 0;
 uint32_t previewStartedAt = 0;
@@ -233,9 +234,11 @@ bool amberwaveFtxUiOpen() {
   }
 
   speakerAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
+  speakerMuteBefore = digitalRead(AUDIO_MUTE) == HIGH;
   if (PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
-  // Start audible; this is a decoder-local mute, not the global radio mute.
-  setSpeaker(true);
+  // Preserve the previous speaker state; GPIO3 controls only the speaker path.
+  speakerEnabled = speakerAmpBefore && !speakerMuteBefore;
+  setSpeaker(speakerEnabled);
   amberwaveFtxLayoutReset();
   memset(&snapshot, 0, sizeof(snapshot));
   actionsOpen = presetMenuOpen = volumeAdjusting = locatorEditing = false;
@@ -253,9 +256,10 @@ void amberwaveFtxUiExit() {
   pageActive = false;
   actionsOpen = presetMenuOpen = volumeAdjusting = false;
   decoderService.exit();
-  // Decoder-local mute is always released on exit.
-  digitalWrite(AUDIO_MUTE, LOW);
+  // Restore the previous speaker mute state; keep GPIO11 capture independent.
+  digitalWrite(AUDIO_MUTE, speakerMuteBefore ? HIGH : LOW);
   if (PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, speakerAmpBefore ? HIGH : LOW);
+  speakerEnabled = speakerAmpBefore && !speakerMuteBefore;
   netInit(restoreNetworkMode);
   currentCmd = CMD_NONE;
 }

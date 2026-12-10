@@ -2,6 +2,7 @@
 #include "NavtexService.h"
 #include "../DecoderMenuUi.h"
 #include "../DecoderPageLayout.h"
+#include "../../MultiSpectrumCapture.h"
 #include "../radio/DecoderFrequencyList.h"
 #include "Common.h"
 #include "Menu.h"

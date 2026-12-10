@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 
 class MultiSpectrumCapture
 {
@@ -26,7 +27,9 @@ private:
 
   mutable portMUX_TYPE mux_ = portMUX_INITIALIZER_UNLOCKED;
   TaskHandle_t task_ = nullptr;
+  SemaphoreHandle_t workerStopped_ = nullptr;
   volatile bool active_ = false;
+  volatile bool stopRequested_ = false;
   bool initialized_ = false;
   int16_t samples_[kFrameSamples]{};
   uint8_t bins_[kBinCount]{};

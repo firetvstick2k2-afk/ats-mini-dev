@@ -148,6 +148,7 @@ The receiver can download the [EiBi](http://eibispace.de/dx/sked-b26.csv) shortw
 * The schedule only needs to be downloaded once via [Wi-Fi](#wi-fi). It will be stored in the receiver's flash memory so it doesn't need to be fetched every time the device powers on.
 * To display scheduled stations correctly, the receiver’s clock must be set. You can set the UTC date/time from the Settings menu or the configuration web page, or configure a Wi-Fi internet connection and use Sync Only mode for NTP synchronization. The UTC offset setting doesn’t affect the schedule. A less reliable alternative is to use RDS CT, but this requires finding a station that broadcasts UTC time (not local time).
 * Once set up, the receiver will display station names currently broadcasting on specific frequencies. The downloaded schedule also stores the EiBi weekday, ITU country, and language fields for the On Air browser.
+* Open **Programmes → Decoder → EiBi ON AIR** to browse the current UTC on-air list. Turn the encoder to select a station, click for station actions, and hold to exit. Selecting **Tune Station** switches the receiver to AM on the station frequency. The list requires a synchronized UTC clock.
 * You can quickly jump between stations using the Seek mode (marked by a clock icon). To switch between modes, short press the encoder while in Seek mode.
 
 ## Reset

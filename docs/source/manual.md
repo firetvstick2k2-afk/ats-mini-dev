@@ -210,8 +210,7 @@ transmission start tone and phasing lines are detected; **Start from here** can
 be used to begin drawing in the middle of a transmission.
 
 The decoder is based on Amberwave 2.41-beta.4 and currently targets the standard
-ATS Mini ESP32-S3 audio-input hardware. The shared 4 kHz capture is resampled to
-the decoder's 6 kHz input rate. Wi-Fi is stopped while the ADC audio input is in
-use. WEFAX reception and image quality still require confirmation on the radio;
+ATS Mini ESP32-S3 audio-input hardware. It uses a dedicated direct 6 kHz ADC
+capture on GPIO 11; Wi-Fi is stopped while this ADC input is in use. WEFAX reception and image quality still require confirmation on the radio;
 the upstream Amberwave release also labels this mode as beta and not confirmed
 on air.

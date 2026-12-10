@@ -537,29 +537,42 @@ void drawLayoutTEF6686()
       spr.clearClipRect();
     }
   }
-  else if (strncmp(bandplanHint.label, "FT8", 3) == 0 ||
-           strncmp(bandplanHint.label, "FT4", 3) == 0 ||
-           strncmp(bandplanHint.label, "TRIPLE FIVE", 11) == 0)
-  {
-    // Show the recommended dial frequency for digital modes and Triple Five.
-    char targetText[32];
-    snprintf(targetText, sizeof(targetText), "TARGET: %u kHz", bandplanHint.targetKHz);
-    spr.setTextColor(COLOR_GREEN);
-    spr.setClipRect(rtX + 5, rtY + 1, rtW - 10, rtH - 2);
-    spr.drawString(targetText, rtX + 7, rtY + 2);
-    spr.clearClipRect();
-  }
   else
   {
-    // Use the former RDS/RT row for the current SW/MW band marker.
-    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
-    if(bandLabel)
+    const char *stationName = getStationName();
+    if(stationName && *stationName)
     {
+      if((uint8_t)*stationName == 0xFF) ++stationName;
       spr.setTextColor(COLOR_GREEN);
       spr.setTextDatum(TL_DATUM);
       spr.setClipRect(rtX + 5, rtY + 1, rtW - 10, rtH - 2);
-      spr.drawString(bandLabel, rtX + 7, rtY + 2);
+      spr.drawString(stationName, rtX + 7, rtY + 2);
       spr.clearClipRect();
+    }
+    else if (strncmp(bandplanHint.label, "FT8", 3) == 0 ||
+             strncmp(bandplanHint.label, "FT4", 3) == 0 ||
+             strncmp(bandplanHint.label, "TRIPLE FIVE", 11) == 0)
+    {
+      // Show the recommended dial frequency for digital modes and Triple Five.
+      char targetText[32];
+      snprintf(targetText, sizeof(targetText), "TARGET: %u kHz", bandplanHint.targetKHz);
+      spr.setTextColor(COLOR_GREEN);
+      spr.setClipRect(rtX + 5, rtY + 1, rtW - 10, rtH - 2);
+      spr.drawString(targetText, rtX + 7, rtY + 2);
+      spr.clearClipRect();
+    }
+    else
+    {
+      // Use the former RDS/RT row for the current SW/MW band marker.
+      const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+      if(bandLabel)
+      {
+        spr.setTextColor(COLOR_GREEN);
+        spr.setTextDatum(TL_DATUM);
+        spr.setClipRect(rtX + 5, rtY + 1, rtW - 10, rtH - 2);
+        spr.drawString(bandLabel, rtX + 7, rtY + 2);
+        spr.clearClipRect();
+      }
     }
   }
   // Non-FM bandplan categories remain shown in the MODE field above.

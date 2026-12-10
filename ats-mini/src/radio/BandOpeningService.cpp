@@ -160,11 +160,27 @@ const char* BandOpeningService::statusText(Status status) {
 }
 bool BandOpeningService::begin() {
   if (taskHandle_) return true;
-  Snapshot initial;
-  initial.waitingForWifi = !wifiConnected_;
-  publish(initial);
+  workerStopped_ = xSemaphoreCreateBinary();
+  if (!workerStopped_) return false;
+  stopRequested_ = false;
   const BaseType_t created = xTaskCreatePinnedToCore(taskEntry, "BandOpenWorker", 12288, this, 1, &taskHandle_, 0);
-  return created == pdPASS;
+  if (created != pdPASS) {
+    vSemaphoreDelete(workerStopped_);
+    workerStopped_ = nullptr;
+    taskHandle_ = nullptr;
+    return false;
+  }
+  return true;
+}
+void BandOpeningService::stop() {
+  if (!taskHandle_) return;
+  wifiConnected_ = false;
+  refreshRequested_ = false;
+  stopRequested_ = true;
+  if (workerStopped_ && xSemaphoreTake(workerStopped_, portMAX_DELAY) == pdTRUE)
+    taskHandle_ = nullptr;
+  if (workerStopped_) { vSemaphoreDelete(workerStopped_); workerStopped_ = nullptr; }
+  stopRequested_ = false;
 }
 void BandOpeningService::update(bool wifiConnected) {
   const bool wasConnected = wifiConnected_;
@@ -223,6 +239,7 @@ void BandOpeningService::taskEntry(void* context) {
 void BandOpeningService::taskLoop() {
   uint32_t lastMemoryReportMs = millis();
   for (;;) {
+    if (stopRequested_) break;
     const uint32_t now = millis();
     if ((uint32_t)(now - lastMemoryReportMs) >= 60000UL) {
       lastMemoryReportMs = now;
@@ -235,6 +252,7 @@ void BandOpeningService::taskLoop() {
         publish(current);
       } else {
       }
+      if (stopRequested_) break;
     }
     if (wifiConnected_ && (!lastVhfAttemptMs_ || now - lastVhfAttemptMs_ >= kVhfRefreshIntervalMs)) {
       lastVhfAttemptMs_ = now;
@@ -243,6 +261,7 @@ void BandOpeningService::taskLoop() {
         publish(current);
       } else {
       }
+      if (stopRequested_) break;
     }
     if (wifiConnected_ && due) {
       const bool wasRequested = refreshRequested_;
@@ -281,9 +300,12 @@ void BandOpeningService::taskLoop() {
         publish(current);
         lastAttemptMs_ = millis() - kRefreshIntervalMs + kRetryIntervalMs;
       }
+      if (stopRequested_) break;
     }
     vTaskDelay(pdMS_TO_TICKS(1000));
   }
+  if (workerStopped_) xSemaphoreGive(workerStopped_);
+  vTaskDelete(nullptr);
 }
 
 bool BandOpeningService::fetchVhfConditions(Snapshot& result) {
@@ -553,7 +575,10 @@ void bandOpeningUiOpen() {
   bandOpeningService.update(getWiFiStatus() == 2);
   currentCmd = CMD_BAND_OPENING;
 }
-void bandOpeningUiExit() { currentCmd = CMD_NONE; }
+void bandOpeningUiExit() {
+  bandOpeningService.stop();
+  currentCmd = CMD_NONE;
+}
 void bandOpeningUiRotate(int16_t delta) {
   if (!delta) return;
   int page = static_cast<int>(bandOpeningPage) + delta;

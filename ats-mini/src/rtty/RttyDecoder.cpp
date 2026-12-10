@@ -95,7 +95,10 @@ void Decoder::searchTones()
     if (s > best) { best = s; bestHz = f; }
   }
 
-  int lo = (int)(TONE_LO / binHz), count = (int)((TONE_HI + shift) / binHz) - lo;
+  int lo = (int)(TONE_LO / binHz);
+  int hi = (int)((SAMPLE_RATE * 0.5f - 1.0f) / binHz);
+  int count = hi - lo;
+  if(count < 3) return;
   memcpy(sorted, spec + lo, count * sizeof(float));
   std::nth_element(sorted, sorted + count / 3, sorted + count);
   float noise = sorted[count / 3] + 1.0f;

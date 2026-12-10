@@ -224,3 +224,6 @@ Open **Decoder** from the programmes menu and select **NAVTEX**. The receiver us
 The frequency presets follow Amberwave's Coast / Maritime dial frequencies: 518 kHz international service (USB dial 517.0 kHz), 490 kHz national service (USB dial 489.0 kHz), and 4209.5 kHz HF NAVTEX (USB dial 4208.5 kHz). The receiver tunes in whole-kHz steps, so the HF dial is rounded to the nearest kHz. Reception on 518/490 kHz generally benefits from a suitable MW antenna; a short telescopic whip may provide little signal. NAVTEX transmissions occur in scheduled time slots, so a quiet screen between transmissions is normal.
 
 Like RTTY and WEFAX, this decoder uses direct 6 kHz audio capture on GPIO 11 and stops Wi-Fi while the input is active. It targets the standard ATS Mini ESP32-S3 audio-input hardware and is disabled on the LILYGO SI473X profile, where GPIO 11 is assigned to the display interface. Over-air reception still needs confirmation on the target radio.
+
+
+The EiBi On Air browser provides two additional filters in its Actions menu. **Band Filter** cycles through all frequencies, LW/MW, and grouped shortwave ranges. **Language Filter** cycles through all languages and the language codes present in the downloaded EiBi schedule. The active filters are shown above the station list; changing either filter immediately refreshes the on-air results.

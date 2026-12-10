@@ -135,7 +135,7 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
   // NAVTEX: USB dial frequencies from Amberwave 2.41-beta.4 Coast presets.
   {"NAVTEX 518 kHz International", 517, USB, 4, DecoderKind::NAVTEX},
   {"NAVTEX 490 kHz National", 489, USB, 4, DecoderKind::NAVTEX},
-  {"NAVTEX 4209.5 kHz HF", 4209, USB, 4, DecoderKind::NAVTEX},
+  {"NAVTEX 4208.5 kHz HF", 4209, USB, 4, DecoderKind::NAVTEX},
 };
 
 // Category ranges keep the original preset order intact.

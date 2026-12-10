@@ -214,22 +214,23 @@ void drawLayoutClean()
     modeY + modeH / 2
   );
 
-  // 4. FM station name
-  if (currentMode == FM)
+  // 4. Station name / RDS on FM; band label or EiBi station on SW/MW.
   {
     const char *stationName = getStationName();
-
-    if (stationName != nullptr && *stationName)
+    const bool showName = stationName != nullptr && *stationName;
+    const char *bandLabel = (!showName && getCurrentBand()->bandType != FM_BAND_TYPE)
+      ? getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency) : nullptr;
+    if (showName || bandLabel)
     {
       spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
       spr.setTextDatum(TC_DATUM);
       spr.setTextColor(COLOR_GREEN);
       spr.setClipRect(65, 15, 185, 20);
 
-      if ((uint8_t)*stationName == 0xFF)
+      if (showName && (uint8_t)*stationName == 0xFF)
         drawLongStationName(stationName + 1, 65, 17);
       else
-        spr.drawString(stationName, 157, 17);
+        spr.drawString(showName ? stationName : bandLabel, 157, 17);
 
       spr.clearClipRect();
     }

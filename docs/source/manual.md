@@ -196,3 +196,22 @@ To reset the receiver settings (current band, frequency, favorite stations, down
 ## Remote control
 
 Various remote control options are documented on the dedicated [Remote control](remote.md) page.
+
+## WEFAX weather fax (experimental)
+
+The WEFAX receiver is available from the Quick Menu. Select **WEFAX** to open the
+image receiver. Use the encoder to scroll through the received image and click to
+open **WEFAX Actions**.
+
+The Actions menu provides the WEFAX frequency list, manual start/stop, image clear,
+and slant correction. Frequency presets use USB dial frequencies and apply the
+fine BFO offset needed by the listed station. Reception is automatic when the
+transmission start tone and phasing lines are detected; **Start from here** can
+be used to begin drawing in the middle of a transmission.
+
+The decoder is based on Amberwave 2.41-beta.4 and currently targets the standard
+ATS Mini ESP32-S3 audio-input hardware. The shared 4 kHz capture is resampled to
+the decoder's 6 kHz input rate. Wi-Fi is stopped while the ADC audio input is in
+use. WEFAX reception and image quality still require confirmation on the radio;
+the upstream Amberwave release also labels this mode as beta and not confirmed
+on air.

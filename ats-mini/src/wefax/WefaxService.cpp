@@ -16,6 +16,15 @@ constexpr uint32_t kTaskStackBytes = 8192;
 
 bool WefaxService::allocate() {
   if (initialized_) return true;
+  static bool preferencesLoaded = false;
+  if (!preferencesLoaded) {
+    Preferences preferences;
+    if (preferences.begin("wefax", true)) {
+      slantPpm_.store(preferences.getShort("ppm", 0));
+      preferences.end();
+    }
+    preferencesLoaded = true;
+  }
   queue_ = xQueueCreate(kQueueDepth, sizeof(AudioChunk));
   rowMutex_ = xSemaphoreCreateMutex();
   decoder_ = static_cast<wefax::Decoder*>(heap_caps_malloc(sizeof(wefax::Decoder), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
@@ -140,7 +149,7 @@ void WefaxService::onStart(void* context) {
   auto* self = static_cast<WefaxService*>(context);
   if (!self || !self->rowMutex_) return;
   xSemaphoreTake(self->rowMutex_, portMAX_DELAY);
-  self->totalRows_ = self->totalRows_;
+  self->status_.revision = self->decoder_->revision();
   xSemaphoreGive(self->rowMutex_);
 }
 

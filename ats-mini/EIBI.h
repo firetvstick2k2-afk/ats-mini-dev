@@ -27,6 +27,12 @@ const char *getBandLabelForFrequency(uint16_t freq);
 size_t eibiCount();
 bool eibiRead(size_t index, StationSchedule &entry);
 bool eibiForEach(bool (*fn)(size_t index, const StationSchedule &entry, void *ctx), void *ctx);
+// UTC day: Monday=0 ... Sunday=6; minuteOfDay: 0..1439.
+bool eibiGetUtcNow(uint8_t &day, uint16_t &minuteOfDay);
+size_t eibiOnAirCount(uint8_t day, uint16_t minuteOfDay, uint16_t minFreq=0, uint16_t maxFreq=65535, const char *language=nullptr);
+bool eibiOnAirRead(size_t ordinal, uint8_t day, uint16_t minuteOfDay, StationSchedule &entry, uint16_t minFreq=0, uint16_t maxFreq=65535, const char *language=nullptr);
+size_t eibiLanguageCount();
+bool eibiLanguageRead(size_t ordinal, char language[4]);
 const StationSchedule *eibiLookup(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset=NULL);
 const StationSchedule *eibiPrev(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset);
 const StationSchedule *eibiNext(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset);

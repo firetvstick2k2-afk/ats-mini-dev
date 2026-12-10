@@ -7,7 +7,7 @@
 namespace DecoderPageLayout {
 inline void draw(uint32_t frequencyKHz, const char* status,
                  const char* decoded, const char* waitingText,
-                 uint16_t level, uint16_t levelMax, const uint8_t* spectrum=nullptr) {
+                 uint16_t level, uint16_t levelMax, const uint8_t* spectrum=nullptr, bool scrollByLines=false) {
   constexpr uint16_t bg=0x0000, blue=0x001F, cyan=0x07FF;
   constexpr int meterSegments=37, yellowStart=25, redStart=32;
   spr.fillSprite(bg);
@@ -55,28 +55,68 @@ inline void draw(uint32_t frequencyKHz, const char* status,
     }
   }
 
-  const size_t length=decoded?strlen(decoded):0;
   constexpr size_t charsPerLine=34;
-  const size_t first=length>charsPerLine*4?length-charsPerLine*4:0;
-  for(int row=0;row<4;++row) {
-    const size_t offset=first+static_cast<size_t>(row)*charsPerLine;
-    const int y=51+row*28;
-    if(offset<length) {
-      size_t count=length-offset;
-      if(count>charsPerLine) count=charsPerLine;
-      char line[charsPerLine+1];
-      memcpy(line,decoded+offset,count);
-      line[count]=0;
-      spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-      spr.setTextDatum(TL_DATUM);
-      spr.setTextColor(0x07E0);
-      spr.drawString(line,14,y+7);
-    } else if(row==0) {
-      spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-      spr.setTextDatum(ML_DATUM);
-      spr.setTextColor(cyan);
-      spr.drawString(waitingText ? waitingText : "WAITING...",14,y+14);
+  char lines[4][charsPerLine+1] = {};
+  uint8_t lineCount=0;
+  if(scrollByLines && decoded && decoded[0]) {
+    char current[charsPerLine+1] = {};
+    size_t currentLength=0;
+    auto commitLine=[&]() {
+      if(!currentLength) return;
+      if(lineCount<4) ++lineCount;
+      else {
+        memmove(lines[0],lines[1],3*(charsPerLine+1));
+      }
+      strncpy(lines[lineCount-1],current,charsPerLine);
+      lines[lineCount-1][charsPerLine]=0;
+      currentLength=0;
+      current[0]=0;
+    };
+    const char* p=decoded;
+    while(*p) {
+      while(*p==' ') ++p;
+      if(!*p) break;
+      char word[charsPerLine+1];
+      size_t wordLength=0;
+      while(*p && *p!=' ') {
+        if(wordLength<charsPerLine) word[wordLength++]=*p;
+        ++p;
+      }
+      word[wordLength]=0;
+      if(!wordLength) continue;
+      if(currentLength && currentLength+1+wordLength>charsPerLine) commitLine();
+      if(wordLength>charsPerLine) wordLength=charsPerLine;
+      if(currentLength && currentLength<charsPerLine) current[currentLength++]=' ';
+      for(size_t i=0;i<wordLength && currentLength<charsPerLine;++i)
+        current[currentLength++]=word[i];
+      current[currentLength]=0;
+      if(wordLength==charsPerLine) commitLine();
     }
+    commitLine();
+  } else if(!scrollByLines) {
+    const size_t length=decoded?strlen(decoded):0;
+    const size_t first=length>charsPerLine*4?length-charsPerLine*4:0;
+    for(int row=0;row<4;++row) {
+      const size_t offset=first+static_cast<size_t>(row)*charsPerLine;
+      if(offset<length) {
+        size_t count=length-offset;
+        if(count>charsPerLine) count=charsPerLine;
+        memcpy(lines[row],decoded+offset,count);
+        lines[row][count]=0;
+      }
+    }
+    lineCount=length?4:0;
+  }
+  spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(0x07E0);
+  for(uint8_t row=0;row<lineCount;++row) {
+    if(lines[row][0]) spr.drawString(lines[row],14,58+row*28);
+  }
+  if(!lineCount) {
+    spr.setTextDatum(ML_DATUM);
+    spr.setTextColor(cyan);
+    spr.drawString(waitingText ? waitingText : "WAITING...",14,65);
   }
 }
 } // namespace DecoderPageLayout

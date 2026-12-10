@@ -28,19 +28,18 @@ uint32_t lastRefresh=0;
 StationSchedule currentEntry{};
 char languageFilter[4] = "";
 char languageCodes[64][4] = {};
-static const char* actionLabels[]={"SENDER ABSTIMMEN","BANDFILTER","SPRACHFILTER","LISTE AKTUALISIEREN","ZURÜCK","BEENDEN"};
 static constexpr uint8_t actionCount=6;
 
 void loadLanguages() {
   languageCount=eibiLanguageCount();
   if(languageCount>64) languageCount=64;
   for(size_t i=0;i<languageCount;i++) {
-    languageCodes[i][0]='\\0';
+    languageCodes[i][0]='\0';
     eibiLanguageRead(i,languageCodes[i]);
-    languageCodes[i][3]='\\0';
+    languageCodes[i][3]='\0';
   }
   if(languageIndex>languageCount) languageIndex=0;
-  if(languageIndex==0) languageFilter[0]='\\0';
+  if(languageIndex==0) languageFilter[0]='\0';
   else memcpy(languageFilter,languageCodes[languageIndex-1],sizeof(languageFilter));
 }
 void applyBandFilter() {
@@ -74,7 +73,7 @@ void cycleLanguageFilter(int16_t delta) {
 }
 bool eibiOnAirUiOpen() {
   if(!eibiAvailable()) {
-    statusShow("EiBi schedule missing","Load the latest EiBi schedule first");
+    statusShow(eibiOnAirUiText(EIBI_UI_MISSING_TITLE),eibiOnAirUiText(EIBI_UI_MISSING_BODY));
     return false;
   }
   active=true; actions=false; selected=0; bandFilterIndex=0; languageIndex=0;
@@ -102,7 +101,7 @@ void eibiOnAirUiClick() {
   switch(selected) {
     case 0:
       if(resultCount && tuneStation(currentEntry)) { actions=false; currentCmd=CMD_NONE; active=false; }
-      else statusShow("EiBi tune failed","No compatible receiver band");
+      else statusShow(eibiOnAirUiText(EIBI_UI_TUNE_FAILED),eibiOnAirUiText(EIBI_UI_NO_BAND));
       break;
     case 1: cycleBandFilter(1); actions=false; break;
     case 2: cycleLanguageFilter(1); actions=false; break;
@@ -124,27 +123,27 @@ void drawEibiOnAirPage() {
   spr.fillSprite(0x0000);
   spr.setFont(FONT_SMALL); spr.setTextDatum(TL_DATUM);
   spr.setTextColor(0x07FF);
-  spr.drawString("EiBi  ON AIR",8,5);
+  spr.drawString(eibiOnAirUiText(EIBI_UI_TITLE),8,5);
   char utc[24];
   if(clockReady) snprintf(utc,sizeof(utc),"UTC %02u:%02u",utcMinute/60,utcMinute%60);
-  else snprintf(utc,sizeof(utc),"UTC-UHR NICHT BEREIT");
+  else snprintf(utc,sizeof(utc),"UTC --:--");
   spr.setTextDatum(TR_DATUM); spr.setTextColor(0xFFFF);
   spr.drawString(utc,312,5);
   spr.drawFastHLine(8,25,304,0x001F);
   char filters[48];
-  snprintf(filters,sizeof(filters),"BAND: %s  SPRACHE: %s",bandFilters[bandFilterIndex].label,
-    languageFilter[0]?languageFilter:"ALLE");
+  snprintf(filters,sizeof(filters),"%s: %s  %s: %s",eibiOnAirUiText(EIBI_UI_BAND_LABEL),bandFilters[bandFilterIndex].label,
+    eibiOnAirUiText(EIBI_UI_LANGUAGE_LABEL),languageFilter[0]?languageFilter:eibiOnAirUiText(EIBI_UI_ALL));
   spr.setTextDatum(TL_DATUM); spr.setTextColor(0x7BEF);
   spr.drawString(filters,9,27);
   if(!eibiAvailable()) {
-    spr.setTextDatum(MC_DATUM); spr.drawString("KEIN EIBI-PLAN VORHANDEN",160,80);
-    spr.drawString("PLAN IN DEN EINSTELLUNGEN LADEN",160,103);
+    spr.setTextDatum(MC_DATUM); spr.drawString(eibiOnAirUiText(EIBI_UI_MISSING_TITLE),160,80);
+    spr.drawString(eibiOnAirUiText(EIBI_UI_MISSING_BODY),160,103);
   } else if(!clockReady) {
-    spr.setTextDatum(MC_DATUM); spr.drawString("UTC-ZEIT NICHT VERFUEGBAR",160,78);
-    spr.drawString("UHR ZUERST SYNCHRONISIEREN",160,101);
+    spr.setTextDatum(MC_DATUM); spr.drawString(eibiOnAirUiText(EIBI_UI_CLOCK_MISSING),160,78);
+    spr.drawString(eibiOnAirUiText(EIBI_UI_SYNC_CLOCK),160,101);
   } else if(!resultCount) {
-    spr.setTextDatum(MC_DATUM); spr.drawString("KEINE SENDER ON AIR",160,80);
-    spr.drawString("FILTER ODER ZEIT AENDERN",160,103);
+    spr.setTextDatum(MC_DATUM); spr.drawString(eibiOnAirUiText(EIBI_UI_NO_STATIONS),160,80);
+    spr.drawString(eibiOnAirUiText(EIBI_UI_CHANGE_FILTER),160,103);
   } else {
     const size_t first=selected>1?selected-1:0;
     for(uint8_t row=0;row<3;++row) {
@@ -168,7 +167,13 @@ void drawEibiOnAirPage() {
     spr.setTextDatum(TR_DATUM); spr.setTextColor(0x07FF); spr.drawString(count,310,149);
   }
   spr.setTextDatum(MC_DATUM); spr.setTextColor(0x7BEF);
-  spr.drawString("DREHEN: SENDER  KLICK: AKTIONEN  LANG: ENDE",160,163);
-  if(actions) DecoderMenuUi::draw("EiBi AKTIONEN",actionLabels,nullptr,actionCount,static_cast<uint8_t>(selected),
-    "DREHEN: WAEHLEN","KLICK: AUSFUEHREN","ON-AIR SENDER",true);
+  char help[64]; snprintf(help,sizeof(help),"%s  %s  %s",eibiOnAirUiText(EIBI_UI_TURN_STATION),eibiOnAirUiText(EIBI_UI_CLICK_ACTIONS),eibiOnAirUiText(EIBI_UI_LONG_EXIT));
+  spr.drawString(help,160,163);
+  if(actions) {
+    const char *actionLabels[]={eibiOnAirUiText(EIBI_UI_TUNE),eibiOnAirUiText(EIBI_UI_BAND),
+      eibiOnAirUiText(EIBI_UI_LANGUAGE),eibiOnAirUiText(EIBI_UI_REFRESH),
+      eibiOnAirUiText(EIBI_UI_BACK),eibiOnAirUiText(EIBI_UI_EXIT)};
+    DecoderMenuUi::draw(eibiOnAirUiText(EIBI_UI_ACTIONS),actionLabels,nullptr,actionCount,static_cast<uint8_t>(selected),
+      eibiOnAirUiText(EIBI_UI_TURN_SELECT),eibiOnAirUiText(EIBI_UI_CLICK_OPEN),eibiOnAirUiText(EIBI_UI_ON_AIR_STATION),true);
+  }
 }

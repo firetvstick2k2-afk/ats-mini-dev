@@ -109,6 +109,8 @@ void NavtexService::onDecodedChar(void* context, char c) {
 }
 
 void NavtexService::appendChar(char c) {
+  // The shared text layout wraps on spaces; keep SITOR-B line breaks readable.
+  if (c == '\n' || c == '\r') c = ' ';
   size_t n = strlen(shownText_);
   if (n >= TEXT_MAX) {
     memmove(shownText_, shownText_ + 1, TEXT_MAX - 1);

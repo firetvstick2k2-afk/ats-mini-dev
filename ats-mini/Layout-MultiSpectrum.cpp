@@ -86,12 +86,15 @@ void drawFrequencyAndStation()
   spr.drawString(unit, unitX, 76);
 
   const char* station = getStationName();
-  if(station && *station)
+  if(station && *station && (uint8_t)*station == 0xFF) ++station;
+  const char *stationOrBand = (station && *station) ? station :
+    (getCurrentBand()->bandType != FM_BAND_TYPE ? getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency) : nullptr);
+  if(stationOrBand && *stationOrBand)
   {
     spr.setFont(&lgfx::fonts::FreeSansBold12pt7b);
     spr.setTextDatum(BR_DATUM);
     spr.setTextColor(kWhite);
-    spr.drawString(station, 314, 76);
+    spr.drawString(stationOrBand, 314, 76);
   }
 }
 

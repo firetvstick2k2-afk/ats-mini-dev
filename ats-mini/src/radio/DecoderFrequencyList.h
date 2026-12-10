@@ -3,7 +3,7 @@
 
 // Fixed receiver presets. SI4735 AM/SSB tuning is expressed in whole kHz;
 // decimal-kHz carriers are rounded to the nearest receiver kHz.
-enum class DecoderKind : uint8_t { None, CW, FT8, FT4, RTTY, WEFAX };
+enum class DecoderKind : uint8_t { None, CW, FT8, FT4, RTTY, WEFAX, NAVTEX };
 
 struct DecoderFrequencyPreset {
   const char* label;
@@ -131,6 +131,11 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
   {"NMC Pt Reyes 12784.1", 12784, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
   {"VMC Australia 13918.1", 13918, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
   {"JMH Tokyo 13986.6", 13987, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+
+  // NAVTEX: USB dial frequencies from Amberwave 2.41-beta.4 Coast presets.
+  {"NAVTEX 518 kHz International", 517, USB, 4, DecoderKind::NAVTEX},
+  {"NAVTEX 490 kHz National", 489, USB, 4, DecoderKind::NAVTEX},
+  {"NAVTEX 4209.5 kHz HF", 4209, USB, 4, DecoderKind::NAVTEX},
 };
 
 // Category ranges keep the original preset order intact.
@@ -154,6 +159,7 @@ static constexpr DecoderFrequencyCategory kDecoderFrequencyCategories[] = {
   {"Signal / Data", "Signal / Datenfunk", 67, 6},
   {"CB", "CB-Funk", 73, 2},
   {"WEFAX", "WEFAX", 75, 16},
+  {"NAVTEX", "NAVTEX", 91, 3},
 };
 static constexpr uint8_t kDecoderFrequencyCategoryCount =
   sizeof(kDecoderFrequencyCategories) / sizeof(kDecoderFrequencyCategories[0]);

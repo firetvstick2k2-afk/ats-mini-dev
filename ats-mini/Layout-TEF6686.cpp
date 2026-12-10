@@ -549,7 +549,20 @@ void drawLayoutTEF6686()
     spr.drawString(targetText, rtX + 7, rtY + 2);
     spr.clearClipRect();
   }
-  // Non-FM bandplan categories are shown in the MODE field above.
+  else
+  {
+    // Use the former RDS/RT row for the current SW/MW band marker.
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel)
+    {
+      spr.setTextColor(COLOR_GREEN);
+      spr.setTextDatum(TL_DATUM);
+      spr.setClipRect(rtX + 5, rtY + 1, rtW - 10, rtH - 2);
+      spr.drawString(bandLabel, rtX + 7, rtY + 2);
+      spr.clearClipRect();
+    }
+  }
+  // Non-FM bandplan categories remain shown in the MODE field above.
 
   // 10. Menu
   if (currentCmd != CMD_NONE &&

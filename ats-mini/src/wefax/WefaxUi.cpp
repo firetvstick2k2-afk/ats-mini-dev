@@ -1,0 +1,261 @@
+#include "WefaxUi.h"
+#include "WefaxService.h"
+#include "../audio/AudioCaptureService.h"
+#include "../DecoderMenuUi.h"
+#include "../radio/DecoderFrequencyList.h"
+#include "Common.h"
+#include "Menu.h"
+#include "Utils.h"
+#include "../../MultiSpectrumCapture.h"
+#include <stdio.h>
+#include <string.h>
+
+extern bool updateBFO(int newBFO, bool wrap);
+
+namespace {
+WefaxService& service = sharedWefaxService();
+bool pageActive = false;
+bool menuOpen = false;
+bool menuEditing = false;
+bool presetMenuOpen = false;
+uint8_t menuIndex = 0;
+uint8_t presetSelection = 0;
+uint8_t presetScroll = 0;
+int viewOffset = 0;
+uint8_t restoreNetworkMode = NET_OFF;
+uint32_t lastRefresh = 0;
+constexpr uint8_t kMenuCount = 6;
+constexpr uint16_t kImageWidth = 280;
+constexpr uint16_t kImageHeight = 104;
+
+uint8_t presetCount() {
+  uint8_t count = 0;
+  for (uint8_t i = 0; i < kDecoderFrequencyPresetCount; ++i)
+    if (kDecoderFrequencyPresets[i].decoder == DecoderKind::WEFAX) ++count;
+  return count;
+}
+
+const DecoderFrequencyPreset* presetAt(uint8_t wanted) {
+  uint8_t index = 0;
+  for (uint8_t i = 0; i < kDecoderFrequencyPresetCount; ++i) {
+    if (kDecoderFrequencyPresets[i].decoder != DecoderKind::WEFAX) continue;
+    if (index++ == wanted) return &kDecoderFrequencyPresets[i];
+  }
+  return nullptr;
+}
+
+bool applyPreset(const DecoderFrequencyPreset& preset) {
+  int bestBand = -1;
+  uint16_t bestSpan = UINT16_MAX;
+  for (int i = 0; i < getTotalBands(); ++i) {
+    if (bands[i].bandType == FM_BAND_TYPE ||
+        preset.frequencyKHz < bands[i].minimumFreq ||
+        preset.frequencyKHz > bands[i].maximumFreq) continue;
+    const uint16_t span = bands[i].maximumFreq - bands[i].minimumFreq;
+    if (span < bestSpan) { bestSpan = span; bestBand = i; }
+  }
+  if (bestBand < 0) return false;
+  bands[bestBand].currentFreq = static_cast<uint16_t>(preset.frequencyKHz);
+  bands[bestBand].bandMode = preset.modulation;
+  bands[bestBand].bandwidthIdx = preset.bandwidthChoice;
+  selectBand(static_cast<uint8_t>(bestBand), false);
+  currentMode = preset.modulation;
+  currentFrequency = rx.getFrequency();
+  if (currentBFO != preset.recommendedBfoHz)
+    updateBFO(preset.recommendedBfoHz, true);
+  currentFrequency = rx.getFrequency();
+  bands[bandIdx].currentFreq = currentFrequency;
+  return currentFrequency == preset.frequencyKHz;
+}
+
+void drawImage(const WefaxStatus& status) {
+  spr.fillSprite(0x0000);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(0xFFFF);
+  spr.setFont(&lgfx::fonts::Orbitron_Light_24);
+  char frequency[24];
+  snprintf(frequency, sizeof(frequency), "%u.%03u",
+           static_cast<unsigned>(currentFrequency / 1000),
+           static_cast<unsigned>(currentFrequency % 1000));
+  const int width = spr.drawString(frequency, 8, 4);
+  spr.setFont(FONT_SMALL);
+  spr.setTextColor(DecoderMenuUi::kCyan);
+  spr.drawString("kHz", 12 + width, 16);
+  const char* state = status.state == wefax::IMAGE ? "RECEIVING IMAGE" :
+                      status.state == wefax::PHASING ? "PHASING" :
+                      status.state == wefax::START ? "START TONE" : "WAITING";
+  spr.setTextDatum(TR_DATUM);
+  spr.drawString(state, 312, 10);
+  char detail[48];
+  snprintf(detail, sizeof(detail), "ROWS %lu  OFFSET %+d Hz  SLANT %+d ppm",
+           static_cast<unsigned long>(status.totalRows),
+           static_cast<int>(status.offsetHz), static_cast<int>(status.ppm));
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(DecoderMenuUi::kMuted);
+  spr.drawString(detail, 8, 34);
+
+  spr.drawRect(19, 51, kImageWidth + 2, kImageHeight + 2, DecoderMenuUi::kBlue);
+  uint8_t row[wefax::WIDTH];
+  uint16_t pixels[kImageWidth];
+  const uint32_t available = status.totalRows - status.oldestRow;
+  const uint32_t newest = status.totalRows ? status.totalRows - 1 - static_cast<uint32_t>(viewOffset) : 0;
+  for (uint16_t y = 0; y < kImageHeight; ++y) {
+    if (available <= y + static_cast<uint32_t>(viewOffset)) break;
+    const uint32_t rowNumber = newest - (kImageHeight - 1 - y);
+    if (!service.copyRow(rowNumber, row, sizeof(row))) continue;
+    for (uint16_t x = 0; x < kImageWidth; ++x) {
+      const uint8_t grey = row[(static_cast<uint32_t>(x) * wefax::WIDTH) / kImageWidth];
+      pixels[x] = static_cast<uint16_t>(((grey >> 3) << 11) | ((grey >> 2) << 5) | (grey >> 3));
+    }
+    spr.pushImage(20, 52 + y, kImageWidth, 1, pixels);
+  }
+  spr.setFont(FONT_SMALL);
+  spr.setTextDatum(BL_DATUM);
+  spr.setTextColor(DecoderMenuUi::kMuted);
+  spr.drawString("CLICK: ACTIONS   TURN: SCROLL IMAGE   HOLD: EXIT", 160, 170);
+}
+
+void drawActionsMenu() {
+  static const char* const labels[kMenuCount] = {
+    "WEFAX FREQUENCIES", "START FROM HERE", "STOP RECEIVING",
+    "CLEAR IMAGE", "SLANT CORRECTION", "EXIT WEFAX"
+  };
+  static char ppm[16];
+  snprintf(ppm, sizeof(ppm), "%+d ppm", service.slantPpm());
+  const char* values[kMenuCount] = {nullptr, nullptr, nullptr, nullptr, ppm, nullptr};
+  DecoderMenuUi::draw("WEFAX ACTIONS", labels, values, kMenuCount, menuIndex,
+                      "TURN: SELECT", menuEditing ? "TURN: ADJUST" : "CLICK: OPEN");
+}
+
+void drawPresetMenu() {
+  const uint8_t count = presetCount();
+  const uint8_t first = DecoderMenuUi::firstVisible(presetSelection, count);
+  const uint8_t visible = count < DecoderMenuUi::kVisibleRows ? count : DecoderMenuUi::kVisibleRows;
+  static char labels[3][32];
+  const char* rows[3] = {nullptr, nullptr, nullptr};
+  for (uint8_t row = 0; row < visible; ++row) {
+    const auto* preset = presetAt(first + row);
+    if (!preset) continue;
+    snprintf(labels[row], sizeof(labels[row]), "%s", preset->label);
+    rows[row] = labels[row];
+  }
+  spr.fillSprite(0x0000);
+  DecoderMenuUi::draw("WEFAX FREQUENCIES", rows, nullptr, visible,
+                      static_cast<uint8_t>(presetSelection - first),
+                      "TURN: FREQUENCY", "CLICK: TUNE");
+  char counter[24];
+  snprintf(counter, sizeof(counter), "%u / %u",
+           static_cast<unsigned>(presetSelection + 1), static_cast<unsigned>(count));
+  spr.setFont(FONT_SMALL);
+  spr.setTextColor(DecoderMenuUi::kCyan);
+  spr.setTextDatum(TR_DATUM);
+  spr.drawString(counter, 296, 15);
+}
+}
+
+bool wefaxUiOpen() {
+  if (decoderInputBlockedByLayout()) {
+    statusShow("Please change layout first", "GPIO 11 is used by Multi-Spectrum");
+    return false;
+  }
+  restoreNetworkMode = wifiModeIdx;
+  netStop();
+  if (getWiFiStatus() != 0 || !service.enter(sharedAudioCapture())) {
+    service.exit();
+    netInit(restoreNetworkMode);
+    statusShow("WEFAX decoder start failed", "Check audio input and Wi-Fi");
+    return false;
+  }
+  currentFrequency = rx.getFrequency();
+  bands[bandIdx].currentFreq = currentFrequency;
+  pageActive = true;
+  menuOpen = false;
+  menuEditing = false;
+  presetMenuOpen = false;
+  menuIndex = 0;
+  presetSelection = presetScroll = 0;
+  viewOffset = 0;
+  lastRefresh = 0;
+  return true;
+}
+
+void wefaxUiExit() {
+  if (!pageActive) return;
+  pageActive = false;
+  service.exit();
+  currentFrequency = rx.getFrequency();
+  bands[bandIdx].currentFreq = currentFrequency;
+  menuOpen = menuEditing = presetMenuOpen = false;
+  netInit(restoreNetworkMode);
+  currentCmd = CMD_NONE;
+}
+
+void wefaxUiRotate(int16_t delta) {
+  if (!pageActive || !delta) return;
+  if (menuOpen) {
+    if (presetMenuOpen) {
+      const int count = presetCount();
+      int next = static_cast<int>(presetSelection) + (delta > 0 ? 1 : -1);
+      if (next < 0) next = count - 1;
+      if (next >= count) next = 0;
+      presetSelection = static_cast<uint8_t>(next);
+      presetScroll = DecoderMenuUi::firstVisible(presetSelection, static_cast<uint8_t>(count));
+      return;
+    }
+    if (menuEditing && menuIndex == 4) {
+      service.setSlantPpm(service.slantPpm() + (delta > 0 ? 25 : -25));
+      return;
+    }
+    int next = static_cast<int>(menuIndex) + (delta > 0 ? 1 : -1);
+    if (next < 0) next = kMenuCount - 1;
+    if (next >= kMenuCount) next = 0;
+    menuIndex = static_cast<uint8_t>(next);
+    return;
+  }
+  viewOffset += delta > 0 ? 10 : -10;
+  if (viewOffset < 0) viewOffset = 0;
+  WefaxStatus status;
+  service.getStatus(status);
+  const int maxOffset = static_cast<int>(status.totalRows > kImageHeight
+    ? status.totalRows - kImageHeight : 0);
+  if (viewOffset > maxOffset) viewOffset = maxOffset;
+}
+
+void wefaxUiClick() {
+  if (!pageActive) return;
+  if (!menuOpen) { menuOpen = true; menuIndex = 0; return; }
+  if (presetMenuOpen) {
+    const auto* preset = presetAt(presetSelection);
+    if (preset && applyPreset(*preset)) {
+      service.clear();
+      viewOffset = 0;
+      presetMenuOpen = false;
+      menuOpen = false;
+    } else statusShow("WEFAX preset failed", "No matching receiver band");
+    return;
+  }
+  if (menuEditing) { menuEditing = false; return; }
+  switch (menuIndex) {
+    case 0: presetMenuOpen = true; presetSelection = presetScroll = 0; break;
+    case 1: service.start(); menuOpen = false; break;
+    case 2: service.stop(); menuOpen = false; break;
+    case 3: service.clear(); viewOffset = 0; menuOpen = false; break;
+    case 4: menuEditing = true; break;
+    case 5: wefaxUiExit(); break;
+  }
+}
+
+bool wefaxUiTick(uint32_t now) {
+  if (!pageActive || static_cast<uint32_t>(now - lastRefresh) < 150) return false;
+  lastRefresh = now;
+  return true;
+}
+
+void drawWefaxDecoderPage() {
+  if (!pageActive) return;
+  if (presetMenuOpen) { drawPresetMenu(); return; }
+  if (menuOpen) { drawActionsMenu(); return; }
+  WefaxStatus status;
+  service.getStatus(status);
+  drawImage(status);
+}

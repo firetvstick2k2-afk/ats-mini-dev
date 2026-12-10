@@ -48,10 +48,12 @@ private:
 
   SemaphoreHandle_t decoderMutex_ = nullptr;
   SemaphoreHandle_t rowMutex_ = nullptr;
+  SemaphoreHandle_t workerStopped_ = nullptr;
   TaskHandle_t task_ = nullptr;
   wefax::Decoder* decoder_ = nullptr;
   uint8_t* rowBuffer_ = nullptr;
   std::atomic<bool> active_{false};
+  std::atomic<bool> stopRequested_{false};
   std::atomic<int> slantPpm_{0};
   std::atomic<uint8_t> commands_{0};
   bool initialized_ = false;

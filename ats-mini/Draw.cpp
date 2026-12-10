@@ -8,6 +8,7 @@
 #include "src/ftx/FtxUi.h"
 #include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
+#include "src/wefax/WefaxUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxUi.h"
 #include "src/radio/BandOpeningService.h"
@@ -22,7 +23,7 @@
 // selected radio layout remains visible behind the centered overlay.
 static bool quickMenuActive = false;
 static uint8_t quickMenuSelection = 0;
-static const char *quickMenuLabels[] = {"Decoder", "Volume", "Band", "Modulation", "Keypad", "Settings"};
+static const char *quickMenuLabels[] = {"Decoder", "Volume", "Band", "Modulation", "Keypad", "Settings", "WEFAX"};
 static constexpr uint8_t QUICK_MENU_ITEMS = sizeof(quickMenuLabels) / sizeof(quickMenuLabels[0]);
 
 void quickMenuOpen() { quickMenuActive = true; quickMenuSelection = 0; }
@@ -44,6 +45,7 @@ void quickMenuSelect()
     case 3: currentCmd = CMD_MODE; break;
     case 4: currentCmd = CMD_FREQ_KEYPAD; freqKeypadReset(); break;
     case 5: currentCmd = CMD_SETTINGS; break;
+    case 6: if(wefaxUiOpen()) currentCmd = CMD_WEFAX_DECODER; break;
   }
 }
 
@@ -934,6 +936,13 @@ void drawScreen()
   if(currentCmd == CMD_RTTY_DECODER)
   {
     drawRttyDecoderPage();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  if(currentCmd == CMD_WEFAX_DECODER)
+  {
+    drawWefaxDecoderPage();
     spr.pushSprite(0, 0);
     return;
   }

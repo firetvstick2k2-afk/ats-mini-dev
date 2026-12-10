@@ -17,6 +17,7 @@
 #include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/navtex/NavtexUi.h"
+#include "src/radio/EibiOnAirUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"
 #include "src/radio/FmDxUi.h"
@@ -156,7 +157,7 @@ static const char *decoderCategoryLabels[] = {
 };
 static uint8_t decoderCategoryIndex = 0;
 static uint8_t decoderMenuIdx = 0;
-static const char *decoderMenu[] = { "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY", "FT8 ORIGINAL", "FT8 WATERFALL", "NAVTEX" };
+static const char *decoderMenu[] = { "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY", "FT8 ORIGINAL", "FT8 WATERFALL", "NAVTEX" , "EiBi IN ONDA" };
 static uint8_t decoderPresetIndex = 0;
 static bool decoderPresetView = false;
 static bool decoderPreviewSpeakerWasEnabled = true;
@@ -1033,6 +1034,7 @@ static void clickDecoderMenu(int idx)
     case 4: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Original)) currentCmd = CMD_FTX_DECODER; break;
     case 5: if(amberwaveFtxUiOpen()) currentCmd = CMD_AMBERWAVE_FTX; break;
     case 6: if(navtexUiOpen()) currentCmd = CMD_NAVTEX_DECODER; break;
+    case 7: if(eibiOnAirUiOpen()) currentCmd = CMD_EIBI_ON_AIR; break;
     default: currentCmd = CMD_PROGRAMMES; break;
   }
 }

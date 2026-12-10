@@ -129,11 +129,13 @@ void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int ro
   const int hzRight=x+w-48;
   spr.setFont(FONT_SMALL);spr.setTextColor(kCyan,kBg);spr.setTextDatum(TL_DATUM);
   spr.drawString("LAND",x,y);
-  spr.setTextDatum(MC_DATUM);spr.drawString("DECODED",decodedX+65,y);
+  spr.setTextDatum(TC_DATUM);spr.drawString("DECODED",decodedX+65,y);
   spr.setTextDatum(TR_DATUM);spr.drawString("Hz",hzRight,y);spr.drawString("KM",x+w,y);
+  // A single divider separates the column headings from decoded stations.
+  spr.drawFastHLine(x,y+12,w,kGrid);
   size_t n=s.messageCount<static_cast<size_t>(rows)?s.messageCount:static_cast<size_t>(rows);
   for(size_t i=0;i<n;++i){
-    const auto&m=s.messages[s.messageCount-n+i];int yy=y+13+static_cast<int>(i)*rh;
+    const auto&m=s.messages[s.messageCount-n+i];int yy=y+18+static_cast<int>(i)*rh;
     char call[16]={},country[4]={},dist[16]="---",hz[12]={};
     findCall(m.text,call,sizeof(call));if(call[0])strncpy(country,amberwaveCountryForCall(call),sizeof(country)-1);
     if(have)resolveDistance(m,qlat,qlon,dist,sizeof(dist));
@@ -145,7 +147,7 @@ void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int ro
     spr.setTextDatum(TR_DATUM);spr.setFont(FONT_DEFAULT);spr.setTextColor(kCyan,kBg);
     spr.drawString(hz,hzRight,yy+3);spr.drawString(dist,x+w,yy+3);
   }
-  if(!n){spr.setTextDatum(TL_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("Waiting for decoded stations...",x,y+16);}
+  if(!n){spr.setTextDatum(TL_DATUM);spr.setTextColor(kMuted,kBg);spr.drawString("Waiting for decoded stations...",x,y+22);}
 }
 void drawMap(const AmberwaveFtxPresentation::Snapshot&s){
   const int y0=38,h=119;double qlat=0,qlon=0;bool have=toLatLon(s.qthLocator,qlat,qlon);

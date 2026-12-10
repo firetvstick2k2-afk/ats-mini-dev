@@ -2,10 +2,8 @@
 
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>
-#include <freertos/queue.h>
 #include <freertos/semphr.h>
 #include <atomic>
-#include "../audio/AudioCaptureService.h"
 #include "WefaxDecoder.h"
 
 struct WefaxStatus {
@@ -23,8 +21,10 @@ struct WefaxStatus {
 class WefaxService {
 public:
   static constexpr uint16_t kRowsKept = 1200;
+  static constexpr uint8_t kAudioPin = 11;
+  static constexpr uint32_t kSampleRate = 6000;
 
-  bool enter(AudioCaptureService& capture);
+  bool enter();
   void exit();
   bool active() const { return active_.load(); }
   void start();
@@ -37,22 +37,16 @@ public:
   bool copyLatestRows(uint8_t* out, uint16_t maxRows, uint16_t& rows);
 
 private:
-  struct AudioChunk {
-    int16_t samples[AudioCaptureService::kBlockSamples];
-    uint8_t count = 0;
-  };
-  static void onAudio(void* context, const int16_t* samples, size_t count, int64_t utcStartMicros);
   static void taskEntry(void* context);
   static void onStart(void* context);
   static void onRow(void* context, const uint8_t* grey);
   static void onEnd(void* context, int drop);
-  void workerTask();
+  void captureTask();
   bool allocate();
-  void processAudio(const int16_t* samples, size_t count);
+  void processSamples(const int16_t* samples, size_t count);
   void publish();
 
-  AudioCaptureService* capture_ = nullptr;
-  QueueHandle_t queue_ = nullptr;
+  SemaphoreHandle_t decoderMutex_ = nullptr;
   SemaphoreHandle_t rowMutex_ = nullptr;
   TaskHandle_t task_ = nullptr;
   wefax::Decoder* decoder_ = nullptr;
@@ -61,9 +55,6 @@ private:
   std::atomic<int> slantPpm_{0};
   std::atomic<uint8_t> commands_{0};
   bool initialized_ = false;
-  int16_t previousSample_ = 0;
-  bool havePrevious_ = false;
-  int64_t nextOutputThirds_ = 0;
   uint32_t totalRows_ = 0;
   uint32_t oldestRow_ = 0;
   WefaxStatus status_{};

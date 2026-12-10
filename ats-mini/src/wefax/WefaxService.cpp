@@ -29,11 +29,21 @@ bool WefaxService::allocate() {
 
   decoderMutex_ = xSemaphoreCreateMutex();
   rowMutex_ = xSemaphoreCreateMutex();
+  workerStopped_ = xSemaphoreCreateBinary();
   decoder_ = static_cast<wefax::Decoder*>(
     heap_caps_malloc(sizeof(wefax::Decoder), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
   rowBuffer_ = static_cast<uint8_t*>(heap_caps_malloc(
     static_cast<size_t>(kRowsKept) * wefax::WIDTH, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
-  if (!decoderMutex_ || !rowMutex_ || !decoder_ || !rowBuffer_) return false;
+  if (!decoderMutex_ || !rowMutex_ || !workerStopped_ || !decoder_ || !rowBuffer_) {
+    if (decoder_) heap_caps_free(decoder_);
+    if (rowBuffer_) heap_caps_free(rowBuffer_);
+    if (decoderMutex_) vSemaphoreDelete(decoderMutex_);
+    if (rowMutex_) vSemaphoreDelete(rowMutex_);
+    if (workerStopped_) vSemaphoreDelete(workerStopped_);
+    decoder_ = nullptr; rowBuffer_ = nullptr;
+    decoderMutex_ = rowMutex_ = workerStopped_ = nullptr;
+    return false;
+  }
 
   decoder_ = new (decoder_) wefax::Decoder();
   decoder_->begin();
@@ -41,8 +51,17 @@ bool WefaxService::allocate() {
   decoder_->onStart = onStart;
   decoder_->onRow = onRow;
   decoder_->onEnd = onEnd;
+  stopRequested_.store(false);
   if (xTaskCreatePinnedToCore(taskEntry, "wefax-6k-capture", kTaskStackBytes,
-                              this, 3, &task_, 0) != pdPASS) return false;
+                              this, 3, &task_, 0) != pdPASS) {
+    heap_caps_free(decoder_); decoder_ = nullptr;
+    heap_caps_free(rowBuffer_); rowBuffer_ = nullptr;
+    vSemaphoreDelete(decoderMutex_); decoderMutex_ = nullptr;
+    vSemaphoreDelete(rowMutex_); rowMutex_ = nullptr;
+    vSemaphoreDelete(workerStopped_); workerStopped_ = nullptr;
+    task_ = nullptr;
+    return false;
+  }
   initialized_ = true;
   return true;
 }
@@ -69,10 +88,27 @@ bool WefaxService::enter() {
 
 void WefaxService::exit() {
   active_.store(false);
+  if (!initialized_ && !task_) return;
+  stopRequested_.store(true);
+  if (task_ && workerStopped_) {
+    if (xSemaphoreTake(workerStopped_, portMAX_DELAY) == pdTRUE)
+      task_ = nullptr;
+  }
   if (decoderMutex_) {
     xSemaphoreTake(decoderMutex_, portMAX_DELAY);
+    if (decoder_) decoder_->stopNow();
     xSemaphoreGive(decoderMutex_);
   }
+  if (decoder_) { heap_caps_free(decoder_); decoder_ = nullptr; }
+  if (rowBuffer_) { heap_caps_free(rowBuffer_); rowBuffer_ = nullptr; }
+  if (decoderMutex_) { vSemaphoreDelete(decoderMutex_); decoderMutex_ = nullptr; }
+  if (rowMutex_) { vSemaphoreDelete(rowMutex_); rowMutex_ = nullptr; }
+  if (workerStopped_) { vSemaphoreDelete(workerStopped_); workerStopped_ = nullptr; }
+  commands_.store(0);
+  totalRows_ = oldestRow_ = 0;
+  status_ = WefaxStatus{};
+  initialized_ = false;
+  stopRequested_.store(false);
 }
 
 void WefaxService::taskEntry(void* context) {
@@ -87,6 +123,11 @@ void WefaxService::captureTask() {
 
   pinMode(kAudioPin, INPUT);
   for (;;) {
+    if (stopRequested_.load()) {
+      if (workerStopped_) xSemaphoreGive(workerStopped_);
+      vTaskDelete(nullptr);
+      return;
+    }
     if (!active_.load()) {
       count = 0;
       base = next = 0;

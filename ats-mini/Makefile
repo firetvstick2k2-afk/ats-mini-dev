@@ -41,7 +41,7 @@ HEADERS = \
 	Common.h Themes.h Menu.h Memories.h Storage.h Display.h Rotary.h \
 	Phys1cs.h Phys1csGraphics.h Phys1csFontData.h RfMonitor.h MorseRemote.h \
 	AudioDisplayControl.h MultiSpectrumCapture.h \
-	Utils.h Button.h EIBI.h Remote.h BleMode.h TcpMode.h BlePeripheral.h \
+	Utils.h Button.h EIBI.h EibiTime.h Remote.h BleMode.h TcpMode.h BlePeripheral.h \
 	BleUartPeripheral.h BleCentral.h BleHidCentral.h \
 	SI4735-fixed.h patch_init.h PatchParser.h Patches.h Splash.h Ota.h \
 	$(wildcard Page*.h) \

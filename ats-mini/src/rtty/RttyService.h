@@ -38,8 +38,10 @@ private:
   DecoderSpectrum spectrum_;
   rtty::Decoder decoder_;
   SemaphoreHandle_t decoderMutex_=nullptr;
+  SemaphoreHandle_t workerStopped_=nullptr;
   TaskHandle_t captureTask_=nullptr;
   volatile bool active_=false;
+  volatile bool stopRequested_=false;
   bool initialized_=false;
   float baud_=45.45f;
   uint8_t polarity_=0;

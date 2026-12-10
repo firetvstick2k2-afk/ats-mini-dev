@@ -385,7 +385,7 @@ static bool eibiParseLine(const char *line, StationSchedule &entry)
     if(*p == ';') { field[fields++] = p + 1; }
     ++p;
   }
-  if(fields < 6) return(false);
+  if(fields < 5) return(false);
 
   memset(&entry, 0, sizeof(entry));
   entry.start_h = entry.end_h = -1;

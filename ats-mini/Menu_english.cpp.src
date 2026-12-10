@@ -2536,3 +2536,36 @@ void drawRadioMenuPopup(uint16_t cmd)
   spr.setFont(FONT_DEFAULT);
   drawXXLTextRight("CLICK: OK",308,151,cyan,FONT_DEFAULT);
 }
+
+
+const char *eibiOnAirUiText(uint8_t id)
+{
+  static const char *const labels[] = {
+    "TUNE STATION",
+    "BAND FILTER",
+    "LANGUAGE FILTER",
+    "REFRESH LIST",
+    "BACK",
+    "EXIT",
+    "EiBi  ON AIR",
+    "BAND",
+    "LANGUAGE",
+    "ALL",
+    "EiBi schedule missing",
+    "Load the latest EiBi schedule first",
+    "UTC TIME UNAVAILABLE",
+    "SYNCHRONIZE CLOCK FIRST",
+    "NO STATIONS ON AIR",
+    "CHANGE FILTER OR TIME",
+    "TUNING FAILED",
+    "NO COMPATIBLE AM BAND",
+    "TURN: STATIONS",
+    "CLICK: ACTIONS",
+    "HOLD: EXIT",
+    "EiBi ACTIONS",
+    "TURN: SELECT",
+    "CLICK: OPEN",
+    "ON-AIR STATION"
+  };
+  return id < sizeof(labels) / sizeof(labels[0]) ? labels[id] : "";
+}

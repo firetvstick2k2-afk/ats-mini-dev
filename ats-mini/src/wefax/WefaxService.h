@@ -23,7 +23,6 @@ struct WefaxStatus {
 class WefaxService {
 public:
   static constexpr uint16_t kRowsKept = 1200;
-  static constexpr uint8_t kWidth = wefax::WIDTH;
 
   bool enter(AudioCaptureService& capture);
   void exit();

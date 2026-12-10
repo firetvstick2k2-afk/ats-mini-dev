@@ -51,6 +51,16 @@ void drawLayoutDefault()
     drawLongStationName(stationName + 1, MENU_OFFSET_X + 1 + 76 + MENU_DELTA_X + 2, RDS_OFFSET_Y - 4);
   else if(*stationName)
     drawStationName(stationName, RDS_OFFSET_X, RDS_OFFSET_Y - 4);
+  else if(getCurrentBand()->bandType != FM_BAND_TYPE)
+  {
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel)
+    {
+      spr.setTextDatum(TC_DATUM);
+      spr.setTextColor(TH.rds_text);
+      spr.drawString(bandLabel, RDS_OFFSET_X, RDS_OFFSET_Y - 4, FONT_SMALL);
+    }
+  }
 
   // Draw left-side menu/info bar
   drawSideBar(currentCmd, MENU_OFFSET_X, MENU_OFFSET_Y, MENU_DELTA_X);

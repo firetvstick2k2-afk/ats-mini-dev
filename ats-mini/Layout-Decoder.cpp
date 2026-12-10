@@ -85,6 +85,16 @@ void drawLayoutDecoder()
   {
     drawStationName(stationName, 145, 90);
   }
+  else if(getCurrentBand()->bandType != FM_BAND_TYPE)
+  {
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel)
+    {
+      spr.setTextDatum(TC_DATUM);
+      spr.setTextColor(0x07E0);
+      spr.drawString(bandLabel, 145, 90, FONT_SMALL);
+    }
+  }
 
   // Menü / Sidebar bei Tastendruck
   if(currentCmd != CMD_NONE &&

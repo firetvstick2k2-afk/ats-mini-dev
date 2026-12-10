@@ -44,9 +44,17 @@ bool MultiSpectrumCapture::begin()
   initializeAnalyzer();
   if(!initialized_)
   {
+    workerStopped_ = xSemaphoreCreateBinary();
+    if(!workerStopped_) return false;
+    stopRequested_ = false;
     if(xTaskCreatePinnedToCore(taskEntry, "multi-spectrum", kTaskStack,
                                this, kTaskPriority, &task_, 1) != pdPASS)
+    {
+      vSemaphoreDelete(workerStopped_);
+      workerStopped_ = nullptr;
+      task_ = nullptr;
       return false;
+    }
     initialized_ = true;
   }
 
@@ -68,6 +76,14 @@ void MultiSpectrumCapture::end()
   portENTER_CRITICAL(&mux_);
   active_ = false;
   portEXIT_CRITICAL(&mux_);
+  if(!initialized_ && !task_) return;
+  stopRequested_ = true;
+  if(task_ && workerStopped_ &&
+     xSemaphoreTake(workerStopped_, portMAX_DELAY) == pdTRUE)
+    task_ = nullptr;
+  if(workerStopped_) { vSemaphoreDelete(workerStopped_); workerStopped_ = nullptr; }
+  initialized_ = false;
+  stopRequested_ = false;
 }
 
 void MultiSpectrumCapture::taskEntry(void* arg)
@@ -82,6 +98,12 @@ void MultiSpectrumCapture::captureTask()
 
   for(;;)
   {
+    if(stopRequested_)
+    {
+      if(workerStopped_) xSemaphoreGive(workerStopped_);
+      vTaskDelete(nullptr);
+      return;
+    }
     if(!active_)
     {
       sampleIndex = 0;

@@ -272,7 +272,7 @@ bool rttyUiOpen(float initialBaud) {
   lastRefresh=0;
   baudIndex=0;
   float bestDifference=fabsf(baudChoices[0]-initialBaud);
-  for(uint8_t i=1;i<3;++i) {
+  for(uint8_t i=1;i<2;++i) {
     const float difference=fabsf(baudChoices[i]-initialBaud);
     if(difference<bestDifference) { bestDifference=difference; baudIndex=i; }
   }

@@ -45,8 +45,8 @@ public:
 
   bool locked() const { return lockHold > 0; }      // A tone pair stands out of the noise
   float lowHz() const { return low; }
-  float markHz() const { return reverse ? low : low + SHIFT_HZ; }
-  float spaceHz() const { return reverse ? low + SHIFT_HZ : low; }
+  float markHz() const { return reverse ? low : low + shift; }
+  float spaceHz() const { return reverse ? low + shift : low; }
 
 private:
   static const int FFT = 512;

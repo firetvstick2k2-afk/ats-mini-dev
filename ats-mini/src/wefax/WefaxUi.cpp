@@ -175,7 +175,7 @@ bool wefaxUiOpen() {
   menuEditing = false;
   presetMenuOpen = false;
   menuIndex = 0;
-  presetSelection = presetScroll = 0;
+  presetSelection = 0;
   viewOffset = 0;
   lastRefresh = 0;
   return true;
@@ -238,7 +238,7 @@ void wefaxUiClick() {
   }
   if (menuEditing) { menuEditing = false; return; }
   switch (menuIndex) {
-    case 0: presetMenuOpen = true; presetSelection = presetScroll = 0; break;
+    case 0: presetMenuOpen = true; presetSelection = 0; break;
     case 1: service.start(); menuOpen = false; break;
     case 2: service.stop(); menuOpen = false; break;
     case 3: service.clear(); viewOffset = 0; menuOpen = false; break;

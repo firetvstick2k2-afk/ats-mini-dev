@@ -68,6 +68,7 @@
 #define CMD_RF_MONITOR 0x4E00 // RF-Monitor visualization
 #define CMD_MORSE_REMOTE 0x4F00 // Browser-based CW Trainer paddle remote
 #define CMD_AMBERWAVE_FTX 0x5000 // Isolated Amberwave FT8 four-view screen
+#define CMD_WEFAX_DECODER 0x5100 // Amberwave WEFAX image receiver
 
 
 

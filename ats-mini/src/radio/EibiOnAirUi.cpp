@@ -26,23 +26,8 @@ void refreshList() {
   if(resultCount) eibiOnAirRead(selected,utcDay,utcMinute,currentEntry,bandMin,bandMax,nullptr);
 }
 bool tuneStation(const StationSchedule &entry) {
-  int best=-1; uint32_t width=UINT32_MAX;
-  for(int i=0;i<getTotalBands();++i) {
-    const Band &candidate=bands[i];
-    if(candidate.bandType==FM_BAND_TYPE || entry.freq<candidate.minimumFreq || entry.freq>candidate.maximumFreq) continue;
-    const uint32_t span=candidate.maximumFreq-candidate.minimumFreq;
-    if(span<width) { width=span; best=i; }
-  }
-  if(best<0) return false;
-  Band &target=bands[best];
-  target.bandMode=AM;
-  target.currentFreq=entry.freq;
-  target.bandwidthIdx=defaultBwIdx[AM];
-  target.currentStepIdx=defaultStepIdx[AM];
-  selectBand(static_cast<uint8_t>(best),false);
-  clearStationInfo();
-  identifyFrequency(currentFrequency+currentBFO/1000);
-  return true;
+  return tuneEiBiFrequency(entry.freq);
+
 }
 }
 

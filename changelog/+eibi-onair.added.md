@@ -1,0 +1,1 @@
+EiBi schedule storage now reads the seasonal CSV format and preserves weekday, ITU country, and language metadata for the planned On Air browser. The previous binary schedule file is not interpreted as the new record format.

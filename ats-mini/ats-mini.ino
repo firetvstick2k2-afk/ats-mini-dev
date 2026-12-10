@@ -28,6 +28,7 @@
 #include "src/ftx/FtxUi.h"
 #include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
+#include "src/wefax/WefaxUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"
 #include "src/radio/FmDxUi.h"
@@ -961,6 +962,14 @@ void loop()
     encCount = encCountAccel = 0;
   }
 
+  if(currentCmd == CMD_WEFAX_DECODER && encCount)
+  {
+    wefaxUiRotate(encCount);
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime;
+    encCount = encCountAccel = 0;
+  }
+
   if(currentCmd == CMD_RTTY_DECODER && encCount)
   {
     rttyUiRotate(encCount);
@@ -1111,6 +1120,13 @@ void loop()
       needRedraw = true;
       elapsedSleep = elapsedCommand = currentTime = millis();
     }
+    else if(pb1st.isLongPressed && currentCmd == CMD_WEFAX_DECODER && !decoderMenuLongPressHandled)
+    {
+      decoderMenuLongPressHandled = true;
+      wefaxUiExit();
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+    }
     else if(pb1st.isLongPressed && currentCmd == CMD_DECODER_FREQUENCIES && !decoderMenuLongPressHandled)
     {
       decoderMenuLongPressHandled = true;
@@ -1179,6 +1195,13 @@ void loop()
     else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_RTTY_DECODER)
     {
       rttyUiClick();
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+    }
+    else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_WEFAX_DECODER)
+    {
+      wefaxUiClick();
       needRedraw = true;
       elapsedSleep = elapsedCommand = currentTime = millis();
       pb1st.wasClicked = pb1st.wasShortPressed = false;
@@ -1305,6 +1328,8 @@ void loop()
     needRedraw = true;
   if(currentCmd == CMD_RTTY_DECODER && rttyUiTick(currentTime))
     needRedraw = true;
+  if(currentCmd == CMD_WEFAX_DECODER && wefaxUiTick(currentTime))
+    needRedraw = true;
   if(currentCmd == CMD_CW_DECODER && cwUiTick(currentTime))
     needRedraw = true;
 
@@ -1313,7 +1338,7 @@ void loop()
 
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_WEFAX_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
     {
       currentCmd = CMD_NONE;
       needRedraw = true;

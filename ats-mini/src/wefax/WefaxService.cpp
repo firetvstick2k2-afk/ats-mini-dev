@@ -2,6 +2,7 @@
 
 #include <Preferences.h>
 #include <esp_heap_caps.h>
+#include <esp_timer.h>
 #include <math.h>
 #include <new>
 #include <string.h>
@@ -10,7 +11,7 @@ namespace {
 constexpr uint8_t kCommandStart = 1;
 constexpr uint8_t kCommandStop = 2;
 constexpr uint8_t kCommandClear = 4;
-constexpr UBaseType_t kQueueDepth = 48;
+constexpr size_t kAudioBlock = 30; // 5 ms at 6 kHz
 constexpr uint32_t kTaskStackBytes = 8192;
 }
 
@@ -25,12 +26,14 @@ bool WefaxService::allocate() {
     }
     preferencesLoaded = true;
   }
-  queue_ = xQueueCreate(kQueueDepth, sizeof(AudioChunk));
+
+  decoderMutex_ = xSemaphoreCreateMutex();
   rowMutex_ = xSemaphoreCreateMutex();
-  decoder_ = static_cast<wefax::Decoder*>(heap_caps_malloc(sizeof(wefax::Decoder), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  decoder_ = static_cast<wefax::Decoder*>(
+    heap_caps_malloc(sizeof(wefax::Decoder), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
   rowBuffer_ = static_cast<uint8_t*>(heap_caps_malloc(
     static_cast<size_t>(kRowsKept) * wefax::WIDTH, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
-  if (!queue_ || !rowMutex_ || !decoder_ || !rowBuffer_) return false;
+  if (!decoderMutex_ || !rowMutex_ || !decoder_ || !rowBuffer_) return false;
 
   decoder_ = new (decoder_) wefax::Decoder();
   decoder_->begin();
@@ -38,32 +41,27 @@ bool WefaxService::allocate() {
   decoder_->onStart = onStart;
   decoder_->onRow = onRow;
   decoder_->onEnd = onEnd;
-  if (xTaskCreatePinnedToCore(taskEntry, "wefax-decoder", kTaskStackBytes,
-                              this, 1, &task_, 0) != pdPASS) return false;
+  if (xTaskCreatePinnedToCore(taskEntry, "wefax-6k-capture", kTaskStackBytes,
+                              this, 3, &task_, 0) != pdPASS) return false;
   initialized_ = true;
   return true;
 }
 
-bool WefaxService::enter(AudioCaptureService& capture) {
+bool WefaxService::enter() {
 #if defined(LILYGO_SI473X)
-  (void)capture;
-  return false;
+  return false; // GPIO11 is SPI MOSI on this hardware profile.
 #else
   exit();
-  if (!allocate() || !capture.begin()) return false;
-  capture_ = &capture;
-  xQueueReset(queue_);
-  previousSample_ = 0;
-  havePrevious_ = false;
-  nextOutputThirds_ = 0;
-  totalRows_ = oldestRow_ = 0;
-  commands_.store(kCommandClear);
+  if (!allocate()) return false;
+  xSemaphoreTake(decoderMutex_, portMAX_DELAY);
   decoder_->reset();
   decoder_->setSlantPpm(static_cast<float>(slantPpm_.load()));
-  if (!capture_->subscribe(this, onAudio)) {
-    capture_ = nullptr;
-    return false;
-  }
+  xSemaphoreTake(rowMutex_, portMAX_DELAY);
+  totalRows_ = oldestRow_ = 0;
+  status_ = WefaxStatus{};
+  xSemaphoreGive(rowMutex_);
+  commands_.store(0);
+  xSemaphoreGive(decoderMutex_);
   active_.store(true);
   return true;
 #endif
@@ -71,78 +69,79 @@ bool WefaxService::enter(AudioCaptureService& capture) {
 
 void WefaxService::exit() {
   active_.store(false);
-  if (capture_) capture_->unsubscribe(this);
-  capture_ = nullptr;
-  if (queue_) xQueueReset(queue_);
-}
-
-void WefaxService::onAudio(void* context, const int16_t* samples, size_t count, int64_t) {
-  auto* self = static_cast<WefaxService*>(context);
-  if (!self || !self->active_.load() || !self->queue_ || !samples ||
-      count == 0 || count > AudioCaptureService::kBlockSamples) return;
-  AudioChunk chunk{};
-  memcpy(chunk.samples, samples, count * sizeof(int16_t));
-  chunk.count = static_cast<uint8_t>(count);
-  // A full queue is a real-time overrun. Drop this block rather than blocking the sampler.
-  xQueueSend(self->queue_, &chunk, 0);
+  if (decoderMutex_) {
+    xSemaphoreTake(decoderMutex_, portMAX_DELAY);
+    xSemaphoreGive(decoderMutex_);
+  }
 }
 
 void WefaxService::taskEntry(void* context) {
-  static_cast<WefaxService*>(context)->workerTask();
+  static_cast<WefaxService*>(context)->captureTask();
 }
 
-void WefaxService::workerTask() {
-  AudioChunk chunk{};
+void WefaxService::captureTask() {
+  int16_t samples[kAudioBlock];
+  size_t count = 0;
+  int64_t base = 0, next = 0;
+  uint64_t index = 0;
+
+  pinMode(kAudioPin, INPUT);
   for (;;) {
-    if (xQueueReceive(queue_, &chunk, portMAX_DELAY) != pdTRUE) continue;
-    if (!active_.load()) continue;
-    const uint8_t commands = commands_.exchange(0);
-    if (commands & kCommandStop) decoder_->stopNow();
-    if (commands & kCommandClear) {
-      decoder_->stopNow();
-      decoder_->reset();
-      if (rowMutex_) {
-        xSemaphoreTake(rowMutex_, portMAX_DELAY);
-        totalRows_ = oldestRow_ = 0;
-        xSemaphoreGive(rowMutex_);
-      }
-    }
-    if (commands & kCommandStart) decoder_->startNow();
-    decoder_->setSlantPpm(static_cast<float>(slantPpm_.load()));
-    processAudio(chunk.samples, chunk.count);
-    publish();
-  }
-}
-
-void WefaxService::processAudio(const int16_t* samples, size_t count) {
-  // Amberwave's decoder is deliberately kept at its native 6 kHz rate.
-  // ATS Mini's shared sampler is 4 kHz; interpolate by the exact 3:2 ratio.
-  int16_t output[40];
-  size_t produced = 0;
-  for (size_t i = 0; i < count; ++i) {
-    const int16_t current = samples[i];
-    const int64_t currentThirds = static_cast<int64_t>(i) * 3;
-    if (!havePrevious_) {
-      previousSample_ = current;
-      havePrevious_ = true;
-      if (nextOutputThirds_ == 0) {
-        output[produced++] = current;
-        nextOutputThirds_ += 2;
-      }
+    if (!active_.load()) {
+      count = 0;
+      base = next = 0;
+      index = 0;
+      vTaskDelay(pdMS_TO_TICKS(20));
       continue;
     }
-    while (nextOutputThirds_ <= currentThirds && produced < sizeof(output) / sizeof(output[0])) {
-      const int64_t previousThirds = currentThirds - 3;
-      const float fraction = static_cast<float>(nextOutputThirds - previousThirds) / 3.0f;
-      const float value = previousSample_ + (current - previousSample_) * fraction;
-      output[produced++] = static_cast<int16_t>(lroundf(value));
-      nextOutputThirds_ += 2;
+    if (!base) {
+      base = next = esp_timer_get_time();
+      index = 0;
     }
-    previousSample_ = current;
+    while (esp_timer_get_time() < next) taskYIELD();
+    ++index;
+    next = base + static_cast<int64_t>(index * 1000000ULL / kSampleRate);
+    int value = analogRead(kAudioPin);
+    if (value < 0) value = 2048;
+    samples[count++] = static_cast<int16_t>(value);
+
+    if (count == kAudioBlock) {
+      processSamples(samples, count);
+      count = 0;
+    }
+    if (index % (kSampleRate / 2) == 0) {
+      vTaskDelay(1);
+      base = next = esp_timer_get_time();
+      index = 0;
+    }
+    if (esp_timer_get_time() - next > 10000) {
+      base = next = esp_timer_get_time();
+      index = 0;
+    }
   }
-  // Rebase the output phase at the next block while preserving the 2/3-sample cadence.
-  nextOutputThirds_ -= static_cast<int64_t>(count) * 3;
-  if (produced) decoder_->process(output, produced);
+}
+
+void WefaxService::processSamples(const int16_t* samples, size_t count) {
+  if (!active_.load() || !samples || !decoderMutex_) return;
+  xSemaphoreTake(decoderMutex_, portMAX_DELAY);
+  if (!active_.load()) {
+    xSemaphoreGive(decoderMutex_);
+    return;
+  }
+  const uint8_t commands = commands_.exchange(0);
+  if (commands & kCommandStop) decoder_->stopNow();
+  if (commands & kCommandClear) {
+    decoder_->stopNow();
+    decoder_->reset();
+    xSemaphoreTake(rowMutex_, portMAX_DELAY);
+    totalRows_ = oldestRow_ = 0;
+    xSemaphoreGive(rowMutex_);
+  }
+  if (commands & kCommandStart) decoder_->startNow();
+  decoder_->setSlantPpm(static_cast<float>(slantPpm_.load()));
+  decoder_->process(samples, count);
+  publish();
+  xSemaphoreGive(decoderMutex_);
 }
 
 void WefaxService::onStart(void* context) {
@@ -167,7 +166,6 @@ void WefaxService::onRow(void* context, const uint8_t* grey) {
 void WefaxService::onEnd(void*, int) {}
 
 void WefaxService::publish() {
-  if (!rowMutex_) return;
   xSemaphoreTake(rowMutex_, portMAX_DELAY);
   status_.active = active_.load();
   status_.state = static_cast<uint8_t>(decoder_->state());

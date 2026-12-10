@@ -11,8 +11,8 @@
 namespace {
 struct BandFilter { const char *label; uint16_t min; uint16_t max; };
 static const BandFilter bandFilters[] = {
-  {"ALLE", 0, 65535},
-  {"LW/MW", 0, 3000},
+  {"ALLE", 150, 65535},
+  {"LW/MW", 150, 3000},
   {"90-60M", 3000, 5100},
   {"49-31M", 5100, 10000},
   {"25-19M", 10000, 16000},
@@ -133,7 +133,7 @@ void drawEibiOnAirPage() {
   char filters[48];
   snprintf(filters,sizeof(filters),"%s: %s  %s: %s",eibiOnAirUiText(EIBI_UI_BAND_LABEL),bandFilters[bandFilterIndex].label,
     eibiOnAirUiText(EIBI_UI_LANGUAGE_LABEL),languageFilter[0]?languageFilter:eibiOnAirUiText(EIBI_UI_ALL));
-  spr.setTextDatum(TL_DATUM); spr.setTextColor(0x7BEF);
+  spr.setTextDatum(TL_DATUM); spr.setTextColor(0xFFFF);
   spr.drawString(filters,9,27);
   if(!eibiAvailable()) {
     spr.setTextDatum(MC_DATUM); spr.drawString(eibiOnAirUiText(EIBI_UI_MISSING_TITLE),160,80);
@@ -158,7 +158,7 @@ void drawEibiOnAirPage() {
       spr.drawString(freq,13,y);
       spr.setTextColor(0xFFFF); spr.drawString(entry.name,104,y);
       char meta[24]; snprintf(meta,sizeof(meta),"%s  %s",entry.itu,entry.lang);
-      spr.setTextColor(0x7BEF); spr.drawString(meta,104,y+14);
+      spr.setTextColor(0xFFFF); spr.drawString(meta,104,y+14);
       char time[16]; snprintf(time,sizeof(time),"%02d:%02d-%02d:%02d",
         entry.start_h,entry.start_m,entry.end_h==24?24:entry.end_h,entry.end_m);
       spr.setTextDatum(TR_DATUM); spr.drawString(time,305,y+14);
@@ -166,7 +166,7 @@ void drawEibiOnAirPage() {
     char count[24]; snprintf(count,sizeof(count),"%u / %u",static_cast<unsigned>(selected+1),static_cast<unsigned>(resultCount));
     spr.setTextDatum(TR_DATUM); spr.setTextColor(0x07FF); spr.drawString(count,310,149);
   }
-  spr.setTextDatum(MC_DATUM); spr.setTextColor(0x7BEF);
+  spr.setTextDatum(MC_DATUM); spr.setTextColor(0xFFFF);
   char help[64]; snprintf(help,sizeof(help),"%s  %s  %s",eibiOnAirUiText(EIBI_UI_TURN_STATION),eibiOnAirUiText(EIBI_UI_CLICK_ACTIONS),eibiOnAirUiText(EIBI_UI_LONG_EXIT));
   spr.drawString(help,160,163);
   if(actions) {

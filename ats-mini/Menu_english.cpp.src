@@ -1165,6 +1165,9 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   webTunePhase = 11;
   webDiagLog("selectBand: before setBandwidth");
   setBandwidth();
+  // Re-enable SSB AVC after a tune. useBand() clears the hold flag,
+  // but the SI4735 can retain the previous hardware AVC-off state.
+  if(isSSB()) rx.setSSBAutomaticVolumeControl(!ssbAvcHold);
   clearStationInfo();
   identifyFrequency(currentFrequency + currentBFO / 1000);
   resetFreqInputPos();

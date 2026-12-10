@@ -138,7 +138,7 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "ZURÜCK" };
+static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "EiBi ON AIR", "ZURÜCK" };
 static uint8_t rfMonitorMenuIdx = 0;
 static const char *rfMonitorMenu[] = { "RF-WATERFALL", "SIGNALHISTORIE", "BANDMONITOR", "ZURÜCK" };
 static const char *decoderCategoryLabels[] = {
@@ -157,7 +157,7 @@ static const char *decoderCategoryLabels[] = {
 };
 static uint8_t decoderCategoryIndex = 0;
 static uint8_t decoderMenuIdx = 0;
-static const char *decoderMenu[] = { "ZURÜCK", "DECODER-FREQUENZEN", "CW-DECODER", "RTTY-DECODER", "FT8 ORIGINAL", "FT8 WATERFALL", "NAVTEX" , "EiBi ON AIR" };
+static const char *decoderMenu[] = { "ZURÜCK", "DECODER-FREQUENZEN", "CW-DECODER", "RTTY-DECODER", "FT8 ORIGINAL", "FT8 WATERFALL", "NAVTEX" };
 static uint8_t decoderPresetIndex = 0;
 static bool decoderPresetView = false;
 static bool decoderPreviewSpeakerWasEnabled = true;
@@ -1019,6 +1019,7 @@ static void clickProgrammesMenu(int idx)
     case 2: morseRemoteOpen(); break;
     case 3: bandOpeningUiOpen(); break;
     case 4: fmDxUiOpen(); break;
+    case 5: if(eibiOnAirUiOpen()) currentCmd = CMD_EIBI_ON_AIR; break;
     default: currentCmd = CMD_MENU; break;
   }
 }
@@ -1034,7 +1035,6 @@ static void clickDecoderMenu(int idx)
     case 4: if(ftxUiOpen(FtxMode::FT8, FtxEngine::Original)) currentCmd = CMD_FTX_DECODER; break;
     case 5: if(amberwaveFtxUiOpen()) currentCmd = CMD_AMBERWAVE_FTX; break;
     case 6: if(navtexUiOpen()) currentCmd = CMD_NAVTEX_DECODER; break;
-    case 7: if(eibiOnAirUiOpen()) currentCmd = CMD_EIBI_ON_AIR; break;
     default: currentCmd = CMD_PROGRAMMES; break;
   }
 }

@@ -10,6 +10,7 @@
 #include "src/rtty/RttyUi.h"
 #include "src/wefax/WefaxUi.h"
 #include "src/navtex/NavtexUi.h"
+#include "src/radio/EibiOnAirUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxUi.h"
 #include "src/radio/BandOpeningService.h"
@@ -951,6 +952,13 @@ void drawScreen()
   if(currentCmd == CMD_NAVTEX_DECODER)
   {
     drawNavtexDecoderPage();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  if(currentCmd == CMD_EIBI_ON_AIR)
+  {
+    drawEibiOnAirPage();
     spr.pushSprite(0, 0);
     return;
   }

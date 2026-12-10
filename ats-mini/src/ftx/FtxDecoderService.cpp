@@ -13,6 +13,7 @@ constexpr size_t kAudioQueueDepth = 160;
 constexpr uint32_t kWorkerStackBytes = 16384;
 constexpr UBaseType_t kWorkerPriority = 2;
 constexpr BaseType_t kWorkerCore = 1;
+constexpr TickType_t kWorkerStopWait = portMAX_DELAY;
 constexpr int64_t kBlockDurationUs =
   static_cast<int64_t>(AudioCaptureService::kBlockSamples) * 1000000LL /
   AudioCaptureService::kSampleRate;
@@ -23,28 +24,42 @@ bool FtxDecoderService::begin(AudioCaptureService& capture) {
   queue_ = xQueueCreate(kAudioQueueDepth, sizeof(AudioChunk));
   engineMutex_ = xSemaphoreCreateMutex();
   resultMutex_ = xSemaphoreCreateMutex();
-  if (!queue_ || !engineMutex_ || !resultMutex_) {
+  workerStopped_ = xSemaphoreCreateBinary();
+  if (!queue_ || !engineMutex_ || !resultMutex_ || !workerStopped_) {
     if (queue_) vQueueDelete(queue_);
     if (engineMutex_) vSemaphoreDelete(engineMutex_);
     if (resultMutex_) vSemaphoreDelete(resultMutex_);
+    if (workerStopped_) vSemaphoreDelete(workerStopped_);
     queue_ = nullptr;
-    engineMutex_ = resultMutex_ = nullptr;
+    engineMutex_ = resultMutex_ = workerStopped_ = nullptr;
+    BootDiagnostics::write("[FTX][ALLOC_FAIL] worker resources unavailable");
+    BootDiagnostics::memory("FTX_ALLOC_FAIL");
     return false;
   }
 
   capture_ = &capture;
+  stopRequested_ = false;
   if (xTaskCreatePinnedToCore(taskEntry, "ftx-decoder", kWorkerStackBytes,
                               this, kWorkerPriority, &task_, kWorkerCore) != pdPASS) {
     vQueueDelete(queue_);
     vSemaphoreDelete(engineMutex_);
     vSemaphoreDelete(resultMutex_);
+    vSemaphoreDelete(workerStopped_);
     queue_ = nullptr;
-    engineMutex_ = resultMutex_ = nullptr;
+    engineMutex_ = resultMutex_ = workerStopped_ = nullptr;
     task_ = nullptr;
     capture_ = nullptr;
+    BootDiagnostics::write("[FTX][WORKER][START_FAIL] task creation failed");
+    BootDiagnostics::memory("FTX_TASK_CREATE_FAIL");
     return false;
   }
   initialized_ = true;
+  BootDiagnostics::printf("[FTX][WORKER][START] stack_bytes=%u priority=%u core=%d queue_depth=%u queue_item_bytes=%u queue_storage_bytes=%u",
+    static_cast<unsigned>(kWorkerStackBytes), static_cast<unsigned>(kWorkerPriority),
+    static_cast<int>(kWorkerCore), static_cast<unsigned>(kAudioQueueDepth),
+    static_cast<unsigned>(sizeof(AudioChunk)),
+    static_cast<unsigned>(kAudioQueueDepth * sizeof(AudioChunk)));
+  BootDiagnostics::memory("FTX_WORKER_START");
   return true;
 }
 
@@ -68,11 +83,17 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
     offlineMissedSlots_ = 0;
     offlineWriteIndex_ = offlineSampleCount_ = 0;
     offlineWindowStartUs_ = offlineLastScanUs_ = offlineGridOriginUs_ = 0;
+    engineStarted_ = true;
     if (offlineSignalSync_) {
-      offlineSamples_ = static_cast<int16_t*>(heap_caps_malloc(kOfflineWindowSamples * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+      const size_t offlineBytes = kOfflineWindowSamples * sizeof(int16_t);
+      offlineSamples_ = static_cast<int16_t*>(heap_caps_malloc(offlineBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
       if (!offlineSamples_) {
+        BootDiagnostics::printf("[FTX][ALLOC_FAIL] offline_psram_bytes=%u", static_cast<unsigned>(offlineBytes));
         engineEnd();
+        engineStarted_ = false;
         ready = false;
+      } else {
+        BootDiagnostics::printf("[FTX][ALLOC] offline_psram_bytes=%u", static_cast<unsigned>(offlineBytes));
       }
     }
     collecting_ = false;
@@ -99,7 +120,11 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
   }
   xSemaphoreGive(engineMutex_);
   if (!ready) {
-    if (offlineSamples_) { heap_caps_free(offlineSamples_); offlineSamples_ = nullptr; }
+    if (offlineSamples_) {
+      heap_caps_free(offlineSamples_);
+      offlineSamples_ = nullptr;
+      BootDiagnostics::write("[FTX][FREE] offline PSRAM buffer");
+    }
     offlineSignalSync_ = false;
     return false;
   }
@@ -108,7 +133,7 @@ bool FtxDecoderService::enter(FtxMode mode, bool wifiOff, bool utcSynchronized, 
   if (!capture_->subscribe(this, onAudioSamples)) {
     active_ = false;
     xSemaphoreTake(engineMutex_, portMAX_DELAY);
-    engineEnd();
+    if (engineStarted_) { engineEnd(); engineStarted_ = false; }
     xSemaphoreGive(engineMutex_);
     BootDiagnostics::write("[FTX][START_FAIL] audio subscriber registration failed");
     return false;
@@ -154,22 +179,62 @@ FtxDecodedMessage FtxDecoderService::engineResult(size_t index) const {
 }
 
 void FtxDecoderService::exit() {
+  if (!initialized_ && !task_ && !queue_ && !engineMutex_ &&
+      !resultMutex_ && !workerStopped_) return;
+
+  BootDiagnostics::write("[FTX][WORKER][STOP_REQUEST]");
+  BootDiagnostics::memory("FTX_STOP_REQUEST");
   active_ = false;
   if (capture_) capture_->unsubscribe(this);
-  if (queue_) xQueueReset(queue_);
-  if (engineMutex_ && initialized_) {
+
+  if (engineMutex_) {
     xSemaphoreTake(engineMutex_, portMAX_DELAY);
     collecting_ = false;
     activeSlotStartUs_ = 0;
     lastBlockStartUs_ = 0;
-    engineEnd();
-    if (offlineSamples_) { heap_caps_free(offlineSamples_); offlineSamples_ = nullptr; }
+    if (engineStarted_) {
+      engineEnd();
+      engineStarted_ = false;
+      BootDiagnostics::write("[FTX][ENGINE][END]");
+    }
+    if (offlineSamples_) {
+      heap_caps_free(offlineSamples_);
+      offlineSamples_ = nullptr;
+      BootDiagnostics::write("[FTX][FREE] offline PSRAM buffer");
+    }
     offlineSignalSync_ = offlineLocked_ = false;
     offlineWriteIndex_ = offlineSampleCount_ = 0;
     offlineWindowStartUs_ = offlineLastScanUs_ = offlineGridOriginUs_ = 0;
     offlineMissedSlots_ = 0;
     xSemaphoreGive(engineMutex_);
   }
+
+  stopRequested_ = true;
+  if (queue_) {
+    xQueueReset(queue_);
+    AudioChunk stopChunk{};
+    xQueueSend(queue_, &stopChunk, portMAX_DELAY);
+  }
+  if (task_ && workerStopped_) {
+    if (xSemaphoreTake(workerStopped_, kWorkerStopWait) == pdTRUE) {
+      task_ = nullptr;
+      BootDiagnostics::write("[FTX][WORKER][STOPPED]");
+    } else {
+      BootDiagnostics::write("[FTX][WORKER][STOP_TIMEOUT] resources retained for safety");
+      BootDiagnostics::memory("FTX_STOP_TIMEOUT");
+      return;
+    }
+  }
+
+  if (queue_) { vQueueDelete(queue_); queue_ = nullptr; }
+  if (engineMutex_) { vSemaphoreDelete(engineMutex_); engineMutex_ = nullptr; }
+  if (resultMutex_) { vSemaphoreDelete(resultMutex_); resultMutex_ = nullptr; }
+  if (workerStopped_) { vSemaphoreDelete(workerStopped_); workerStopped_ = nullptr; }
+  capture_ = nullptr;
+  initialized_ = false;
+  stopRequested_ = false;
+  BootDiagnostics::write("[FTX][FREE] queue, mutexes and worker completion semaphore");
+  BootDiagnostics::memory("FTX_WORKER_STOP");
 }
 
 size_t FtxDecoderService::copyResults(FtxDecodedMessage* out, size_t capacity) {
@@ -217,6 +282,11 @@ void FtxDecoderService::workerTask() {
   AudioChunk chunk{};
   for (;;) {
     if (xQueueReceive(queue_, &chunk, portMAX_DELAY) != pdTRUE) continue;
+    if (stopRequested_) {
+      if (workerStopped_) xSemaphoreGive(workerStopped_);
+      vTaskDelete(nullptr);
+      return;
+    }
     if (!active_) continue;
     xSemaphoreTake(engineMutex_, portMAX_DELAY);
     if (active_) processChunk(chunk);

@@ -2438,3 +2438,33 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Quellebene-Nachprüfung: Änderungen an Start-/Stop-Pfad und Task-Handle im Commit-Diff geprüft; Konstanten und Callback-API im aktuellen Header gegengeprüft. Keine Firmware-Kompilierung, kein Actions-Run, kein Flash und kein Hardwaretest ausgeführt. Die statische Prüfung ist kein Compile-Nachweis.
 - **Nächster Test (vor jedem weiteren Dienst):** Nutzer startet den regulären OSPI-DE Firmware-Build auf `development`. Nach grünem Build am Gerät beide FT8-Oberflächen separat prüfen: Original starten, Audio/Empfang beobachten, verlassen; erneut öffnen; dasselbe für Amberwave FT8. Zusätzlich mehrmals hintereinander öffnen/schließen und prüfen, dass der Decoder nach Exit keine Capture-Aktivität mehr erhält und beim nächsten Öffnen zuverlässig neu startet. Falls möglich, freien Heap/Task-Stack vor Aktivierung und nach Exit vergleichen. Keine konkrete RAM-Ersparnis behaupten, bevor gemessen.
 - Erst nach Rückmeldung des Build- und Gerätetests wird Schritt 1 als bestanden markiert und die nächste Optimierung freigegeben. FTX-Worker-Ressourcen bleiben bis zu diesem separaten Schritt unverändert.
+
+
+## 2026-12-10 – Hintergrundoptimierung Schritt 2: FTX-Worker-Lifecycle und Speicherdiagnose
+
+### Ausgangslage und Nutzer-Rückmeldung
+- Schritt 1 (AudioCaptureService: bedarfsgesteuerter Start und Selbstbeendigung nach 25 ms ohne Abonnenten) wird vom Nutzer im Gerätebetrieb als aktuell stabil gemeldet.
+- Das gezeigte Foto zeigte den laufenden Original-FT8-Decoder; diese Zuordnung ist hiermit korrigiert.
+- Ein Empfangssignal ist für die Worker-/Speicher-Lifecycle-Prüfung nicht erforderlich. Echte FT8-Decodierung bleibt ein späterer Empfangstest.
+
+### Quellprüfung vor Änderung
+- FtxDecoderService::begin() legte Queue, Engine-/Result-Mutex und einen 16-KiB-Worker an.
+- workerTask() wartete unbegrenzt auf xQueueReceive().
+- exit() deaktivierte den Dienst und beendete die Decoder-Engine, ließ Worker-Task, Queue und Mutexes jedoch dauerhaft bestehen.
+- Original-FTX und Amberwave besitzen getrennte statische FtxDecoderService-Instanzen; beide verwenden sharedAudioCapture().
+
+### Umsetzung in diesem Schritt
+- Worker-Ressourcen werden beim Start aufgebaut und beim regulären exit() kontrolliert abgebaut.
+- Der Worker erhält beim Stoppen ein Queue-Wakeup, erkennt stopRequested_, signalisiert über ein Completion-Semaphor das Ende und löscht sich selbst.
+- Der Aufrufer wartet auf die Bestätigung, bevor Queue und Mutexes gelöscht werden. Bei Timeout bleiben Ressourcen absichtlich erhalten, um Use-after-free zu vermeiden.
+- Decoder-Engine-Ende wird über engineStarted_ gegen doppelte bzw. nicht initialisierte end()-Aufrufe abgesichert.
+- Offline-PSRAM-Puffer (60.000 Samples) erhält ALLOC/FREE-Protokoll.
+- FtxDiagnostics protokolliert freien, größten zusammenhängenden und minimalen Heap für internen RAM und PSRAM.
+- Lifecycle-Logs ergänzen Worker START, STOP_REQUEST, STOPPED, STOP_TIMEOUT, ALLOC_FAIL, FREE und Speicher-Snapshots. Queue-Tiefe, Itemgröße und kalkulierte Queue-Nutzdaten werden beim Start ausgegeben.
+- FT8/FT4-Decodierkern und Sample-Verarbeitung bleiben unverändert.
+
+### Noch zu verifizieren
+- Quell-/Diff-Prüfung erfolgt vor Commit.
+- Firmware-Build und Hardware-/Container-Test stehen nach Commit aus; kein grüner Build wird vor tatsächlichem CI-/Gerätenachweis behauptet.
+- Testfolge ohne Empfang: Original öffnen/schließen, mehrfach wiederholen; Amberwave öffnen/schließen, mehrfach wiederholen; zwischen beiden wechseln; Logs auf WORKER START/STOPPED und zurückkehrende Heap-Werte prüfen.
+- Danach mit echtem Signal die FT8-Decodierung separat testen.

@@ -59,6 +59,7 @@ private:
   QueueHandle_t queue_ = nullptr;
   SemaphoreHandle_t engineMutex_ = nullptr;
   SemaphoreHandle_t resultMutex_ = nullptr;
+  SemaphoreHandle_t workerStopped_ = nullptr;
   TaskHandle_t task_ = nullptr;
   FtxDecoder decoder_;
   ExperimentalFtxDecoder experimentalDecoder_;
@@ -86,6 +87,8 @@ private:
   volatile bool active_ = false;
   volatile uint16_t audioLevel_ = 0;
   bool initialized_ = false;
+  volatile bool stopRequested_ = false;
+  bool engineStarted_ = false;
   bool collecting_ = false;
   int64_t activeSlotStartUs_ = 0;
   int64_t lastBlockStartUs_ = 0;

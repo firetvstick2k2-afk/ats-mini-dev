@@ -12,6 +12,7 @@
 
 #include <ctype.h>
 #include <string.h>
+#include <time.h>
 
 #define EIBI_PATH "/sked2.bin"
 #define EIBI_OLD_PATH "/schedules.bin"
@@ -558,4 +559,100 @@ bool eibiForEach(bool (*fn)(size_t index, const StationSchedule &entry, void *ct
     if(!fn(index, entry, ctx)) break;
   file.close();
   return(ok);
+}
+
+
+// Read the current UTC weekday and minute from the system clock.
+bool eibiGetUtcNow(uint8_t &day, uint16_t &minuteOfDay)
+{
+  const time_t now = time(nullptr);
+  if(now < 100000) return(false);
+  struct tm utc = {};
+  if(!gmtime_r(&now, &utc)) return(false);
+  day = static_cast<uint8_t>((utc.tm_wday + 6) % 7);
+  minuteOfDay = static_cast<uint16_t>(utc.tm_hour * 60 + utc.tm_min);
+  return(true);
+}
+
+static bool eibiMatchesOnAir(const StationSchedule &entry, uint8_t day, uint16_t minuteOfDay,
+                             uint16_t minFreq, uint16_t maxFreq, const char *language)
+{
+  if(entry.freq < minFreq || entry.freq > maxFreq) return(false);
+  if(language && *language && strcasecmp(entry.lang, language) != 0) return(false);
+  return eibiOnAir(entry.days, entry.start_h, entry.start_m, entry.end_h, entry.end_m,
+                   day, minuteOfDay);
+}
+
+size_t eibiOnAirCount(uint8_t day, uint16_t minuteOfDay, uint16_t minFreq, uint16_t maxFreq,
+                      const char *language)
+{
+  if(day > 6 || minuteOfDay >= 1440 || minFreq > maxFreq) return(0);
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  size_t count = 0;
+  StationSchedule entry;
+  while(file.read(reinterpret_cast<uint8_t*>(&entry), sizeof(entry)) == sizeof(entry))
+    if(eibiMatchesOnAir(entry, day, minuteOfDay, minFreq, maxFreq, language)) ++count;
+  file.close();
+  return(count);
+}
+
+bool eibiOnAirRead(size_t ordinal, uint8_t day, uint16_t minuteOfDay, StationSchedule &entry,
+                   uint16_t minFreq, uint16_t maxFreq, const char *language)
+{
+  if(day > 6 || minuteOfDay >= 1440 || minFreq > maxFreq) return(false);
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(false);
+  bool found = false;
+  StationSchedule candidate;
+  while(file.read(reinterpret_cast<uint8_t*>(&candidate), sizeof(candidate)) == sizeof(candidate))
+  {
+    if(!eibiMatchesOnAir(candidate, day, minuteOfDay, minFreq, maxFreq, language)) continue;
+    if(!ordinal--) { entry = candidate; found = true; break; }
+  }
+  file.close();
+  return(found);
+}
+
+// EiBi language codes are collected from the actual schedule, not a fixed UI list.
+// A small bounded set avoids allocating memory proportional to the CSV size.
+size_t eibiLanguageCount()
+{
+  char codes[64][4] = {};
+  size_t count = 0;
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  StationSchedule entry;
+  while(file.read(reinterpret_cast<uint8_t*>(&entry), sizeof(entry)) == sizeof(entry))
+  {
+    if(!entry.lang[0]) continue;
+    bool known = false;
+    for(size_t i = 0; i < count; ++i)
+      if(strcasecmp(codes[i], entry.lang) == 0) { known = true; break; }
+    if(!known && count < ITEM_COUNT(codes)) strlcpy(codes[count++], entry.lang, sizeof(codes[0]));
+  }
+  file.close();
+  return(count);
+}
+
+bool eibiLanguageRead(size_t ordinal, char language[4])
+{
+  if(!language) return(false);
+  char codes[64][4] = {};
+  size_t count = 0;
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(false);
+  StationSchedule entry;
+  while(file.read(reinterpret_cast<uint8_t*>(&entry), sizeof(entry)) == sizeof(entry))
+  {
+    if(!entry.lang[0]) continue;
+    bool known = false;
+    for(size_t i = 0; i < count; ++i)
+      if(strcasecmp(codes[i], entry.lang) == 0) { known = true; break; }
+    if(known) continue;
+    if(count < ITEM_COUNT(codes)) strlcpy(codes[count++], entry.lang, sizeof(codes[0]));
+    if(count > ordinal) { strlcpy(language, codes[ordinal], 4); file.close(); return(true); }
+  }
+  file.close();
+  return(false);
 }

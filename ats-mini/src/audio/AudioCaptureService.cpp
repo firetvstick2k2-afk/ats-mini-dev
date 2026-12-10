@@ -8,44 +8,73 @@ bool AudioCaptureService::begin() {
 #if defined(LILYGO_SI473X)
   return false; // GPIO11 is the LILYGO SPI MOSI pin, not the ATS Mini audio input.
 #else
-  if (initialized_) return true;
+  if (initialized_) return lifecycleMutex_ != nullptr;
+  lifecycleMutex_ = xSemaphoreCreateMutex();
+  if (!lifecycleMutex_) return false;
   pinMode(kPin, INPUT);
-  if (xTaskCreatePinnedToCore(taskEntry, "audio-capture", 4096, this, 3, nullptr, 0) != pdPASS) {
-    return false;
-  }
   initialized_ = true;
   return true;
 #endif
 }
 
 bool AudioCaptureService::subscribe(void* context, Consumer consumer) {
-  if (!initialized_ || !context || !consumer) return false;
+  if (!initialized_ || !lifecycleMutex_ || !context || !consumer) return false;
+  xSemaphoreTake(lifecycleMutex_, portMAX_DELAY);
+
+  bool registered = false;
   portENTER_CRITICAL(&mux_);
   for (size_t i = 0; i < kMaxSubscribers; ++i) {
     if (subscribers_[i].context == context) {
       subscribers_[i].consumer = consumer;
-      portEXIT_CRITICAL(&mux_);
-      return true;
+      registered = true;
+      break;
     }
   }
-  for (size_t i = 0; i < kMaxSubscribers; ++i) {
-    if (!subscribers_[i].context) {
-      subscribers_[i] = {context, consumer};
-      portEXIT_CRITICAL(&mux_);
-      return true;
+  if (!registered) {
+    for (size_t i = 0; i < kMaxSubscribers; ++i) {
+      if (!subscribers_[i].context) {
+        subscribers_[i] = {context, consumer};
+        registered = true;
+        break;
+      }
     }
   }
   portEXIT_CRITICAL(&mux_);
-  return false;
+
+  if (!registered) {
+    xSemaphoreGive(lifecycleMutex_);
+    return false;
+  }
+
+  if (!taskHandle_) {
+    TaskHandle_t createdTask = nullptr;
+    if (xTaskCreatePinnedToCore(taskEntry, "audio-capture", 4096, this,
+                                3, &createdTask, 0) != pdPASS) {
+      portENTER_CRITICAL(&mux_);
+      for (size_t i = 0; i < kMaxSubscribers; ++i) {
+        if (subscribers_[i].context == context) subscribers_[i] = {};
+      }
+      portEXIT_CRITICAL(&mux_);
+      xSemaphoreGive(lifecycleMutex_);
+      return false;
+    }
+    taskHandle_ = createdTask;
+    taskRunning_ = true;
+  }
+
+  xSemaphoreGive(lifecycleMutex_);
+  return true;
 }
 
 void AudioCaptureService::unsubscribe(void* context) {
-  if (!context) return;
+  if (!context || !lifecycleMutex_) return;
+  xSemaphoreTake(lifecycleMutex_, portMAX_DELAY);
   portENTER_CRITICAL(&mux_);
   for (size_t i = 0; i < kMaxSubscribers; ++i) {
     if (subscribers_[i].context == context) subscribers_[i] = {};
   }
   portEXIT_CRITICAL(&mux_);
+  xSemaphoreGive(lifecycleMutex_);
 }
 
 size_t AudioCaptureService::snapshotSubscribers(Subscriber* out, size_t capacity) {
@@ -75,6 +104,20 @@ void AudioCaptureService::sampleTask() {
       base = next = 0;
       index = 0;
       vTaskDelay(pdMS_TO_TICKS(25));
+
+      // Serialize task shutdown with subscribe(): a new consumer either
+      // keeps this worker alive or starts a fresh worker after this one exits.
+      if (lifecycleMutex_ && xSemaphoreTake(lifecycleMutex_, portMAX_DELAY) == pdTRUE) {
+        const bool stillUnused = snapshotSubscribers(active, kMaxSubscribers) == 0;
+        if (stillUnused) {
+          taskHandle_ = nullptr;
+          taskRunning_ = false;
+          xSemaphoreGive(lifecycleMutex_);
+          vTaskDelete(nullptr);
+          return;
+        }
+        xSemaphoreGive(lifecycleMutex_);
+      }
       continue;
     }
 

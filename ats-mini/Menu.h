@@ -69,6 +69,7 @@
 #define CMD_MORSE_REMOTE 0x4F00 // Browser-based CW Trainer paddle remote
 #define CMD_AMBERWAVE_FTX 0x5000 // Isolated Amberwave FT8 four-view screen
 #define CMD_WEFAX_DECODER 0x5100 // Amberwave WEFAX image receiver
+#define CMD_NAVTEX_DECODER 0x5200 // Amberwave NAVTEX SITOR-B receiver
 
 
 

@@ -74,9 +74,10 @@ void drawImage(const WefaxStatus& status) {
   spr.setTextColor(0xFFFF);
   spr.setFont(&lgfx::fonts::Orbitron_Light_24);
   char frequency[24];
-  snprintf(frequency, sizeof(frequency), "%u.%03u",
-           static_cast<unsigned>(currentFrequency / 1000),
-           static_cast<unsigned>(currentFrequency % 1000));
+  const int32_t dialMilliKHz = static_cast<int32_t>(currentFrequency) * 1000 + currentBFO;
+  snprintf(frequency, sizeof(frequency), "%ld.%03ld",
+           static_cast<long>(dialMilliKHz / 1000),
+           static_cast<long>(abs(dialMilliKHz % 1000)));
   const int width = spr.drawString(frequency, 8, 4);
   spr.setFont(FONT_SMALL);
   spr.setTextColor(DecoderMenuUi::kCyan);
@@ -134,7 +135,7 @@ void drawPresetMenu() {
   const uint8_t count = presetCount();
   const uint8_t first = DecoderMenuUi::firstVisible(presetSelection, count);
   const uint8_t visible = count < DecoderMenuUi::kVisibleRows ? count : DecoderMenuUi::kVisibleRows;
-  static char labels[3][32];
+  static char labels[3][40];
   const char* rows[3] = {nullptr, nullptr, nullptr};
   for (uint8_t row = 0; row < visible; ++row) {
     const auto* preset = presetAt(first + row);
@@ -219,8 +220,9 @@ void wefaxUiRotate(int16_t delta) {
   if (viewOffset < 0) viewOffset = 0;
   WefaxStatus status;
   service.getStatus(status);
-  const int maxOffset = static_cast<int>(status.totalRows > kImageHeight
-    ? status.totalRows - kImageHeight : 0);
+  const uint32_t available = status.totalRows - status.oldestRow;
+  const int maxOffset = static_cast<int>(available > kImageHeight
+    ? available - kImageHeight : 0);
   if (viewOffset > maxOffset) viewOffset = maxOffset;
 }
 

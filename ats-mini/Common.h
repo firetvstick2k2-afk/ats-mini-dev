@@ -250,6 +250,7 @@ float scanGetSNR(uint16_t freq);
 
 // Station.c
 const char *getStationName();
+const char *getBandLabelForFrequency(uint16_t freqKHz);
 const char *getRadioText();
 const char *getProgramInfo();
 const char *getRdsTime();

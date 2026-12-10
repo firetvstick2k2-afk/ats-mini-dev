@@ -143,7 +143,7 @@ To remove a patch set, check **Delete set** and click **Save**. Deletion takes p
 
 ## Schedule
 
-The receiver can download the [EiBi](http://eibispace.de/dx/eibi.txt) shortwave schedule and use it to display broadcasting stations, allowing you to quickly tune to them. Here’s how it works:
+The receiver can download the [EiBi](http://eibispace.de/dx/sked-b26.csv) shortwave schedule and use it to display broadcasting stations, allowing you to quickly tune to them. Here’s how it works:
 
 * The schedule only needs to be downloaded once via [Wi-Fi](#wi-fi). It will be stored in the receiver's flash memory so it doesn't need to be fetched every time the device powers on.
 * To display scheduled stations correctly, the receiver’s clock must be set. You can set the UTC date/time from the Settings menu or the configuration web page, or configure a Wi-Fi internet connection and use Sync Only mode for NTP synchronization. The UTC offset setting doesn’t affect the schedule. A less reliable alternative is to use RDS CT, but this requires finding a station that broadcasts UTC time (not local time).

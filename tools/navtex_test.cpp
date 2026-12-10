@@ -1,6 +1,6 @@
 // Host test of the NAVTEX decoder (ats-mini/NavtexDecoder.cpp on the demodulator of RttyDecoder.cpp)
 // with a generated SITOR-B signal at 6 kHz with white noise. Build and run:
-//   g++ -O2 -std=c++17 -Iats-mini tools/navtex_test.cpp ats-mini/NavtexDecoder.cpp ats-mini/RttyDecoder.cpp -o /tmp/navtex_test
+//   g++ -O2 -std=c++17 -Iats-mini/src/navtex -Iats-mini/src/rtty tools/navtex_test.cpp ats-mini/src/navtex/NavtexDecoder.cpp ats-mini/src/rtty/RttyDecoder.cpp -o /tmp/navtex_test
 //   /tmp/navtex_test                    the tests
 //   /tmp/navtex_test write out.wav      the generated test message as a 16-bit mono WAV
 //   /tmp/navtex_test decode in.wav      decode a 6 kHz 16-bit mono WAV (a recording of the radio)

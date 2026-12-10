@@ -197,6 +197,16 @@ void drawLayoutSmeter()
     drawLongStationName(stationName + 1, MENU_OFFSET_X + 1 + 76 + MENU_DELTA_X + 2, RDS_OFFSET_Y);
   else if(*stationName)
     drawStationName(stationName, RDS_OFFSET_X, RDS_OFFSET_Y);
+  else if(getCurrentBand()->bandType != FM_BAND_TYPE)
+  {
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel)
+    {
+      spr.setTextDatum(TC_DATUM);
+      spr.setTextColor(TH.rds_text);
+      spr.drawString(bandLabel, RDS_OFFSET_X, RDS_OFFSET_Y, FONT_SMALL);
+    }
+  }
 
   // Draw band scale
   drawSmallScale(isSSB()? (currentFrequency + currentBFO/1000) : currentFrequency, 120);

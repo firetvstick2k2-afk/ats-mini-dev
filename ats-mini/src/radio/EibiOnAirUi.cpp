@@ -20,7 +20,7 @@ static const char* actionLabels[]={"TUNE STATION","REFRESH LIST","BACK","EXIT"};
 static constexpr uint8_t actionCount=4;
 
 void refreshList() {
-  clockReady=eibiGetUtcNow(utcDay,utcMinute);
+  clockReady=clockAvailable() && eibiGetUtcNow(utcDay,utcMinute);
   resultCount=clockReady?eibiOnAirCount(utcDay,utcMinute,bandMin,bandMax,nullptr):0;
   if(selected>=resultCount) selected=resultCount?resultCount-1:0;
   if(resultCount) eibiOnAirRead(selected,utcDay,utcMinute,currentEntry,bandMin,bandMax,nullptr);
@@ -71,7 +71,7 @@ bool eibiOnAirUiTick(uint32_t now) {
   if(!active || actions || static_cast<uint32_t>(now-lastRefresh)<1000) return false;
   lastRefresh=now;
   uint8_t day; uint16_t minute;
-  if(eibiGetUtcNow(day,minute) && (day!=utcDay || minute!=utcMinute)) {
+  if(clockAvailable() && eibiGetUtcNow(day,minute) && (day!=utcDay || minute!=utcMinute)) {
     refreshList(); return true;
   }
   return false;
@@ -111,7 +111,7 @@ void drawEibiOnAirPage() {
       char meta[24]; snprintf(meta,sizeof(meta),"%s  %s",entry.itu,entry.lang);
       spr.setTextColor(0x7BEF); spr.drawString(meta,104,y+15);
       char time[16]; snprintf(time,sizeof(time),"%02d:%02d-%02d:%02d",
-        entry.start_h,entry.start_m,entry.end_h==24?0:entry.end_h,entry.end_m);
+        entry.start_h,entry.start_m,entry.end_h==24?24:entry.end_h,entry.end_m);
       spr.setTextDatum(TR_DATUM); spr.drawString(time,305,y+15);
     }
     char count[24]; snprintf(count,sizeof(count),"%u / %u",static_cast<unsigned>(selected+1),static_cast<unsigned>(resultCount));

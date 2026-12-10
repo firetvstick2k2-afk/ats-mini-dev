@@ -76,21 +76,21 @@ inline void draw(uint32_t frequencyKHz, const char* status,
     while(*p) {
       while(*p==' ') ++p;
       if(!*p) break;
-      char word[charsPerLine+1];
-      size_t wordLength=0;
-      while(*p && *p!=' ') {
-        if(wordLength<charsPerLine) word[wordLength++]=*p;
-        ++p;
+      const char* wordStart=p;
+      while(*p && *p!=' ') ++p;
+      size_t remaining=static_cast<size_t>(p-wordStart);
+      while(remaining) {
+        if(currentLength && currentLength+1+remaining>charsPerLine) commitLine();
+        if(currentLength && currentLength<charsPerLine) current[currentLength++]=' ';
+        const size_t available=charsPerLine-currentLength;
+        const size_t take=remaining<available?remaining:available;
+        memcpy(current+currentLength,wordStart,take);
+        currentLength+=take;
+        current[currentLength]=0;
+        wordStart+=take;
+        remaining-=take;
+        if(remaining) commitLine();
       }
-      word[wordLength]=0;
-      if(!wordLength) continue;
-      if(currentLength && currentLength+1+wordLength>charsPerLine) commitLine();
-      if(wordLength>charsPerLine) wordLength=charsPerLine;
-      if(currentLength && currentLength<charsPerLine) current[currentLength++]=' ';
-      for(size_t i=0;i<wordLength && currentLength<charsPerLine;++i)
-        current[currentLength++]=word[i];
-      current[currentLength]=0;
-      if(wordLength==charsPerLine) commitLine();
     }
     commitLine();
   } else if(!scrollByLines) {

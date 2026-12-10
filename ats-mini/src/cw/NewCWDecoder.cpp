@@ -1,3 +1,5 @@
+// CW decoder implementation derived from Amberwave 2.41-beta.4.
+// Copyright (c) 2025 ESP32-SI4732 Radio. MIT License; see repository LICENSE.
 #include "NewCWDecoder.h"
 #include <math.h>
 #include <string.h>

@@ -32,6 +32,7 @@ public:
     uint32_t wsprUpdatedAtMs = 0;
   };
   bool begin();
+  void stop();
   void update(bool wifiConnected);
   void requestRefresh();
   Snapshot snapshot() const;
@@ -50,6 +51,8 @@ private:
   uint32_t lastVhfAttemptMs_ = 0;
   uint32_t lastWsprAttemptMs_ = 0;
   TaskHandle_t taskHandle_ = nullptr;
+  SemaphoreHandle_t workerStopped_ = nullptr;
+  volatile bool stopRequested_ = false;
   mutable portMUX_TYPE snapshotMux_ = portMUX_INITIALIZER_UNLOCKED;
   Snapshot snapshot_{};
 };

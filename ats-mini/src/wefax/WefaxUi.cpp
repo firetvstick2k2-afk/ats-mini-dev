@@ -19,7 +19,6 @@ bool menuEditing = false;
 bool presetMenuOpen = false;
 uint8_t menuIndex = 0;
 uint8_t presetSelection = 0;
-uint8_t presetScroll = 0;
 int viewOffset = 0;
 uint8_t restoreNetworkMode = NET_OFF;
 uint32_t lastRefresh = 0;
@@ -202,7 +201,6 @@ void wefaxUiRotate(int16_t delta) {
       if (next < 0) next = count - 1;
       if (next >= count) next = 0;
       presetSelection = static_cast<uint8_t>(next);
-      presetScroll = DecoderMenuUi::firstVisible(presetSelection, static_cast<uint8_t>(count));
       return;
     }
     if (menuEditing && menuIndex == 4) {

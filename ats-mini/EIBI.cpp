@@ -2,6 +2,7 @@
 #include "Draw.h"
 #include "Utils.h"
 #include "EIBI.h"
+#include "EibiTime.h"
 #include "Button.h"
 
 #include <HTTPClient.h>
@@ -12,10 +13,11 @@
 #include <ctype.h>
 #include <string.h>
 
-#define EIBI_PATH "/schedules.bin"
+#define EIBI_PATH "/sked2.bin"
+#define EIBI_OLD_PATH "/schedules.bin"
 #define TEMP_PATH "/schedules.tmp"
 #ifndef EIBI_URL
-#define EIBI_URL  "http://eibispace.de/dx/eibi.txt"
+#define EIBI_URL  "http://eibispace.de/dx/sked-b26.csv"
 #endif
 
 extern ButtonTracker pb1;
@@ -357,53 +359,62 @@ char replace_accented_char(char c)
   }
 }
 
+// Copy a trimmed EiBi CSV field into a bounded destination.
+static void copyEibiField(const char *begin, const char *end, char *out, size_t size)
+{
+  while(begin < end && (*begin == ' ' || *begin == '\t')) ++begin;
+  while(end > begin && (end[-1] == ' ' || end[-1] == '\t')) --end;
+  size_t len = 0;
+  while(begin < end && len + 1 < size)
+  {
+    unsigned char ch = (unsigned char)*begin++;
+    out[len++] = ch >= 0x20 && ch < 0x7F ? (char)ch : '?';
+  }
+  out[len] = '\0';
+}
+
+// EiBi season CSV: kHz;Time(UTC);Days;ITU;Station;...;Language.
 static bool eibiParseLine(const char *line, StationSchedule &entry)
 {
-  char nameStr[sizeof(entry.name) + 1];
-  char freqStr[15] = {0};
-  char timeStr[10] = {0};
-  char tmpCol[12]  = {0};
-  char *p, *t;
+  const char *field[8] = {};
+  int fields = 0;
+  const char *p = line;
+  field[fields++] = p;
+  while(*p && fields < 8)
+  {
+    if(*p == ';') { field[fields++] = p + 1; }
+    ++p;
+  }
+  if(fields < 6) return(false);
 
-  // Scan line for data
-  if(sscanf(line, "%14c%9c%11c%24c", freqStr, timeStr, tmpCol, nameStr)<3)
-    return(false);
-
-  // Terminate found data
-  freqStr[14] = '\0';
-  timeStr[9] = '\0';
-  nameStr[24] = '\0';
-
-  // Parse frequency
-  entry.freq = (uint16_t)atof(freqStr);
+  memset(&entry, 0, sizeof(entry));
+  entry.start_h = entry.end_h = -1;
+  entry.freq = (uint16_t)atof(field[0]);
   if(!entry.freq) return(false);
 
-  // Parse time
   int sh, sm, eh, em;
-  if(sscanf(timeStr, "%2d%2d-%2d%2d", &sh, &sm, &eh, &em) != 4) return(false);
+  if(sscanf(field[1], "%2d%2d-%2d%2d", &sh, &sm, &eh, &em) != 4) return(false);
+  if(sh < 0 || sh > 23 || sm < 0 || sm > 59 || eh < 0 || eh > 24 || em < 0 || em > 59) return(false);
   entry.start_h = sh;
   entry.start_m = sm;
-  entry.end_h   = eh;
-  entry.end_m   = em;
+  entry.end_h = eh;
+  entry.end_m = em;
 
-  // Remove jammers
-  if(strstr(nameStr, "Jammer")) return(false);
+  const char *daysEnd = field[3] - 1;
+  char days[24];
+  copyEibiField(field[2], daysEnd, days, sizeof(days));
+  entry.days = eibiParseDays(days);
 
-  // Remove leading and trailing white space from name
-  for(p = nameStr ; *p==' ' || *p=='\t' ; ++p);
-  for(t = p + strlen(p) - 1 ; t>=p && (*t==' ' || *t=='\t') ; *t--='\0');
+  copyEibiField(field[3], field[4] - 1, entry.itu, sizeof(entry.itu));
+  const char *stationEnd = fields > 6 ? field[5] - 1 : field[4] + strlen(field[4]);
+  copyEibiField(field[4], stationEnd, entry.name, sizeof(entry.name));
 
-  // Replace accented characters
-  for (t = p; *t != '\0'; t++) {
-    *t = replace_accented_char(*t);
+  if(fields >= 7)
+  {
+    const char *langEnd = fields >= 8 ? field[6] - 1 : field[6] + strlen(field[6]);
+    copyEibiField(field[6], langEnd, entry.lang, sizeof(entry.lang));
   }
-
-  // Copy name
-  strncpy(entry.name, p, sizeof(entry.name) - 1);
-  entry.name[sizeof(entry.name)-1] = '\0';
-
-  // Done
-  return(true);
+  return(entry.name[0] && !strstr(entry.name, "Jammer"));
 }
 
 bool eibiLoadSchedule()
@@ -506,7 +517,8 @@ bool eibiLoadSchedule()
   file.close();
   http.end();
 
-  // Move new schedule to its permanent place
+  // Publish only the new format; the old fixed-size records must never be re-read.
+  LittleFS.remove(EIBI_OLD_PATH);
   LittleFS.remove(EIBI_PATH);
   LittleFS.rename(TEMP_PATH, EIBI_PATH);
 
@@ -514,4 +526,36 @@ bool eibiLoadSchedule()
   identifyFrequency(currentFrequency + currentBFO / 1000);
   statusShow(eibiMessage, "DONE!");
   return(true);
+}
+
+size_t eibiCount()
+{
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  size_t count = file.size() / sizeof(StationSchedule);
+  file.close();
+  return(count);
+}
+
+bool eibiRead(size_t index, StationSchedule &entry)
+{
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(false);
+  bool ok = file.seek(index * sizeof(entry), fs::SeekSet) &&
+            file.read((uint8_t*)&entry, sizeof(entry)) == sizeof(entry);
+  file.close();
+  return(ok);
+}
+
+bool eibiForEach(bool (*fn)(size_t index, const StationSchedule &entry, void *ctx), void *ctx)
+{
+  if(!fn) return(false);
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(false);
+  StationSchedule entry;
+  bool ok = true;
+  for(size_t index = 0; file.read((uint8_t*)&entry, sizeof(entry)) == sizeof(entry); ++index)
+    if(!fn(index, entry, ctx)) break;
+  file.close();
+  return(ok);
 }

@@ -406,13 +406,13 @@ static bool eibiParseLine(const char *line, StationSchedule &entry)
   entry.days = eibiParseDays(days);
 
   copyEibiField(field[3], field[4] - 1, entry.itu, sizeof(entry.itu));
-  const char *stationEnd = fields > 6 ? field[5] - 1 : field[4] + strlen(field[4]);
+  const char *stationEnd = fields > 5 ? field[5] - 1 : field[4] + strlen(field[4]);
   copyEibiField(field[4], stationEnd, entry.name, sizeof(entry.name));
 
   if(fields >= 7)
   {
-    const char *langEnd = fields >= 8 ? field[6] - 1 : field[6] + strlen(field[6]);
-    copyEibiField(field[6], langEnd, entry.lang, sizeof(entry.lang));
+    const char *langEnd = field[6] - 1;
+    copyEibiField(field[5], langEnd, entry.lang, sizeof(entry.lang));
   }
   return(entry.name[0] && !strstr(entry.name, "Jammer"));
 }

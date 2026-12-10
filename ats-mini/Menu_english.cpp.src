@@ -2265,6 +2265,31 @@ static bool tuneDecoderFrequencyPreset(uint8_t presetIndex)
   return true;
 }
 
+bool tuneEiBiFrequency(uint16_t frequencyKHz)
+{
+  int bestBand = -1;
+  uint32_t bestWidth = UINT32_MAX;
+  for(int i = 0; i < getTotalBands(); ++i)
+  {
+    const Band &candidate = bands[i];
+    if(candidate.bandType == FM_BAND_TYPE || frequencyKHz < candidate.minimumFreq ||
+       frequencyKHz > candidate.maximumFreq) continue;
+    const uint32_t width = candidate.maximumFreq - candidate.minimumFreq;
+    if(width < bestWidth) { bestWidth = width; bestBand = i; }
+  }
+  if(bestBand < 0) return false;
+  Band &target = bands[bestBand];
+  target.bandMode = AM;
+  target.currentFreq = frequencyKHz;
+  target.bandwidthIdx = defaultBwIdx[AM];
+  target.currentStepIdx = defaultStepIdx[AM];
+  selectBand(static_cast<uint8_t>(bestBand), false);
+  clearStationInfo();
+  identifyFrequency(currentFrequency + currentBFO / 1000);
+  prefsRequestSave(SAVE_CUR_BAND | SAVE_BANDS);
+  return true;
+}
+
 void decoderFrequencyOpen()
 {
   restoreDecoderFrequencyPreviewAudio();

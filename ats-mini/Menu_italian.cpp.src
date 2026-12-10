@@ -2536,3 +2536,36 @@ void drawRadioMenuPopup(uint16_t cmd)
   spr.setFont(FONT_DEFAULT);
   drawXXLTextRight("CLIC: OK",308,151,cyan,FONT_DEFAULT);
 }
+
+
+const char *eibiOnAirUiText(uint8_t id)
+{
+  static const char *const labels[] = {
+    "SINTONIZZA EMITTENTE",
+    "FILTRO BANDA",
+    "FILTRO LINGUA",
+    "AGGIORNA ELENCO",
+    "INDIETRO",
+    "ESCI",
+    "EiBi  IN ONDA",
+    "BANDA",
+    "LINGUA",
+    "TUTTE",
+    "Piano EiBi mancante",
+    "Caricare prima il piano EiBi aggiornato",
+    "ORA UTC NON DISPONIBILE",
+    "SINCRONIZZARE PRIMA L'OROLOGIO",
+    "NESSUNA EMITTENTE IN ONDA",
+    "CAMBIARE FILTRO O ORARIO",
+    "SINTONIA NON RIUSCITA",
+    "NESSUNA BANDA AM COMPATIBILE",
+    "RUOTA: EMITTENTI",
+    "CLIC: AZIONI",
+    "PRESSIONE LUNGA: ESCI",
+    "AZIONI EiBi",
+    "RUOTA: SELEZIONA",
+    "CLIC: APRI",
+    "EMITTENTE IN ONDA"
+  };
+  return id < sizeof(labels) / sizeof(labels[0]) ? labels[id] : "";
+}

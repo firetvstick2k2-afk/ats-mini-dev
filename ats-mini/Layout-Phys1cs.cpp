@@ -92,6 +92,16 @@ static void drawPhys1csFooter()
     }
   }
 
+  else
+  {
+    if(station && *station) strlcat(footer, station, sizeof(footer));
+    else
+    {
+      const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+      if(bandLabel) strlcat(footer, bandLabel, sizeof(footer));
+    }
+  }
+
   if(!*footer)
   {
     const char *clock = clockGet();

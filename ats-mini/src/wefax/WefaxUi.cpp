@@ -98,16 +98,19 @@ void drawImage(const WefaxStatus& status) {
   uint8_t row[wefax::WIDTH];
   uint16_t pixels[kImageWidth];
   const uint32_t available = status.totalRows - status.oldestRow;
+  const uint32_t viewRows = available > static_cast<uint32_t>(viewOffset)
+    ? available - static_cast<uint32_t>(viewOffset) : 0;
+  const uint16_t shown = static_cast<uint16_t>(viewRows < kImageHeight ? viewRows : kImageHeight);
   const uint32_t newest = status.totalRows ? status.totalRows - 1 - static_cast<uint32_t>(viewOffset) : 0;
-  for (uint16_t y = 0; y < kImageHeight; ++y) {
-    if (available <= y + static_cast<uint32_t>(viewOffset)) break;
-    const uint32_t rowNumber = newest - (kImageHeight - 1 - y);
+  const uint16_t top = kImageHeight - shown;
+  for (uint16_t y = 0; y < shown; ++y) {
+    const uint32_t rowNumber = newest - (shown - 1 - y);
     if (!service.copyRow(rowNumber, row, sizeof(row))) continue;
     for (uint16_t x = 0; x < kImageWidth; ++x) {
       const uint8_t grey = row[(static_cast<uint32_t>(x) * wefax::WIDTH) / kImageWidth];
       pixels[x] = static_cast<uint16_t>(((grey >> 3) << 11) | ((grey >> 2) << 5) | (grey >> 3));
     }
-    spr.pushImage(20, 52 + y, kImageWidth, 1, pixels);
+    spr.pushImage(20, 52 + top + y, kImageWidth, 1, pixels);
   }
   spr.setFont(FONT_SMALL);
   spr.setTextDatum(BL_DATUM);

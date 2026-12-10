@@ -47,7 +47,7 @@ uint8_t restoreNetworkMode=NET_OFF;
 uint32_t lastRefresh=0;
 uint32_t lastAutoBfoAdjust=0;
 uint8_t baudIndex=0;
-const float baudChoices[3]={45.45f,50.0f,75.0f};
+const float baudChoices[2]={45.45f,50.0f};
 const char* const polarityNames[3]={"AUTO","NORMAL","REVERSE"};
 uint8_t polarityIndex=0;
 bool bfoAuto=true;
@@ -219,9 +219,9 @@ void acceptRttyPreset() {
   if(applied && preset) {
     commitRttyPresetPreview();
     float baud=preset->recommendedBaud;
-    if(baud!=45.45f && baud!=50.0f && baud!=75.0f) baud=45.45f;
+    if(baud!=45.45f && baud!=50.0f) baud=45.45f;
     baudIndex=0;
-    for(uint8_t i=0;i<3;++i)
+    for(uint8_t i=0;i<2;++i)
       if(fabsf(baudChoices[i]-baud)<0.01f) baudIndex=i;
     service.setBaud(baudChoices[baudIndex]);
     polarityIndex=0;
@@ -315,8 +315,8 @@ void rttyUiRotate(int16_t delta) {
     if(menuEditing) {
       if(menuIndex==2) {
         int next=static_cast<int>(baudIndex)+delta;
-        while(next<0) next+=3;
-        baudIndex=static_cast<uint8_t>(next%3);
+        while(next<0) next+=2;
+        baudIndex=static_cast<uint8_t>(next%2);
         service.setBaud(baudChoices[baudIndex]);
       } else if(menuIndex==3) {
         int next=static_cast<int>(polarityIndex)+delta;

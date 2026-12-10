@@ -1,68 +1,34 @@
-// Host-side regression tests for the ATS Mini CW decoder.
-// Adapted as an independent test harness with reference to RESONIK 2.46-r5.
-// Copyright (c) 2025 ESP32-SI4732 Radio
-// Copyright (c) 2026 Mohammad Bahrololoum (EP2MHB)
-// MIT License; see the repository LICENSE for the full terms.
-#include "../src/cw/CwDecoder.h"
+// Host-side regression test for the Amberwave-derived 6 kHz CW decoder.
+// Copyright (c) 2025 ESP32-SI4732 Radio. MIT License; see repository LICENSE.
+#include "../src/cw/NewCWDecoder.h"
 #include <assert.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string>
 #include <vector>
-
-static const char* morse(char c) {
-  static const char* const letters[]={".-","-...","-.-.","-..",".","..-.","--.","....","..",".---","-.-",".-..","--","-.","---",".--.","--.-",".-.","...","-","..-","...-",".--","-..-","-.--","--.."};
-  if(c>='A'&&c<='Z') return letters[c-'A'];
-  return "";
+static const char* code(char c){
+ static const char* letters[]={".-","-...","-.-.","-..",".","..-.","--.","....","..",".---","-.-",".-..","--","-.","---",".--.","--.-",".-.","...","-","..-","...-",".--","-..-","-.--","--.."};
+ static const char* digits[]={"-----",".----","..---","...--","....-",".....","-....","--...","---..","----."};
+ if(c>='A'&&c<='Z')return letters[c-'A'];if(c>='0'&&c<='9')return digits[c-'0'];return "";
 }
-static void emit(std::vector<int16_t>& out,bool on,float units,float wpm,float tone,float fs,float& phase) {
-  const int n=(int)(units*1.2f/wpm*fs);
-  for(int i=0;i<n;++i) {
-    phase+=2.0f*3.14159265358979323846f*tone/fs;
-    float v=2048.0f+(on?1200.0f*sinf(phase):0.0f);
-    out.push_back((int16_t)v);
-  }
+static void emit(std::vector<int16_t>&v,bool on,float units,float wpm,float hz,float&phase){
+ int n=(int)(units*1.2f/wpm*6000.0f);
+ for(int i=0;i<n;i++){phase+=6.28318530718f*hz/6000.0f;v.push_back((int16_t)(on?12000.0f*sinf(phase):0));}
 }
-static std::vector<int16_t> makeSignal(const char* msg,float wpm,float tone,float fs) {
-  std::vector<int16_t> out; float phase=0;
-  emit(out,false,10,wpm,tone,fs,phase);
-  for(const char* p=msg;*p;++p) {
-    if(*p==' ') { emit(out,false,5,wpm,tone,fs,phase); continue; }
-    const char* code=morse(*p);
-    for(const char* q=code;*q;++q) {
-      emit(out,true,*q=='-'?3.0f:1.0f,wpm,tone,fs,phase);
-      emit(out,false,1,wpm,tone,fs,phase);
-    }
-    emit(out,false,2,wpm,tone,fs,phase);
-  }
-  emit(out,false,20,wpm,tone,fs,phase);
-  return out;
-}
-static std::string run(const std::vector<int16_t>& samples,float tone,float fs) {
-  CwDecoder decoder; decoder.begin(fs,tone);
-  for(size_t i=0;i<samples.size();i+=24) {
-    const size_t count=samples.size()-i<24?samples.size()-i:24;
-    decoder.push(&samples[i],(int)count);
-  }
-  return decoder.getText();
-}
-static bool endsWith(const std::string& value,const char* suffix) {
-  while(!value.empty()&&value.back()==' ') value.pop_back();
-  const std::string tail(suffix);
-  return value.size()>=tail.size()&&value.compare(value.size()-tail.size(),tail.size(),tail)==0;
-}
-int main() {
-  const char* message="TEST";
-  const float tones[]={500.0f,700.0f,1000.0f};
-  for(float tone:tones) {
-    const auto samples=makeSignal(message,20.0f,tone,4000.0f);
-    const std::string decoded=run(samples,tone,4000.0f);
-    printf("CW 4 kHz / %.0f Hz: %s\n",tone,decoded.c_str());
-    assert(endsWith(decoded,message));
-  }
-  const auto fast=makeSignal("CQ TEST",30.0f,700.0f,4000.0f);
-  assert(endsWith(run(fast,700.0f,4000.0f),"CQ TEST"));
-  puts("TestCwDecoder: all tests passed");
-  return 0;
+static void collect(void*ctx,char c){static_cast<std::string*>(ctx)->push_back(c);}
+int main(){
+ const char* message="CQ TEST 123";std::vector<int16_t> pcm;float phase=0;
+ emit(pcm,false,20,20,700,phase);
+ for(const char*p=message;*p;p++){
+  if(*p==' '){emit(pcm,false,7,20,700,phase);continue;}
+  const char*m=code(*p);
+  for(;*m;m++){emit(pcm,true,*m=='-'?3:1,20,700,phase);emit(pcm,false,1,20,700,phase);}
+  emit(pcm,false,3,20,700,phase);
+ }
+ emit(pcm,false,20,20,700,phase);
+ cw::Decoder decoder;std::string decoded;decoder.ctx=&decoded;decoder.onChar=collect;decoder.reset();decoder.process(pcm.data(),pcm.size());
+ printf("CW decoded: %s (%d WPM, %.0f Hz)\n",decoded.c_str(),decoder.wpm(),decoder.pitchHz());
+ assert(decoded.find("CQ TEST 123")!=std::string::npos);
+ puts("TestCwDecoder: passed");return 0;
 }

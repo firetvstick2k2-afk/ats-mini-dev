@@ -1,0 +1,1 @@
+NAVTEX receiver ported from Amberwave SITOR-B / CCIR 476 decoder, including 6 kHz soft-demodulator input, NAVTEX status and text page, Actions menu, and 518/490/4208.5 kHz USB dial presets. Hardware reception still requires validation on the target ATS Mini ESP32-S3 device.

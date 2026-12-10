@@ -67,6 +67,26 @@ const BandLabel bandLabels[] =
   {29600, 30000,  "9m BC"         }
 };
 
+// Return the most specific band label for a dial frequency in kHz.
+// Narrower overlapping ranges (for example 30m FT8 inside 30m CW) win.
+const char *getBandLabelForFrequency(uint16_t freq)
+{
+  const BandLabel *match = nullptr;
+  uint16_t bestWidth = UINT16_MAX;
+  for(size_t i = 0; i < ITEM_COUNT(bandLabels); ++i)
+  {
+    const BandLabel &candidate = bandLabels[i];
+    if(freq < candidate.freq_start || freq > candidate.freq_end) continue;
+    const uint16_t width = candidate.freq_end - candidate.freq_start;
+    if(!match || width <= bestWidth)
+    {
+      match = &candidate;
+      bestWidth = width;
+    }
+  }
+  return match ? match->name : nullptr;
+}
+
 // FIXME: this might be slow
 bool eibiAvailable()
 {

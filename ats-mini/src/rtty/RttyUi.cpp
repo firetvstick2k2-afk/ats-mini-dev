@@ -48,7 +48,7 @@ uint32_t lastRefresh=0;
 uint32_t lastAutoBfoAdjust=0;
 uint8_t baudIndex=0;
 const float baudChoices[2]={45.45f,50.0f};
-const char* const polarityNames[3]={"AUTO","NORMAL","REVERSE"};
+const char* const polarityNames[2]={"NORMAL","REVERSE"};
 uint8_t polarityIndex=0;
 bool bfoAuto=true;
 uint8_t volumeBefore=0;
@@ -320,8 +320,8 @@ void rttyUiRotate(int16_t delta) {
         service.setBaud(baudChoices[baudIndex]);
       } else if(menuIndex==3) {
         int next=static_cast<int>(polarityIndex)+delta;
-        while(next<0) next+=3;
-        polarityIndex=static_cast<uint8_t>(next%3);
+        while(next<0) next+=2;
+        polarityIndex=static_cast<uint8_t>(next%2);
         service.setPolarity(polarityIndex);
       } else if(menuIndex==4) {
         int next=static_cast<int>(volume)+delta;

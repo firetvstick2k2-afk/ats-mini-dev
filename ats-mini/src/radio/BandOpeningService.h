@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include <freertos/semphr.h>
 
 class BandOpeningService {
 public:

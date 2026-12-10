@@ -71,6 +71,7 @@
 #define CMD_WEFAX_DECODER 0x5100 // Amberwave WEFAX image receiver
 #define CMD_NAVTEX_DECODER 0x5200 // Amberwave NAVTEX SITOR-B receiver
 #define CMD_EIBI_ON_AIR 0x5300 // EiBi scheduled on-air station browser
+bool tuneEiBiFrequency(uint16_t frequencyKHz);
 
 
 

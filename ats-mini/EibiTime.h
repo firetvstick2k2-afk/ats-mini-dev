@@ -12,6 +12,10 @@
 
 #include <stdint.h>
 
+#ifndef EIBI_ALL_DAYS
+#define EIBI_ALL_DAYS 0x7F
+#endif
+
 // Day names of the Days column. -1: not a day name
 static inline int eibiDayIndex(const char *s)
 {

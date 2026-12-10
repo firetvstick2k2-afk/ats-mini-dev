@@ -45,6 +45,16 @@ void drawLayoutNewUI()
     drawLongStationName(stationName + 1, 145, 102);
   else if(*stationName)
     drawStationName(stationName, 145, 102);
+  else if(getCurrentBand()->bandType != FM_BAND_TYPE)
+  {
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel)
+    {
+      spr.setTextDatum(TC_DATUM);
+      spr.setTextColor(TH.rds_text);
+      spr.drawString(bandLabel, 145, 102, FONT_SMALL);
+    }
+  }
 
   // Menü / Sidebar bei Tastendruck
   if(currentCmd != CMD_NONE && currentCmd != CMD_SCAN && currentCmd != CMD_FREQ)

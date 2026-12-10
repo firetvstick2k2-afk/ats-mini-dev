@@ -34,6 +34,7 @@ bool RttyService::enter() {
   dc_=2048.0f;
   baud_=45.45f;
   polarity_=0;
+  decoder_.setReverse(false);
   decoder_.ctx=this;
   decoder_.onChar=onDecodedChar;
   decoder_.configure(static_cast<int>(lroundf(kSampleRate/baud_)),2125.0f,400.0f,
@@ -118,7 +119,7 @@ void RttyService::appendChar(char c) {
 }
 
 void RttyService::setBaud(float value) {
-  if(value!=45.45f && value!=50.0f && value!=75.0f) return;
+  if(value!=45.45f && value!=50.0f) return;
   baud_=value;
   if(!decoderMutex_) return;
   xSemaphoreTake(decoderMutex_,portMAX_DELAY);

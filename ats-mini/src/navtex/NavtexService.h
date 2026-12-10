@@ -33,8 +33,10 @@ private:
   rtty::Decoder demodulator_;
   navtex::Decoder decoder_;
   SemaphoreHandle_t decoderMutex_ = nullptr;
+  SemaphoreHandle_t workerStopped_ = nullptr;
   TaskHandle_t captureTask_ = nullptr;
   volatile bool active_ = false;
+  volatile bool stopRequested_ = false;
   bool initialized_ = false;
   float dc_ = 2048.0f;
   static constexpr size_t TEXT_MAX = 512;

@@ -1,128 +1,190 @@
 #include "RttyDecoder.h"
+
 #include <math.h>
 #include <string.h>
-#include <stdint.h>
+#include <algorithm>
 
-// Port of the RESONIK R5 RTTY approach (DigiDecoders.h, MIT):
-// bit-long coherent tone filters, independent recent-peak normalisation,
-// simultaneous normal/reversed framers, and framing-error-based polarity
-// selection. Adapted to the ATS Mini's existing 8 kHz float input/API.
+namespace rtty {
 
-namespace {
-constexpr int kTextMax=64, kFilterMax=400;
-constexpr float kPi=3.14159265358979323846f;
-struct ToneFilter {
-  float c=1,s=0,dc=1,ds=0,re[kFilterMax]{},im[kFilterMax]{};
-  int n=132,pos=0; float sumRe=0,sumIm=0;
-  void begin(float fs,float hz,int len) {
-    if(len<8) len=8; if(len>kFilterMax) len=kFilterMax;
-    n=len; pos=0; sumRe=sumIm=0;
-    memset(re,0,sizeof(re)); memset(im,0,sizeof(im));
-    setFreq(fs,hz); c=1; s=0;
-  }
-  void setFreq(float fs,float hz) { float w=2*kPi*hz/fs; dc=cosf(w); ds=sinf(w); }
-  float push(float x) {
-    float r=x*c,i=-x*s,nc=c*dc-s*ds,ns=c*ds+s*dc; c=nc; s=ns;
-    sumRe+=r-re[pos]; sumIm+=i-im[pos]; re[pos]=r; im[pos]=i;
-    if(++pos>=n) { pos=0; float g=1.5f-0.5f*(c*c+s*s); c*=g; s*=g; }
-    return sqrtf(sumRe*sumRe+sumIm*sumIm)/(float)n;
-  }
-};
-struct Framer {
-  float spb=176,prev=1,t=0; int state=0,bits=0,k=0;
-  void reset(float v) { spb=v; prev=1; t=0; state=bits=k=0; }
-  int push(float d) {
-    int r=-1;
-    if(!state) { if(prev>0 && d<=0) { state=1; t=0; } }
-    else {
-      t+=1; if(t>=((float)k+0.5f)*spb) {
-        bool one=d>0;
-        if(k==0) { if(one) state=0; else { bits=0; k=1; } }
-        else if(k<=5) { if(one) bits|=1<<(k-1); k++; }
-        else { r=one?bits:-2; state=0; k=0; }
-        if(!state) k=0;
-      }
+static const float TWO_PI_F = 6.28318531f;
+static const int LOCK_SAMPLES = 2 * SAMPLE_RATE;
+
+// ITA2 with the US figures; 0: not printed
+static const char LETTERS[32] = {
+  0, 'E', '\n', 'A', ' ', 'S', 'I', 'U', 0, 'D', 'R', 'J', 'N', 'F', 'C', 'K',
+  'T', 'Z', 'L', 'W', 'H', 'Y', 'P', 'Q', 'O', 'B', 'G', 0, 'M', 'X', 'V', 0 };
+static const char FIGURES[32] = {
+  0, '3', '\n', '-', ' ', 0, '8', '7', 0, '$', '4', '\'', ',', '!', ':', '(',
+  '5', '"', ')', '2', '#', '6', '0', '1', '9', '?', '&', 0, '.', '/', ';', 0 };
+enum { CODE_FIGS = 27, CODE_LTRS = 31, CODE_SPACE = 4 };
+
+static void fft(float *re, float *im, int n)
+{
+  for (int i = 1, j = 0; i < n; i++) {
+    int b = n >> 1;
+    for (; j & b; b >>= 1) j ^= b;
+    j |= b;
+    if (i < j) {
+      std::swap(re[i], re[j]);
+      std::swap(im[i], im[j]);
     }
-    prev=d; return r;
   }
-};
-ToneFilter tones[2]; Framer framers[2];
-float baud=45.45f,spb=8000.0f/45.45f,loHz=0,hiHz=0,peak[2]{},score[2]{};
-int selected=0; RttyPolarity polarity=RTTY_POL_AUTO; bool figs[2]{};
-char text[65]{}; size_t textLen=0;
-void put(char c) {
-  if(!c) return;
-  if(textLen>=64) { memmove(text,text+1,63); textLen=63; }
-  text[textLen++]=c;
-}
-void emit(int p,int code) {
-  static const char ltrs[32]={0,'E','\n','A',' ','S','I','U','\r','D','R','J','N','F','C','K','T','Z','L','W','H','Y','P','Q','O','B','G',0,'M','X','V',0};
-  static const char fig[32]={0,'3','\n','-',' ','\'','8','7','\r','$','4','\'',',','!',':','(','5','+',')','2','#','6','0','1','9','?','&',0,'.','/','=',0};
-  if(code==0x1B) { figs[p]=true; return; }
-  if(code==0x1F) { figs[p]=false; return; }
-  char c=(figs[p]?fig:ltrs)[code&31];
-  if(code==0x04) figs[p]=false;
-  if(c=='\r') return;
-  put(c);
-}
-void configure() {
-  spb=8000.0f/baud; int len=(int)(spb+0.5f);
-  float centre=(loHz+hiHz)*0.5f,shift=hiHz-loHz;
-  tones[0].begin(8000,centre-shift*0.5f,len);
-  tones[1].begin(8000,centre+shift*0.5f,len);
-  framers[0].reset(spb); framers[1].reset(spb);
-  peak[0]=peak[1]=score[0]=score[1]=0;
-  selected=polarity==RTTY_POL_REVERSE?1:0; figs[0]=figs[1]=false;
-}
-}
-void rtty_init() {
-  loHz=hiHz=0; textLen=0; text[0]=0;
-  peak[0]=peak[1]=score[0]=score[1]=0;
-  framers[0].reset(spb); framers[1].reset(spb);
-  figs[0]=figs[1]=false; selected=0;
-}
-void rtty_set_tones(float a,float b) {
-  if(a<=0 || b<=0) { loHz=hiHz=0; peak[0]=peak[1]=score[0]=score[1]=0; return; }
-  float l=fminf(a,b),h=fmaxf(a,b);
-  if(loHz>0 && fabsf(l-loHz)<1 && fabsf(h-hiHz)<1) return;
-  loHz=l; hiHz=h; configure();
-}
-void rtty_set_baud(float b) {
-  if(b<30 || b>300 || fabsf(b-baud)<0.001f) return;
-  baud=b; if(loHz>0) configure(); else spb=8000.0f/baud;
-}
-void rtty_set_polarity(RttyPolarity p) {
-  if(p>RTTY_POL_REVERSE) return; polarity=p;
-  if(p==RTTY_POL_NORMAL) selected=0; else if(p==RTTY_POL_REVERSE) selected=1;
-}
-float rtty_mark_hz() { return loHz<=0?0:(selected==0?loHz:hiHz); }
-float rtty_space_hz() { return loHz<=0?0:(selected==0?hiHz:loHz); }
-float rtty_baud() { return baud; }
-bool rtty_active() { return loHz>0 && (score[0]>0 || score[1]>0); }
-void rtty_process(const float*x,int n) {
-  if(!x || n<=0 || loHz<=0) return;
-  for(int i=0;i<n;i++) {
-    float a=tones[0].push(x[i]),b=tones[1].push(x[i]);
-    peak[0]=a>peak[0]?a:peak[0]*0.9995f; peak[1]=b>peak[1]?b:peak[1]*0.9995f;
-    float d=a/(peak[0]+1e-3f)-b/(peak[1]+1e-3f);
-    for(int p=0;p<2;p++) {
-      if((polarity==RTTY_POL_NORMAL && p==1)||(polarity==RTTY_POL_REVERSE && p==0)) continue;
-      int code=framers[p].push(p?-d:d);
-      if(code!=-1) score[p]*=0.97f;
-      if(code==-2) score[p]-=1;
-      else if(code>=0) {
-        score[p]+=1;
-        if(polarity==RTTY_POL_AUTO) { if(score[p]>score[1-p]+3) selected=p; }
-        else selected=polarity==RTTY_POL_REVERSE?1:0;
-        if(p==selected) emit(p,code);
+  for (int len = 2; len <= n; len <<= 1) {
+    float wr = cosf(TWO_PI_F / len), wi = -sinf(TWO_PI_F / len);
+    for (int i = 0; i < n; i += len) {
+      float cr = 1, ci = 0;
+      for (int k = 0; k < len / 2; k++) {
+        int a = i + k, b = a + len / 2;
+        float tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr;
+        im[b] = im[a] - ti;
+        re[a] += tr;
+        im[a] += ti;
+        float t = cr * wr - ci * wi;
+        ci = cr * wi + ci * wr;
+        cr = t;
       }
     }
   }
 }
-size_t rtty_take_text(char*buf,size_t size) {
-  if(!buf || !size) return 0;
-  size_t n=textLen<size-1?textLen:size-1;
-  memcpy(buf,text,n); buf[n]=0;
-  if(n<textLen) { memmove(text,text+n,textLen-n); textLen-=n; } else textLen=0;
-  return n;
+
+void Decoder::reset()
+{
+  memset(ring, 0, sizeof(ring));
+  memset(spec, 0, sizeof(spec));
+  memset(tone, 0, sizeof(tone));
+  for (int i = 0; i < LUT; i++) sine[i] = (int16_t)lroundf(32767 * sinf(TWO_PI_F * i / LUT));
+  for (int i = 0; i < FFT; i++) window[i] = 0.5f - 0.5f * cosf(TWO_PI_F * (i + 0.5f) / FFT);
+  setTones(startLow);
+  n = 0;
+  lockHold = 0;
+  last = true;
+  timer = 0;
+  bit = -1;
+  shiftReg = 0;
+  figures = false;
 }
+
+void Decoder::setTones(float lowerHz)
+{
+  low = lowerHz;
+  for (int k = 0; k < 2; k++)
+    tone[k].step = (uint32_t)((double)(low + k * shift) / SAMPLE_RATE * 4294967296.0);
+}
+
+void Decoder::searchTones()
+{
+  for (int i = 0; i < FFT; i++) {
+    re[i] = ring[(n + i) & (FFT - 1)] * window[i];
+    im[i] = 0;
+  }
+  fft(re, im, FFT);
+  for (int k = 0; k < FFT / 2; k++) spec[k] += 0.06f * (re[k] * re[k] + im[k] * im[k] - spec[k]);
+  if (n < 6 * FFT) return;                             // Too few frames averaged yet
+
+  const float binHz = (float)SAMPLE_RATE / FFT;
+  auto at = [&](float hz) {
+    float x = hz / binHz;
+    int k = (int)x;
+    return spec[k] + (x - k) * (spec[k + 1] - spec[k]);
+  };
+
+  float best = 0, bestHz = low;
+  for (float f = searchLo; f <= searchHi; f += 3.0f) {
+    float s = at(f) * at(f + shift);
+    if (s > best) { best = s; bestHz = f; }
+  }
+
+  int lo = (int)(TONE_LO / binHz), count = (int)((TONE_HI + shift) / binHz) - lo;
+  memcpy(sorted, spec + lo, count * sizeof(float));
+  std::nth_element(sorted, sorted + count / 3, sorted + count);
+  float noise = sorted[count / 3] + 1.0f;
+
+  float a = at(bestHz), b = at(bestHz + shift);
+  if (sqrtf(a * b) < 6.0f * noise || a < 3.0f * noise || b < 3.0f * noise) return;
+
+  float cur = at(low) * at(low + shift);
+  bool near = fabsf(bestHz - low) < 25.0f;
+  if (near) setTones(low + 0.15f * (bestHz - low));
+  else if (!locked() || best > 2.5f * cur) setTones(bestHz);
+  else return;
+  lockHold = LOCK_SAMPLES;
+}
+
+// One-bit matched filter: the magnitude of the tone over the last BIT samples
+float Decoder::filter(Tone &t, int16_t x)
+{
+  int slot = n % bitLen, p = t.phase >> 22;
+  t.phase += t.step;
+  int16_t i = (int16_t)((x * sine[(p + LUT / 4) & (LUT - 1)]) >> 15);
+  int16_t q = (int16_t)((x * sine[p]) >> 15);
+  t.sumI += i - t.i[slot];
+  t.sumQ += q - t.q[slot];
+  t.i[slot] = i;
+  t.q[slot] = q;
+  float m = sqrtf((float)t.sumI * t.sumI + (float)t.sumQ * t.sumQ) * (2.0f / bitLen);
+
+  // Envelope and noise floor of this tone, for the threshold correction
+  t.peak += (m > t.peak ? 1.0f / (bitLen / 4) : 1.0f / (bitLen * 16)) * (m - t.peak);
+  t.noise += (m < t.noise ? 1.0f / (bitLen / 4) : 1.0f / (bitLen * 48)) * (m - t.noise);
+  return m;
+}
+
+void Decoder::process(const int16_t *samples, size_t count)
+{
+  for (size_t i = 0; i < count; i++) {
+    int16_t x = samples[i];
+    ring[n & (FFT - 1)] = x;
+
+    float l = filter(tone[0], x), h = filter(tone[1], x);
+    float noise = std::min(tone[0].noise, tone[1].noise);
+    // Automatic threshold correction: each tone is clipped to its own envelope, so selective
+    // fading of one of them does not bias the decision
+    float lc = std::max(std::min(l, tone[0].peak), noise) - noise;
+    float hc = std::max(std::min(h, tone[1].peak), noise) - noise;
+    float le = std::max(tone[0].peak - noise, 0.0f), he = std::max(tone[1].peak - noise, 0.0f);
+    float v = hc * he - lc * le - 0.25f * (he * he - le * le);
+    if (onSoft) onSoft(ctx, reverse ? -v : v);
+    else slice(reverse ? v < 0 : v > 0);
+
+    n++;
+    if (lockHold > 0) lockHold--;
+    if (n >= FFT && !(n & (FFT / 2 - 1))) searchTones();
+  }
+}
+
+// Start bit (space), five data bits, stop bit (mark). The filters lag half a bit, so their
+// output crosses over half a bit after an edge and is best read half a bit after that.
+void Decoder::slice(bool mark)
+{
+  if (bit < 0) {
+    if (last && !mark) {
+      bit = 0;
+      timer = bitLen / 2;
+      shiftReg = 0;
+    }
+  } else if (--timer <= 0) {
+    timer = bitLen;
+    if (bit == 0) {
+      if (mark) bit = -2;                              // A glitch, not a start bit
+    } else if (bit <= 5) {
+      if (mark) shiftReg |= 1 << (bit - 1);
+    } else {
+      if (mark && locked()) character(shiftReg);
+      bit = -2;
+    }
+    bit++;
+  }
+  last = mark;
+}
+
+void Decoder::character(int code)
+{
+  if (code == CODE_FIGS) { figures = true; return; }
+  if (code == CODE_LTRS) { figures = false; return; }
+  char c = (figures ? FIGURES : LETTERS)[code];
+  if (code == CODE_SPACE) figures = false;             // Unshift on space
+  if (c && onChar) onChar(ctx, c);
+}
+
+} // namespace rtty

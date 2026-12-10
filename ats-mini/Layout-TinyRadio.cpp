@@ -109,9 +109,18 @@ void drawLayoutTinyRadio()
   const char *station = getStationName();
   spr.setTextDatum(TC_DATUM);
   spr.setTextColor(CYAN);
-  if(station && *station) spr.drawString(station, 160, 104, FONT_SMALL);
+  if(station && *station)
+  {
+    if((uint8_t)*station == 0xFF) ++station;
+    spr.drawString(station, 160, 104, FONT_SMALL);
+  }
+  else if(getCurrentBand()->bandType != FM_BAND_TYPE)
+  {
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel) spr.drawString(bandLabel, 160, 104, FONT_SMALL);
+  }
   spr.setTextColor(WHITE);
-  if(rt && *rt) spr.drawString(rt, 160, 119, FONT_SMALL);
+  if(currentMode == FM && rt && *rt) spr.drawString(rt, 160, 119, FONT_SMALL);
 
   // Frequency ruler, centered on the tuned frequency.
   const uint32_t f = currentFrequency + (isSSB() ? currentBFO/1000 : 0);

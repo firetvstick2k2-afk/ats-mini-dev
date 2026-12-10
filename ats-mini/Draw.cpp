@@ -52,7 +52,7 @@ void quickMenuSelect()
 static void drawQuickMenuOverlay()
 {
   if(!quickMenuActive) return;
-  const int panelW = 224, panelH = 154;
+  const int panelW = 224, panelH = 162;
   const int x = (spr.width() - panelW) / 2;
   const int y = (spr.height() - panelH) / 2;
   // Use the active theme palette so the overlay works with every UI theme.
@@ -64,7 +64,7 @@ static void drawQuickMenuOverlay()
   spr.drawString("QUICK MENU", x + panelW / 2, y + 13);
   for(uint8_t i = 0; i < QUICK_MENU_ITEMS; ++i)
   {
-    const int rowY = y + 27 + i * 20;
+    const int rowY = y + 27 + i * 17;
     if(i == quickMenuSelection)
     {
       spr.fillRoundRect(x + 8, rowY, panelW - 16, 19, 4, TH.menu_hl_bg);

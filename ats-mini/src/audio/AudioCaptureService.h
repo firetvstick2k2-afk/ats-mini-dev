@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 
 class AudioCaptureService {
 public:
@@ -13,7 +14,7 @@ public:
   bool begin();
   bool subscribe(void* context, Consumer consumer);
   void unsubscribe(void* context);
-  bool running() const { return initialized_; }
+  bool running() const { return taskRunning_; }
 
 private:
   struct Subscriber { void* context = nullptr; Consumer consumer = nullptr; };
@@ -25,6 +26,9 @@ private:
   portMUX_TYPE mux_ = portMUX_INITIALIZER_UNLOCKED;
   Subscriber subscribers_[kMaxSubscribers]{};
   bool initialized_ = false;
+  SemaphoreHandle_t lifecycleMutex_ = nullptr;
+  TaskHandle_t taskHandle_ = nullptr;
+  volatile bool taskRunning_ = false;
 };
 
 // One capture task shared by all subscriber-based digital decoders.

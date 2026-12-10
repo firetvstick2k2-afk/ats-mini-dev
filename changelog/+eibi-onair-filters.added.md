@@ -1,0 +1,1 @@
+The EiBi schedule now exposes UTC-aware On Air queries that respect the transmission weekday, including schedules crossing midnight. The query API supports frequency-band and language filters, and the available language codes are collected dynamically from the downloaded schedule.

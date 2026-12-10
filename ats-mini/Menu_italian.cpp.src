@@ -15,9 +15,9 @@
 #include "src/radio/DecoderFrequencyList.h"
 #include "src/ftx/FtxUi.h"
 #include "src/ftx/AmberwaveFtxUi.h"
-#include "src/cw/CwUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/navtex/NavtexUi.h"
+#include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"
 #include "src/radio/FmDxUi.h"
 #include "MorseRemote.h"
@@ -137,33 +137,26 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "RF MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "INDIETRO" };
+static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "INDIETRO" };
 static uint8_t rfMonitorMenuIdx = 0;
-static const char *rfMonitorMenu[] = { "RF WATERFALL", "STORICO SEGNALE", "BAND MONITOR", "INDIETRO" };
-static uint8_t decoderMenuIdx = 0;
-static const char *decoderMenu[] = {
-  "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY",
-  "FT8 ORIGINALE", "FT8 WATERFALL", "NAVTEX"
-};
-static const char *decoderMenuXXL[] = {
-  "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY",
-  "FT8 ORIGINALE", "FT8 WATERFALL", "NAVTEX"
-};
+static const char *rfMonitorMenu[] = { "RF-WATERFALL", "SIGNALHISTORIE", "BANDMONITOR", "INDIETRO" };
 static const char *decoderCategoryLabels[] = {
   "CW",
   "FT8",
   "FT4",
   "RTTY",
   "DWD / Pinneberg",
-  "NCDXF Beacons",
-  "Time Signals",
-  "Shortwave Broadcast",
-  "SSB QSO",
-  "Signal / Data",
+  "Fari NCDXF",
+  "Segnali orari",
+  "Radiodiffusione a onde corte",
+  "QSO SSB",
+  "Segnali / Dati",
   "CB",
   "NAVTEX",
 };
 static uint8_t decoderCategoryIndex = 0;
+static uint8_t decoderMenuIdx = 0;
+static const char *decoderMenu[] = { "INDIETRO", "FREQUENZE DECODER", "DECODER CW", "DECODER RTTY", "FT8 ORIGINAL", "FT8 WATERFALL", "NAVTEX" };
 static uint8_t decoderPresetIndex = 0;
 static bool decoderPresetView = false;
 static bool decoderPreviewSpeakerWasEnabled = true;
@@ -177,27 +170,15 @@ static void restoreDecoderFrequencyPreviewAudio()
 static uint32_t decoderSelectionChangedAt = 0;
 static int16_t decoderLastTunedPreset = -1;
 int8_t spectrumMenuIdx = 0;
-static const char *spectrumMenu[] = { "Spet. VHF", "Spet. ALL" };
-static const char *spectrumMenuXXL[] = { "SPETTRO VHF", "SPETTRO COMPLETO" };
+static const char *spectrumMenu[] = { "VHF SPEKTRUM", "Spettro di tutte le bande" };
 
 static const char *menu[] =
 {
-  "Volume", "Tastiera", "Bande", "Modalita", "BFO", "Passo",
-  "Ricerca", "Scansione", "Memorie", "Squelch", "Larghezza",
-  "Frequenza", "AGC/ATT", "AVC", "SoftMute",
-  "DUAL RX", "VFO A/B", "Spettro VHF", "Spettro completo",
-  "Layout UI", "Programmi", "Impostazioni", "Indietro",
-};
-
-// Full labels are used only by the XXL full-screen menu.
-// Keep the compact menu[] labels at 10 characters or fewer.
-static const char *menuXXL[] =
-{
-  "VOLUME", "TASTIERA", "BANDE", "MODALITA", "BFO", "PASSO",
-  "RICERCA", "SCANSIONE", "MEMORIE", "SQUELCH", "LARGHEZZA DI BANDA",
-  "FREQUENZA", "AGC/ATTENUAZIONE", "AVC", "RIDUZIONE RUMORE",
-  "DUAL RX", "VFO A/B", "SPETTRO VHF", "SPETTRO COMPLETO",
-  "LAYOUT UI", "PROGRAMMI", "IMPOSTAZIONI", "INDIETRO"
+  "VOLUME", "KEYPAD", "BAND", "MODALITÀ", "BFO", "PASSI",
+  "RICERCA", "SCANSIONE", "MEMORIA", "SQUELCH", "LARGHEZZA DI BANDA",
+  "INSERIMENTO FREQUENZA", "AGC/ATTENUAZIONE", "VOLUME AUTOMATICO", "SOFT-MUTE",
+  "DUAL RX", "VFO A/B", "VHF SPEKTRUM", "SPETTRO DI TUTTE LE BANDE",
+  "UI LAYOUTS", "PROGRAMMI", "IMPOSTAZIONI", "INDIETRO",
 };
 
 #define MENU_BRIGHTNESS   0
@@ -226,29 +207,40 @@ static const char *menuXXL[] =
 bool webDiagEnabled = true;
 
 static uint8_t updateFwIdx = 0;
-static const char *const updateFwActions[] = {"Verifica", "Aggiorna"};
+static const char *const updateFwActions[] = {"Check", "Update"};
 int8_t settingsIdx = MENU_BRIGHTNESS;
 
 static const char *settings[] =
 {
-  "Luminosita", "Data/Ora", "Offset UTC", "Riposo", "Mod. sonno",
-  "Tema", "Layout UI", "Zoom menu", "Direzione", "RDS",
-  "Stereo FM", "Regione FM", "Calibraz.", "DSP Patch",
-  "CaricaEiBi", "AggiornaFW", "Porta USB", "Porta TCP",
-  "Bluetooth", "Wi-Fi", "Info", "Log diag.",
+  "LUMINOSITÀ",
+  "DATA-ORA",
+  "UTC OFFSET",
+  "SOSPENSIONE",
+  "MODALITÀ SOSPENSIONE",
+  "TEMI",
+  "LAYOUT INTERFACCIA",
+  "ZOOM MENU",
+  "DIREZIONE SCORRIMENTO",
+  "TESTO RADIO RDS",
+  "STEREO FM",
+  "REGIONE FM",
+  "CALIBRAZIONE",
+  "DSP Patches",
+  "CARICA EiBi",
+  "AGGIORNA FIRMWARE",
+  "PORTA USB",
+  "PORTA TCP",
+  "BLUETOOTH",
+  "CONNESSIONE WI-FI",
+  "INFO",
+  "LOG DIAGNOSTICO",
 };
 
-static const char *settingsXXL[] =
-{
-  "LUMINOSITA", "DATA E ORA", "FUSO ORARIO UTC", "SOSPENSIONE",
-  "MODALITA SOSPENSIONE", "TEMA", "LAYOUT INTERFACCIA", "ZOOM MENU",
-  "DIREZIONE SCORRIMENTO", "RDS", "STEREO FM", "REGIONE FM",
-  "CALIBRAZIONE", "PATCH DSP", "CARICA DATI EIBI", "AGGIORNA FIRMWARE",
-  "PORTA USB", "PORTA TCP", "BLUETOOTH", "WI-FI", "INFORMAZIONI",
-  "REGISTRO DIAGNOSTICO"
+const FMRegion fmRegions[] = {
+  { 0x1, "EU/JP/AU" },
+  { 0x2, "US" },
 };
 
-const FMRegion fmRegions[] = { { 0x1, "EU/JP/AU" }, { 0x2, "US" } };
 const char *bandModeDesc[] = { "FM", "LSB", "USB", "AM" };
 int getTotalModes() { return(ITEM_COUNT(bandModeDesc)); }
 
@@ -275,7 +267,8 @@ static const RDSMode rdsMode[] =
 uint8_t getRDSMode() { return(rdsMode[rdsModeIdx].mode); }
 
 uint8_t sleepModeIdx = SLEEP_LOCKED;
-static const char *sleepModeDesc[] = { "Bloccato", "Sblocc.", "CPU Riposo" };
+static const char *sleepModeDesc[] =
+{ "Locked", "Unlocked", "CPU Sleep" };
 
 uint8_t utcOffsetIdx = 8;
 const UTCOffset utcOffsets[] =
@@ -316,7 +309,7 @@ static uint8_t dateTimeMinute;
 static uint8_t dateTimeSecond;
 
 uint8_t uiLayoutIdx = 10;
-static const char *uiLayoutDesc[] = { "Originale", "S-Meter", "Nuova UI", "Waterfall", "Pulito", "TEF6686", "TinyRadio", "HJB", "DAB", "Multi Spettro", "phys1cs" };
+static const char *uiLayoutDesc[] = { "Original", "S-Meter", "NewUI", "Waterfall", "Clean", "TEF6686", "TinyRadio", "HJB", "DAB", "Neon Bars", "phys1cs" };
 
 uint8_t usbModeIdx = USB_OFF;
 static const char *usbModeDesc[] = { "Off", "Ad hoc" };
@@ -326,11 +319,11 @@ static const char *tcpModeDesc[] = { "Off", "Ad hoc" };
 
 uint8_t bleModeIdx = BLE_OFF;
 static uint8_t bleModeMenuIdx = BLE_OFF;
-static const char *bleModeDesc[] = { "Off", "Ad hoc", "HID", "Scollega" };
+static const char *bleModeDesc[] = { "Off", "Ad hoc", "HID", "Unpair All" };
 
 uint8_t wifiModeIdx = NET_OFF;
 static uint8_t wifiMenuIdx = NET_OFF;
-static const char *wifiModeDesc[] = { "Off", "WEB CTRL", "WEB+Conn", "Connetti", "Solo sync" };
+static const char *wifiModeDesc[] = { "Off", "WEB CTRL", "WEB+Conn", "Connect", "Sync Only" };
 
 static const Step fmSteps[] = { { 1, "10k", 1 }, { 5, "50k", 5 }, { 10, "100k", 10 }, { 20, "200k", 20 }, { 100, "1M", 10 } };
 static const Step ssbSteps[] = { { 10, "10", 1 }, { 25, "25", 1 }, { 50, "50", 1 }, { 100, "100", 1 }, { 500, "500", 1 }, { 1000, "1k", 1 }, { 5000, "5k", 5 }, { 9000, "9k", 9 }, { 10000, "10k", 10 } };
@@ -569,7 +562,7 @@ static void clickScan(bool shortPress)
     clearStationInfo();
     rssi = snr = 0;
     drawScreen();
-    drawMessage("Scansione...");
+    drawMessage("Scanning...");
     scanRun(currentFrequency, 10);
   }
   else currentCmd = CMD_NONE;
@@ -638,7 +631,7 @@ static void doDspPatches(int16_t enc)
   uint8_t slots[PATCH_SET_COUNT + 1], selected;
   uint8_t count = dspPatchSlots(slots, selected);
   if(!patchesSelect(slots[wrap_range(selected, enc, 0, count - 1)]))
-    statusShow("Patch occupata", "Riprova al termine");
+    statusShow("Patch request busy", "Try again when finished");
 }
 
 void doCal(int16_t enc)
@@ -1008,6 +1001,14 @@ static void clickMenu(int cmd, bool shortPress)
   }
 }
 
+static const char *settingLabel(int idx)
+{
+  if(idx == MENU_WEBLOG) return webDiagEnabled ? "DIAG-LOG: EIN" : "DIAG-LOG: AUS";
+  return settings[idx];
+}
+
+static void doSettings(int16_t enc) { settingsIdx = wrap_range(settingsIdx, enc, 0, ITEM_COUNT(settings) - 1); }
+
 static void clickProgrammesMenu(int idx)
 {
   switch(idx)
@@ -1036,14 +1037,6 @@ static void clickDecoderMenu(int idx)
   }
 }
 
-static const char *settingLabel(int idx)
-{
-  if(idx == MENU_WEBLOG) return webDiagEnabled ? "Log diag.: ON" : "Log diag.: OFF";
-  return settings[idx];
-}
-
-static void doSettings(int16_t enc) { settingsIdx = wrap_range(settingsIdx, enc, 0, LAST_ITEM(settings)); if(settingsIdx == MENU_ZOOM) settingsIdx = (enc >= 0) ? MENU_ZOOM + 1 : MENU_ZOOM - 1; }
-
 static void clickSettings(int cmd, bool shortPress)
 {
   currentCmd = CMD_NONE;
@@ -1069,9 +1062,9 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_DSP_PATCHES: currentCmd = CMD_DSP_PATCHES; break;
     case MENU_ABOUT:      currentCmd = CMD_ABOUT;      break;
     case MENU_WEBLOG:
-      if(webDiagEnabled) webDiagLog("LOG DIAG. DISATT.");
+      if(webDiagEnabled) webDiagLog("DIAGNOSTIC LOG DISABLED");
       webDiagEnabled = !webDiagEnabled;
-      if(webDiagEnabled) webDiagLog("LOG DIAG. ATTIVO");
+      if(webDiagEnabled) webDiagLog("DIAGNOSTIC LOG ENABLED");
       prefsRequestSave(SAVE_SETTINGS, true);
       break;
     case MENU_UPDATEFW:   updateFwIdx = 0; currentCmd = CMD_UPDATEFW; break;
@@ -1144,9 +1137,12 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_AMBERWAVE_FTX: amberwaveFtxUiExit(); break;
     case CMD_SPECTRUM_MENU:
       if(spectrumMenuIdx == 0) spectrumScannerStart();
-      else currentCmd = CMD_SPECTRUM_MENU; // All-band scanner is reserved for a later feature.
+      else currentCmd = CMD_SPECTRUM_MENU; // Gesamtes Bandspektrum folgt später.
       break;
-    case CMD_SETTINGS: clickSettings(settingsIdx, shortPress);break;
+    case CMD_SETTINGS:
+      if(settingsIdx == 0) currentCmd = CMD_MENU;
+      else clickSettings(settingsIdx <= MENU_ZOOM ? settingsIdx - 1 : settingsIdx, shortPress);
+      break;
     case CMD_UPDATEFW: otaRequestLatest(updateFwIdx == 1);break;
     case CMD_MEMORY:   clickMemory(memoryIdx, shortPress);break;
     case CMD_BLEMODE:  clickBleMode(bleModeMenuIdx, shortPress);break;
@@ -1154,7 +1150,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_WIFIMODE: clickWiFiMode(wifiMenuIdx, shortPress);break;
     case CMD_VOLUME:   clickVolume(shortPress);break;
     case CMD_BRT:      currentCmd = CMD_NONE; break;
-    case CMD_UI:       currentCmd = CMD_NONE; break;
+    case CMD_UI:       currentCmd = CMD_NONE; prefsRequestSave(SAVE_SETTINGS, true); break;
     case CMD_MODE:
     case CMD_STEP:
     case CMD_AGC:
@@ -1206,6 +1202,7 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   webDiagLog("selectBand: complete");
 }
 
+// --- Draw Common (wichtig vor den Draw-Funktionen) ---
 static void drawCommon(const char *title, int x, int y, int sx, bool cursor = false)
 {
   spr.setTextDatum(MC_DATUM);
@@ -1220,6 +1217,7 @@ static void drawCommon(const char *title, int x, int y, int sx, bool cursor = fa
     spr.fillRoundRect(6+x, 24+y+(2*16), 66+sx, 16, 2, TH.menu_hl_bg);
 }
 
+// --- BFO Zeichnen (jetzt nach drawCommon) ---
 static void drawBfo(int x, int y, int sx)
 {
   drawCommon("BFO", x, y, sx);
@@ -1260,7 +1258,7 @@ static void drawSettings(int x, int y, int sx)
   spr.fillRoundRect(1+x, 1+y, 76+sx, 110, 4, TH.menu_bg);
   spr.drawRoundRect(1+x, 1+y, 76+sx, 110, 4, TH.menu_border);
   spr.setTextColor(TH.menu_hdr);
-  spr.drawString("Impostaz.", 40+x+(sx/2), 12+y, FONT_SMALL);
+  spr.drawString("Settings", 40+x+(sx/2), 12+y, FONT_SMALL);
   spr.drawLine(1+x, 23+y, 76+sx, 23+y, TH.menu_border);
   spr.setFont(FONT_DEFAULT);
   spr.setTextColor(TH.menu_item);
@@ -1596,7 +1594,7 @@ static void drawAgc(int x, int y, int sx)
   {
     spr.setFont(FONT_LARGE);
     spr.drawString("AGC", 40+x+(sx/2), 48+y);
-    spr.drawString("Attivo", 40+x+(sx/2), 72+y);
+    spr.drawString("On", 40+x+(sx/2), 72+y);
     spr.setFont(FONT_DEFAULT);
   }
   else
@@ -1631,7 +1629,7 @@ static void drawSoftMuteMaxAtt(int x, int y, int sx)
   drawZoomedMenu(menu[MENU_SOFTMUTE]);
   spr.setTextDatum(MC_DATUM);
   spr.setTextColor(TH.menu_param);
-  spr.drawString("Atten. max", 40+x+(sx/2), 32+y, FONT_SMALL);
+  spr.drawString("Max Attn", 40+x+(sx/2), 32+y, FONT_SMALL);
   spr.drawNumber(softMuteMaxAttIdx, 40+x+(sx/2), 60+y, FONT_LARGE);
   spr.drawString("dB", 40+x+(sx/2), 90+y, FONT_LARGE);
 }
@@ -1662,8 +1660,8 @@ static void drawAvc(int x, int y, int sx)
   drawZoomedMenu(menu[MENU_AVC]);
   spr.setTextDatum(MC_DATUM);
   spr.setTextColor(TH.menu_param);
-  if(isSSB() && ssbAvcHold) { spr.drawString("Attesa", 40+x+(sx/2), 60+y, FONT_LARGE); return; }
-  spr.drawString("Guad. max", 40+x+(sx/2), 32+y, FONT_SMALL);
+  if(isSSB() && ssbAvcHold) { spr.drawString("Hold", 40+x+(sx/2), 60+y, FONT_LARGE); return; }
+  spr.drawString("Max Gain", 40+x+(sx/2), 32+y, FONT_SMALL);
   if(currentMode!=FM)
   {
     int currentAvc = isSSB()? SsbAvcIdx : AmAvcIdx;
@@ -1741,7 +1739,7 @@ static void drawZoom(int x, int y, int sx)
   drawZoomedMenu(settings[MENU_ZOOM]);
   spr.setTextDatum(MC_DATUM);
   spr.setTextColor(TH.menu_param);
-  spr.drawString(zoomMenu ? "Attivo" : "Off", 40+x+(sx/2), 60+y, FONT_LARGE);
+  spr.drawString(zoomMenu ? "On" : "Off", 40+x+(sx/2), 60+y, FONT_LARGE);
 }
 
 static void drawScrollDir(int x, int y, int sx)
@@ -1763,19 +1761,19 @@ static void drawInfo(int x, int y, int sx)
   spr.fillRoundRect(1+x, 1+y, 76+sx, 110, 4, TH.box_bg);
   spr.drawRoundRect(1+x, 1+y, 76+sx, 110, 4, 0xFCA0);
 
-  spr.drawString("Passo:", 6+x, 64+y+(-3*16), FONT_SMALL);
+  spr.drawString("Step:", 6+x, 64+y+(-3*16), FONT_SMALL);
   spr.drawString(getCurrentStep()->desc, 48+x, 64+y+(-3*16), FONT_SMALL);
 
-  spr.drawString("Banda:", 6+x, 64+y+(-2*16), FONT_SMALL);
+  spr.drawString("BW:", 6+x, 64+y+(-2*16), FONT_SMALL);
   spr.drawString(getCurrentBandwidth()->desc, 48+x, 64+y+(-2*16), FONT_SMALL);
 
   if(!agcNdx && !agcIdx)
   {
     spr.drawString("AGC:", 6+x, 64+y+(-1*16), FONT_SMALL);
-    spr.drawString("Attivo", 48+x, 64+y+(-1*16), FONT_SMALL);
+    spr.drawString("On", 48+x, 64+y+(-1*16), FONT_SMALL);
   }
   else
-    {
+  {
     sprintf(text, "%2.2d", agcNdx);
     spr.drawString("Att:", 6+x, 64+y+(-1*16), FONT_SMALL);
     spr.drawString(text, 48+x, 64+y+(-1*16), FONT_SMALL);
@@ -1785,7 +1783,7 @@ static void drawInfo(int x, int y, int sx)
   if(muteOn(MUTE_MAIN) || muteOn(MUTE_SQUELCH))
   {
     spr.setTextColor(0xF800);
-    sprintf(text, muteOn(MUTE_MAIN) ? "Muto" : "%d/sq", volume);
+    sprintf(text, muteOn(MUTE_MAIN) ? "Muted" : "%d/sq", volume);
     spr.drawString(text, 48+x, 64+y+(0*16), FONT_SMALL);
     spr.setTextColor(0x07E0);
   }
@@ -1806,7 +1804,7 @@ static void drawInfo(int x, int y, int sx)
   {
     spr.drawString("AVC:", 6+x, 64+y + (1*16), FONT_SMALL);
     if(currentMode==FM) sprintf(text, "n/a");
-    else if(isSSB() && ssbAvcHold) sprintf(text, "Attesa");
+    else if(isSSB() && ssbAvcHold) sprintf(text, "Hold");
     else if(isSSB()) sprintf(text, "%2.2ddB", SsbAvcIdx);
     else sprintf(text, "%2.2ddB", AmAvcIdx);
     spr.drawString(text, 48+x, 64+y + (1*16), FONT_SMALL);
@@ -1879,6 +1877,7 @@ static int drawXXLText(const char *text, int x, int y, uint16_t color, const lgf
   return cursor - x;
 }
 
+
 static int measureXXLText(const char *text, const lgfx::IFont *font)
 {
   spr.setFont(font);
@@ -1924,6 +1923,179 @@ static int drawXXLTextRight(const char *text, int rightX, int y, uint16_t color,
   return width;
 }
 
+void drawFullScreenMenu(uint16_t cmd)
+{
+  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF, white = 0xFFFF;
+  const bool settingsPage = cmd == CMD_SETTINGS;
+  const bool spectrumPage = cmd == CMD_SPECTRUM_MENU;
+  const bool decoderPage = cmd == CMD_DECODER_MENU;
+  const bool programmesPage = cmd == CMD_PROGRAMMES;
+   const bool rfMonitorMenuPage = cmd == CMD_RF_MONITOR_MENU;
+  const int selected = settingsPage ? settingsIdx :
+    (spectrumPage ? spectrumMenuIdx : (decoderPage ? decoderMenuIdx :
+     (rfMonitorMenuPage ? rfMonitorMenuIdx : (programmesPage ? programmesMenuIdx : menuIdx))));
+  const int count = settingsPage ? ITEM_COUNT(settings) :
+    (spectrumPage ? ITEM_COUNT(spectrumMenu) :
+     (decoderPage ? ITEM_COUNT(decoderMenu) :
+      (rfMonitorMenuPage ? ITEM_COUNT(rfMonitorMenu) : (programmesPage ? ITEM_COUNT(programmesMenu) : ITEM_COUNT(menu)))));
+  const char *title = settingsPage ? "IMPOSTAZIONI" :
+    (spectrumPage ? "SPEKTRUM" : (decoderPage ? "DECODER" :
+     (rfMonitorMenuPage ? "RF-MONITOR" : (programmesPage ? "PROGRAMMI" : "MENU"))));
+  constexpr int visibleRows = 3;
+  const int first = max(0, min(count - visibleRows, selected - 1));
+
+  spr.fillSprite(bg);
+  // Consistent cyan frame around the full-screen list.
+  spr.drawRect(8, 6, 304, 143, cyan);
+  spr.drawRect(9, 7, 302, 141, blue);
+  spr.fillRect(8, 7, 4, 22, cyan);
+  drawXXLText(title, 18, 10, white, FONT_SMALL);
+  // The former "DR / ATS MINI" was an unexplained placeholder. Keep only
+  // the product name, in a smaller font, clear of the page title/counter.
+  drawXXLText("ATS MINI", 164, 14, 0xBDF7, FONT_DEFAULT);
+  char counter[16];
+  snprintf(counter, sizeof(counter), "%02d / %02d", selected + 1, count);
+  spr.setTextDatum(TR_DATUM);
+  spr.setTextColor(cyan);
+  spr.setFont(FONT_SMALL);
+  spr.drawString(counter, 308, 10);
+  spr.drawFastHLine(10, 34, 300, blue);
+
+  for(int row = 0; row < visibleRows; ++row)
+  {
+    const int item = first + row;
+    if(item >= count) break;
+    const int y = 40 + row * 36;
+    const bool active = item == selected;
+    const int settingsItem = item == 0 ? -1 : (item <= MENU_ZOOM ? item - 1 : item);
+    const char *label = settingsPage ? (item == 0 ? "BACK" : settingLabel(settingsItem)) :
+      (spectrumPage ? spectrumMenu[item] :
+       (decoderPage ? decoderMenu[item] :
+        (rfMonitorMenuPage ? rfMonitorMenu[item] : (programmesPage ? programmesMenu[item] : menu[item]))));
+    if(active) {
+      // Outline-only selection keeps the row background transparent.
+      spr.drawRoundRect(9, y, 298, 31, 3, cyan);
+      spr.drawRoundRect(10, y + 1, 296, 29, 2, blue);
+      spr.fillRect(9, y + 3, 3, 25, cyan);
+      spr.fillRect(304, y + 3, 3, 25, cyan);
+    }
+    char number[5];
+    snprintf(number, sizeof(number), "%02d", item + 1);
+    drawXXLText(number, 18, y + 8, active ? white : cyan, FONT_SMALL);
+    drawXXLText(label, 52, y + 8, white, FONT_SMALL);
+    if(!settingsPage && !decoderPage && !spectrumPage && !programmesPage && !rfMonitorMenuPage) {
+      char value[24] = "";
+      switch(item) {
+        case MENU_VOLUME: snprintf(value, sizeof(value), "%u", volume); break;
+        case MENU_BAND: snprintf(value, sizeof(value), "%s", bands[bandIdx].bandName); break;
+        case MENU_MODE: snprintf(value, sizeof(value), "%s", bandModeDesc[currentMode]); break;
+        case MENU_PROGRAMMES:
+        case MENU_SETTINGS: snprintf(value, sizeof(value), ">"); break;
+        default: break;
+      }
+      if(value[0]) {
+        spr.setTextDatum(TR_DATUM);
+        spr.setTextColor(active ? white : cyan);
+        spr.setFont(FONT_SMALL);
+        spr.drawString(value, 298, y + 8);
+      }
+    }
+    spr.drawFastHLine(52, y + 31, 255, blue);
+  }
+  spr.drawFastVLine(313, 40, 105, blue);
+  const int thumbY = 40 + (count > visibleRows ? selected * 80 / (count - 1) : 0);
+  spr.fillRoundRect(311, thumbY, 5, 25, 2, cyan);
+  drawXXLText("RUOTA: SELEZIONA", 12, 151, cyan, FONT_DEFAULT);
+  spr.setTextDatum(TR_DATUM);
+  spr.setFont(FONT_DEFAULT);
+  spr.setTextColor(cyan);
+  drawXXLTextRight("CLIC: OK",307,151,cyan,FONT_DEFAULT);
+}
+
+void drawVolumePopup()
+{
+  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
+  spr.fillSprite(bg);
+  spr.fillRect(8, 7, 4, 22, cyan);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(0xFFFF);
+  drawXXLText("MENU / VOLUME",18,8,0xFFFF,FONT_SMALL);
+  spr.drawFastHLine(10, 34, 300, blue);
+  spr.fillRoundRect(24, 51, 272, 78, 8, 0x0821);
+  spr.drawRoundRect(24, 51, 272, 78, 8, cyan);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(0xFFFF);
+  drawXXLText("Volume",42,62,0xFFFF,FONT_SMALL);
+  spr.setTextDatum(TR_DATUM);
+  char value[8];
+  snprintf(value, sizeof(value), "%u", volume);
+  spr.drawString(value, 274, 56, FONT_LARGE);
+  spr.fillRoundRect(42, 103, 236, 10, 5, 0x39E7);
+  const int width = static_cast<int>(volume) * 236 / 63;
+  if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(cyan);
+  drawXXLText("RUOTA: REGOLA",12,151,cyan,FONT_SMALL);
+  spr.setTextDatum(TR_DATUM);
+  drawXXLTextRight("CLIC: CONFERMA",308,151,cyan,FONT_SMALL);
+}
+
+void drawBrightnessPopup()
+{
+  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
+  spr.fillSprite(bg);
+  spr.fillRect(8, 7, 4, 22, cyan);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(0xFFFF);
+  spr.setFont(FONT_SMALL);
+  drawXXLText("IMPOSTAZIONI / LUMINOSITÀ",18,8,0xFFFF,FONT_SMALL);
+  spr.drawFastHLine(10, 34, 300, blue);
+  spr.fillRoundRect(24, 51, 272, 78, 8, 0x0821);
+  spr.drawRoundRect(24, 51, 272, 78, 8, cyan);
+  spr.setTextDatum(TL_DATUM);
+  drawXXLText("Luminosità",42,62,0xFFFF,FONT_SMALL);
+  spr.setTextDatum(TR_DATUM);
+  char value[8];
+  snprintf(value, sizeof(value), "%u", currentBrt);
+  spr.drawString(value, 274, 56, FONT_LARGE);
+  spr.fillRoundRect(42, 103, 236, 10, 5, 0x39E7);
+  const int width = static_cast<int>(currentBrt - 10) * 236 / 245;
+  if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(cyan);
+  drawXXLText("RUOTA: REGOLA",12,151,cyan,FONT_SMALL);
+  spr.setTextDatum(TR_DATUM);
+  drawXXLTextRight("CLIC: INDIETRO",308,151,cyan,FONT_SMALL);
+}
+
+
+static int settingsIndexForCommand(uint16_t cmd)
+{
+  switch(cmd) {
+    case CMD_CAL: return MENU_CALIBRATION;
+    case CMD_THEME: return MENU_THEME;
+    case CMD_UI: return MENU_UI;
+    case CMD_RDS: return MENU_RDS;
+    case CMD_DATETIME: return MENU_DATETIME;
+    case CMD_ZOOM: return MENU_ZOOM;
+    case CMD_SCROLL: return MENU_SCROLL;
+    case CMD_SLEEP: return MENU_SLEEP;
+    case CMD_SLEEPMODE: return MENU_SLEEPMODE;
+    case CMD_UTCOFFSET: return MENU_UTCOFFSET;
+    case CMD_USBMODE: return MENU_USBMODE;
+    case CMD_TCPMODE: return MENU_TCPMODE;
+    case CMD_BLEMODE: return MENU_BLEMODE;
+    case CMD_WIFIMODE: return MENU_WIFIMODE;
+    case CMD_FM_REGION: return MENU_FM_REGION;
+    case CMD_FM_STEREO: return MENU_FM_STEREO;
+    case CMD_DSP_PATCHES: return MENU_DSP_PATCHES;
+    case CMD_UPDATEFW: return MENU_UPDATEFW;
+    case CMD_ABOUT: return MENU_ABOUT;
+    default: return -1;
+  }
+}
+
+
 static void drawDateTimePopupLine(const char *text, uint8_t start, uint8_t length,
                                   int centerX, int y, bool active,
                                   uint16_t textColor, uint16_t highlightColor)
@@ -1946,91 +2118,77 @@ static void drawDateTimePopupLine(const char *text, uint8_t start, uint8_t lengt
   spr.drawString(field,fieldX,y,FONT_SMALL);
 }
 
-
-
-void drawFullScreenMenu(uint16_t cmd)
+void drawSettingsPopup(uint16_t cmd)
 {
-  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF, white = 0xFFFF;
-  const bool settingsPage = cmd == CMD_SETTINGS;
-  const bool spectrumPage = cmd == CMD_SPECTRUM_MENU;
-  const bool decoderPage = cmd == CMD_DECODER_MENU;
-  const bool programmesPage = cmd == CMD_PROGRAMMES;
-   const bool rfMonitorMenuPage = cmd == CMD_RF_MONITOR_MENU;
-  const int selected = settingsPage ? settingsIdx :
-    (spectrumPage ? spectrumMenuIdx : (decoderPage ? decoderMenuIdx :
-     (rfMonitorMenuPage ? rfMonitorMenuIdx : (programmesPage ? programmesMenuIdx : menuIdx))));
-  const int count = settingsPage ? ITEM_COUNT(settings) :
-    (spectrumPage ? ITEM_COUNT(spectrumMenu) :
-     (decoderPage ? ITEM_COUNT(decoderMenu) :
-      (rfMonitorMenuPage ? ITEM_COUNT(rfMonitorMenu) : (programmesPage ? ITEM_COUNT(programmesMenu) : ITEM_COUNT(menu)))));
-  const char *title = settingsPage ? "IMPOSTAZIONI" :
-    (spectrumPage ? "SPETTRO" : (decoderPage ? "DECODER" :
-     (rfMonitorMenuPage ? "RF MONITOR" : (programmesPage ? "PROGRAMMI" : "MENU PRINCIPALE"))));
-  constexpr int visibleRows = 3;
-  const int first = max(0, min(count - visibleRows, selected - 1));
+  const uint16_t bg=0x0000, blue=0x001F, cyan=0x07FF, white=0xFFFF;
+  const int settingIndex=settingsIndexForCommand(cmd);
+  char value[48] = "";
+  const char *valueText=value;
+  switch(cmd) {
+    case CMD_CAL:
+      snprintf(value,sizeof(value),"%+d Hz",currentMode==USB?bands[bandIdx].usbCal:bands[bandIdx].lsbCal);
+      break;
+    case CMD_THEME: valueText=theme[themeIdx].name; break;
+    case CMD_UI: valueText=uiLayoutDesc[uiLayoutIdx]; break;
+    case CMD_RDS: valueText=rdsMode[rdsModeIdx].desc; break;
+    case CMD_DATETIME:
+      snprintf(value,sizeof(value),"%04u-%02u-%02u  %02u:%02u:%02u",
+        (unsigned)dateTimeYear,(unsigned)dateTimeMonth,(unsigned)dateTimeDay,
+        (unsigned)dateTimeHour,(unsigned)dateTimeMinute,(unsigned)dateTimeSecond);
+      break;
+    case CMD_ZOOM: valueText=zoomMenu?"ON":"OFF"; break;
+    case CMD_SCROLL: valueText=scrollDirection>0?"AVANTI":"INVERSO"; break;
+    case CMD_SLEEP: snprintf(value,sizeof(value),"%u",currentSleep); break;
+    case CMD_SLEEPMODE: valueText=sleepModeDesc[sleepModeIdx]; break;
+    case CMD_UTCOFFSET: valueText=utcOffsets[utcOffsetIdx].desc; break;
+    case CMD_USBMODE: valueText=usbModeDesc[usbModeIdx]; break;
+    case CMD_TCPMODE: valueText=tcpModeDesc[tcpModeIdx]; break;
+    case CMD_BLEMODE: valueText=bleModeDesc[bleModeMenuIdx]; break;
+    case CMD_WIFIMODE: valueText = wifiMenuIdx == ITEM_COUNT(wifiModeDesc) ? "Info Wi-Fi" : wifiModeDesc[wifiMenuIdx]; break;
+    case CMD_FM_REGION: valueText=fmRegions[FmRegionIdx].desc; break;
+    case CMD_FM_STEREO: valueText=fmStereoDesc[fmStereoIdx]; break;
+    case CMD_DSP_PATCHES: snprintf(value,sizeof(value),"PATCH %u",dspPatchesIdx); break;
+    case CMD_UPDATEFW: valueText=updateFwActions[updateFwIdx]; break;
+    case CMD_ABOUT: valueText="ATS MINI V4"; break;
+    default: valueText=""; break;
+  }
 
   spr.fillSprite(bg);
-  spr.drawRect(8, 6, 304, 143, cyan);
-  spr.drawRect(9, 7, 302, 141, blue);
-  spr.fillRect(8, 7, 4, 22, cyan);
-  drawXXLText(title, 18, 10, white, FONT_SMALL);
-  drawXXLText("ATS MINI", 164, 14, 0xBDF7, FONT_DEFAULT);
-
-  char counter[16];
-  snprintf(counter, sizeof(counter), "%02d / %02d", selected + 1, count);
-  spr.setTextDatum(TR_DATUM);
-  spr.setTextColor(cyan);
-  spr.setFont(FONT_SMALL);
-  spr.drawString(counter, 308, 10);
-  spr.drawFastHLine(10, 34, 300, blue);
-
-  for(int row = 0; row < visibleRows; ++row) {
-    const int item = first + row;
-    if(item >= count) break;
-    const int y = 40 + row * 36;
-    const bool active = item == selected;
-    const int settingsItem = item == 0 ? -1 : (item <= MENU_ZOOM ? item - 1 : item);
-    const char *label = settingsPage ? (item == 0 ? "INDIETRO" : settingsXXL[settingsItem]) :
-      (spectrumPage ? spectrumMenuXXL[item] :
-       (decoderPage ? decoderMenuXXL[item] :
-        (rfMonitorMenuPage ? rfMonitorMenu[item] : (programmesPage ? programmesMenu[item] : menuXXL[item]))));
-    if(active) {
-      spr.drawRoundRect(9, y, 298, 31, 3, cyan);
-      spr.drawRoundRect(10, y + 1, 296, 29, 2, blue);
-      spr.fillRect(9, y + 3, 3, 25, cyan);
-      spr.fillRect(304, y + 3, 3, 25, cyan);
-    }
-    char number[5];
-    snprintf(number, sizeof(number), "%02d", item + 1);
-    drawXXLText(number, 18, y + 8, active ? white : cyan, FONT_SMALL);
-    drawXXLText(label, 52, y + 8, white, FONT_SMALL);
-    if(!settingsPage && !spectrumPage && !decoderPage && !programmesPage && !rfMonitorMenuPage) {
-      char value[24] = "";
-      switch(item) {
-        case MENU_VOLUME: snprintf(value, sizeof(value), "%u", volume); break;
-        case MENU_BAND: snprintf(value, sizeof(value), "%s", bands[bandIdx].bandName); break;
-        case MENU_MODE: snprintf(value, sizeof(value), "%s", bandModeDesc[currentMode]); break;
-        case MENU_PROGRAMMES:
-        case MENU_SETTINGS: snprintf(value, sizeof(value), ">"); break;
-        default: break;
-      }
-      if(value[0]) {
-        spr.setTextDatum(TR_DATUM);
-        spr.setTextColor(active ? white : cyan);
-        spr.setFont(FONT_SMALL);
-        spr.drawString(value, 298, y + 8);
-      }
-    }
-    spr.drawFastHLine(52, y + 31, 255, blue);
+  spr.fillRect(8,7,4,22,cyan);
+  const char *section="IMPOSTAZIONI";
+  int titleWidth=drawXXLText(section,18,8,cyan,FONT_SMALL);
+  drawXXLText(" / ",18+titleWidth,8,cyan,FONT_SMALL);
+  const int sectionWidth=titleWidth+drawXXLText(" / ",18+titleWidth,8,cyan,FONT_SMALL);
+  const char *label=settingIndex>=0?settingLabel(settingIndex):"";
+  drawXXLText(label,18+sectionWidth,8,white,FONT_SMALL);
+  spr.drawFastHLine(10,34,300,blue);
+  spr.fillRoundRect(20,48,280,88,8,0x0821);
+  spr.drawRoundRect(20,48,280,88,8,cyan);
+  drawXXLTextCentered(label,160,60,0xBDF7,FONT_SMALL);
+  if(cmd == CMD_DATETIME)
+  {
+    static const uint8_t starts[] = { 0, 5, 8, 0, 3, 6 };
+    static const uint8_t lengths[] = { 4, 2, 2, 2, 2, 2 };
+    char date[16], time[16];
+    snprintf(date,sizeof(date),"%04u-%02u-%02u",
+      (unsigned)dateTimeYear,(unsigned)dateTimeMonth,(unsigned)dateTimeDay);
+    snprintf(time,sizeof(time),"%02u:%02u:%02u",
+      (unsigned)dateTimeHour,(unsigned)dateTimeMinute,(unsigned)dateTimeSecond);
+    drawDateTimePopupLine(date,starts[dateTimeField],lengths[dateTimeField],
+      160,88,dateTimeField <= DATETIME_DAY,white,cyan);
+    drawDateTimePopupLine(time,starts[dateTimeField],lengths[dateTimeField],
+      160,112,dateTimeField >= DATETIME_HOUR,white,cyan);
   }
-  spr.drawFastVLine(313, 40, 105, blue);
-  const int thumbY = 40 + (count > visibleRows ? selected * 80 / (count - 1) : 0);
-  spr.fillRoundRect(311, thumbY, 5, 25, 2, cyan);
-  drawXXLText("RUOTA: SCEGLI", 12, 151, cyan, FONT_DEFAULT);
+  else
+  {
+    drawXXLTextCentered(valueText,160,88,white,FONT_LARGE);
+  }
+  spr.drawFastHLine(10,143,300,blue);
+  drawXXLText("RUOTA: MODIFICA",12,151,cyan,FONT_DEFAULT);
   spr.setTextDatum(TR_DATUM);
-  spr.setFont(FONT_DEFAULT);
   spr.setTextColor(cyan);
-  drawXXLTextRight("CLIC: OK",307,151,cyan,FONT_DEFAULT);
+  spr.setFont(FONT_DEFAULT);
+  drawXXLTextRight("CLIC: SELEZIONA",308,151,cyan,FONT_DEFAULT);
 }
 
 void drawSideBar(uint16_t cmd, int x, int y, int sx)
@@ -2158,10 +2316,20 @@ bool decoderFrequencyClick()
   }
   restoreDecoderFrequencyPreviewAudio();
   const DecoderKind decoder = kDecoderFrequencyPresets[presetIndex].decoder;
+  if(decoder == DecoderKind::CW)
+  {
+    if(cwUiOpen()) currentCmd = CMD_CW_DECODER;
+    return true;
+  }
   if(decoder == DecoderKind::FT8 || decoder == DecoderKind::FT4)
   {
     if(ftxUiOpen(decoder == DecoderKind::FT8 ? FtxMode::FT8 : FtxMode::FT4))
       currentCmd = CMD_FTX_DECODER;
+    return true;
+  }
+  if(decoder == DecoderKind::RTTY)
+  {
+    if(rttyUiOpen(kDecoderFrequencyPresets[presetIndex].recommendedBaud)) currentCmd = CMD_RTTY_DECODER;
     return true;
   }
   if(decoder == DecoderKind::NAVTEX)
@@ -2204,7 +2372,7 @@ void drawDecoderFrequencyMenu()
   spr.drawRoundRect(3, 3, 314, 164, 5, blue);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(cyan);
-  spr.drawString("Frequenze Decoder", 12, 8, &lgfx::fonts::Orbitron_Light_24);
+  spr.drawString("FREQUENZE DECODER", 12, 8, &lgfx::fonts::Orbitron_Light_24);
   spr.setTextDatum(TR_DATUM);
   char counter[16];
   if(decoderPresetView)
@@ -2241,73 +2409,17 @@ void drawDecoderFrequencyMenu()
     }
   }
   spr.setTextColor(cyan);
-  spr.setTextDatum(TL_DATUM); spr.drawString("RUOTA: SELEZIONA", 10, 151, FONT_SMALL);
-  spr.setTextDatum(TR_DATUM); spr.drawString("TIENI: INDIETRO", 310, 151, FONT_SMALL);
+  drawXXLText("RUOTA: SELEZIONA",10,151,cyan,FONT_SMALL);
+  drawXXLTextRight("TIENI PREMUTO: INDIETRO",310,151,cyan,FONT_SMALL);
   spr.setTextDatum(MC_DATUM);
   if(decoderPresetView)
   {
     spr.setTextColor(decoderLastTunedPreset == decoderPresetIndex ? green : cyan);
-    spr.drawString(decoderLastTunedPreset == decoderPresetIndex ? "SINTONIZZATO" : "SINTONIA IN 2 SECONDI", 160, 137, FONT_SMALL);
+    spr.drawString(decoderLastTunedPreset == decoderPresetIndex ? "SINTONIZZATO" : "SINTONIA TRA 2 SECONDI", 160, 137, FONT_SMALL);
   }
-  else { spr.setTextColor(cyan); spr.drawString("CLIC: APRI", 160, 137, FONT_SMALL); }
+  else { drawXXLTextCentered("CLIC: APRI",160,137,cyan,FONT_SMALL); }
 }
 
-
-void drawVolumePopup()
-{
-  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
-  spr.fillSprite(bg);
-  spr.fillRect(8, 7, 4, 22, cyan);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(0xFFFF);
-  drawXXLText("MENU / VOLUME",18,8,0xFFFF,FONT_SMALL);
-  spr.drawFastHLine(10, 34, 300, blue);
-  spr.fillRoundRect(24, 51, 272, 78, 8, 0x0821);
-  spr.drawRoundRect(24, 51, 272, 78, 8, cyan);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(0xFFFF);
-  drawXXLText("Volume",42,62,0xFFFF,FONT_SMALL);
-  spr.setTextDatum(TR_DATUM);
-  char value[8];
-  snprintf(value, sizeof(value), "%u", volume);
-  spr.drawString(value, 274, 56, FONT_LARGE);
-  spr.fillRoundRect(42, 103, 236, 10, 5, 0x39E7);
-  const int width = static_cast<int>(volume) * 236 / 63;
-  if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(cyan);
-  drawXXLText("RUOTA: REGOLA",12,151,cyan,FONT_SMALL);
-  spr.setTextDatum(TR_DATUM);
-  drawXXLTextRight("CLIC: CONFERMA",308,151,cyan,FONT_SMALL);
-}
-
-void drawBrightnessPopup()
-{
-  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
-  spr.fillSprite(bg);
-  spr.fillRect(8, 7, 4, 22, cyan);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(0xFFFF);
-  spr.setFont(FONT_SMALL);
-  drawXXLText("IMPOSTAZIONI / LUMINOSITA",18,8,0xFFFF,FONT_SMALL);
-  spr.drawFastHLine(10, 34, 300, blue);
-  spr.fillRoundRect(24, 51, 272, 78, 8, 0x0821);
-  spr.drawRoundRect(24, 51, 272, 78, 8, cyan);
-  spr.setTextDatum(TL_DATUM);
-  drawXXLText("Luminosita",42,62,0xFFFF,FONT_SMALL);
-  spr.setTextDatum(TR_DATUM);
-  char value[8];
-  snprintf(value, sizeof(value), "%u", currentBrt);
-  spr.drawString(value, 274, 56, FONT_LARGE);
-  spr.fillRoundRect(42, 103, 236, 10, 5, 0x39E7);
-  const int width = static_cast<int>(currentBrt - 10) * 236 / 245;
-  if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(cyan);
-  drawXXLText("RUOTA: REGOLA",12,151,cyan,FONT_SMALL);
-  spr.setTextDatum(TR_DATUM);
-  drawXXLTextRight("CLIC: INDIETRO",308,151,cyan,FONT_SMALL);
-}
 
 void drawRadioMenuPopup(uint16_t cmd)
 {
@@ -2343,7 +2455,7 @@ void drawRadioMenuPopup(uint16_t cmd)
       barMax = 32; barValue = softMuteMaxAttIdx; break;
     case CMD_AVC:
       label = menu[MENU_AVC];
-      if(isSSB() && ssbAvcHold) valueText = "BLOCCO";
+      if(isSSB() && ssbAvcHold) valueText = "HOLD";
       else snprintf(value,sizeof(value),"%u dB",static_cast<unsigned>(isSSB()?SsbAvcIdx:AmAvcIdx));
       if(currentMode != FM) { barMax=90; barValue=isSSB()?SsbAvcIdx:AmAvcIdx; }
       break;
@@ -2396,103 +2508,4 @@ void drawRadioMenuPopup(uint16_t cmd)
   spr.setTextColor(cyan);
   spr.setFont(FONT_DEFAULT);
   drawXXLTextRight("CLIC: OK",308,151,cyan,FONT_DEFAULT);
-}
-
-static int settingsIndexForCommand(uint16_t cmd)
-{
-  switch(cmd) {
-    case CMD_CAL: return MENU_CALIBRATION;
-    case CMD_THEME: return MENU_THEME;
-    case CMD_UI: return MENU_UI;
-    case CMD_RDS: return MENU_RDS;
-    case CMD_DATETIME: return MENU_DATETIME;
-    case CMD_ZOOM: return MENU_ZOOM;
-    case CMD_SCROLL: return MENU_SCROLL;
-    case CMD_SLEEP: return MENU_SLEEP;
-    case CMD_SLEEPMODE: return MENU_SLEEPMODE;
-    case CMD_UTCOFFSET: return MENU_UTCOFFSET;
-    case CMD_USBMODE: return MENU_USBMODE;
-    case CMD_TCPMODE: return MENU_TCPMODE;
-    case CMD_BLEMODE: return MENU_BLEMODE;
-    case CMD_WIFIMODE: return MENU_WIFIMODE;
-    case CMD_FM_REGION: return MENU_FM_REGION;
-    case CMD_FM_STEREO: return MENU_FM_STEREO;
-    case CMD_DSP_PATCHES: return MENU_DSP_PATCHES;
-    case CMD_UPDATEFW: return MENU_UPDATEFW;
-    case CMD_ABOUT: return MENU_ABOUT;
-    default: return -1;
-  }
-}
-
-void drawSettingsPopup(uint16_t cmd)
-{
-  const uint16_t bg=0x0000, blue=0x001F, cyan=0x07FF, white=0xFFFF;
-  const int settingIndex=settingsIndexForCommand(cmd);
-  char value[48] = "";
-  const char *valueText=value;
-  switch(cmd) {
-    case CMD_CAL:
-      snprintf(value,sizeof(value),"%+d Hz",currentMode==USB?bands[bandIdx].usbCal:bands[bandIdx].lsbCal);
-      break;
-    case CMD_THEME: valueText=theme[themeIdx].name; break;
-    case CMD_UI: valueText=uiLayoutDesc[uiLayoutIdx]; break;
-    case CMD_RDS: valueText=rdsMode[rdsModeIdx].desc; break;
-    case CMD_DATETIME:
-      snprintf(value,sizeof(value),"%04u-%02u-%02u  %02u:%02u:%02u",
-        (unsigned)dateTimeYear,(unsigned)dateTimeMonth,(unsigned)dateTimeDay,
-        (unsigned)dateTimeHour,(unsigned)dateTimeMinute,(unsigned)dateTimeSecond);
-      break;
-    case CMD_ZOOM: valueText=zoomMenu?"ON":"OFF"; break;
-    case CMD_SCROLL: valueText=scrollDirection>0?"AVANTI":"INDIETRO"; break;
-    case CMD_SLEEP: snprintf(value,sizeof(value),"%u",currentSleep); break;
-    case CMD_SLEEPMODE: valueText=sleepModeDesc[sleepModeIdx]; break;
-    case CMD_UTCOFFSET: valueText=utcOffsets[utcOffsetIdx].desc; break;
-    case CMD_USBMODE: valueText=usbModeDesc[usbModeIdx]; break;
-    case CMD_TCPMODE: valueText=tcpModeDesc[tcpModeIdx]; break;
-    case CMD_BLEMODE: valueText=bleModeDesc[bleModeMenuIdx]; break;
-    case CMD_WIFIMODE: valueText = wifiMenuIdx == ITEM_COUNT(wifiModeDesc) ? "Info Wi-Fi" : wifiModeDesc[wifiMenuIdx]; break;
-    case CMD_FM_REGION: valueText=fmRegions[FmRegionIdx].desc; break;
-    case CMD_FM_STEREO: valueText=fmStereoDesc[fmStereoIdx]; break;
-    case CMD_DSP_PATCHES: snprintf(value,sizeof(value),"PATCH %u",dspPatchesIdx); break;
-    case CMD_UPDATEFW: valueText=updateFwActions[updateFwIdx]; break;
-    case CMD_ABOUT: valueText="ATS MINI V4"; break;
-    default: valueText=""; break;
-  }
-
-  spr.fillSprite(bg);
-  spr.fillRect(8,7,4,22,cyan);
-  const char *section="IMPOSTAZIONI";
-  int titleWidth=drawXXLText(section,18,8,cyan,FONT_SMALL);
-  drawXXLText(" / ",18+titleWidth,8,cyan,FONT_SMALL);
-  const int sectionWidth=titleWidth+drawXXLText(" / ",18+titleWidth,8,cyan,FONT_SMALL);
-  const char *label=settingIndex>=0?settingLabel(settingIndex):"";
-  drawXXLText(label,18+sectionWidth,8,white,FONT_SMALL);
-  spr.drawFastHLine(10,34,300,blue);
-  spr.fillRoundRect(20,48,280,88,8,0x0821);
-  spr.drawRoundRect(20,48,280,88,8,cyan);
-  drawXXLTextCentered(label,160,60,0xBDF7,FONT_SMALL);
-  if(cmd == CMD_DATETIME)
-  {
-    static const uint8_t starts[] = { 0, 5, 8, 0, 3, 6 };
-    static const uint8_t lengths[] = { 4, 2, 2, 2, 2, 2 };
-    char date[16], time[16];
-    snprintf(date,sizeof(date),"%04u-%02u-%02u",
-      (unsigned)dateTimeYear,(unsigned)dateTimeMonth,(unsigned)dateTimeDay);
-    snprintf(time,sizeof(time),"%02u:%02u:%02u",
-      (unsigned)dateTimeHour,(unsigned)dateTimeMinute,(unsigned)dateTimeSecond);
-    drawDateTimePopupLine(date,starts[dateTimeField],lengths[dateTimeField],
-      160,88,dateTimeField <= DATETIME_DAY,white,cyan);
-    drawDateTimePopupLine(time,starts[dateTimeField],lengths[dateTimeField],
-      160,112,dateTimeField >= DATETIME_HOUR,white,cyan);
-  }
-  else
-  {
-    drawXXLTextCentered(valueText,160,88,white,FONT_LARGE);
-  }
-  spr.drawFastHLine(10,143,300,blue);
-  drawXXLText("RUOTA: MODIFICA",12,151,cyan,FONT_DEFAULT);
-  spr.setTextDatum(TR_DATUM);
-  spr.setTextColor(cyan);
-  spr.setFont(FONT_DEFAULT);
-  drawXXLTextRight("CLIC: SELEZIONA",308,151,cyan,FONT_DEFAULT);
 }

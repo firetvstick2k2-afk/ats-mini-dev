@@ -2536,3 +2536,36 @@ void drawRadioMenuPopup(uint16_t cmd)
   spr.setFont(FONT_DEFAULT);
   drawXXLTextRight("KLICK: OK",308,151,cyan,FONT_DEFAULT);
 }
+
+
+const char *eibiOnAirUiText(uint8_t id)
+{
+  static const char *const labels[] = {
+    "SENDER ABSTIMMEN",
+    "BANDFILTER",
+    "SPRACHFILTER",
+    "LISTE AKTUALISIEREN",
+    "ZURÜCK",
+    "BEENDEN",
+    "EiBi  ON AIR",
+    "BAND",
+    "SPRACHE",
+    "ALLE",
+    "EiBi-Plan fehlt",
+    "Aktuellen EiBi-Plan zuerst laden",
+    "UTC-ZEIT NICHT VERFÜGBAR",
+    "UHR ZUERST SYNCHRONISIEREN",
+    "KEINE SENDER ON AIR",
+    "FILTER ODER ZEIT ÄNDERN",
+    "ABSTIMMUNG FEHLGESCHLAGEN",
+    "KEIN PASSENDES AM-BAND",
+    "DREHEN: SENDER",
+    "KLICK: AKTIONEN",
+    "LANG: BEENDEN",
+    "EiBi AKTIONEN",
+    "DREHEN: WÄHLEN",
+    "KLICK: ÖFFNEN",
+    "ON-AIR SENDER"
+  };
+  return id < sizeof(labels) / sizeof(labels[0]) ? labels[id] : "";
+}

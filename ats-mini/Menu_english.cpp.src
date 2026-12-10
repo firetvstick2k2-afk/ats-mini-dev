@@ -137,9 +137,9 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "RF MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "BACK" };
+static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "BACK" };
 static uint8_t rfMonitorMenuIdx = 0;
-static const char *rfMonitorMenu[] = { "RF WATERFALL", "SIGNAL HISTORY", "BAND MONITOR", "BACK" };
+static const char *rfMonitorMenu[] = { "RF-WATERFALL", "SIGNALHISTORIE", "BANDMONITOR", "BACK" };
 static const char *decoderCategoryLabels[] = {
   "CW",
   "FT8",
@@ -170,15 +170,15 @@ static void restoreDecoderFrequencyPreviewAudio()
 static uint32_t decoderSelectionChangedAt = 0;
 static int16_t decoderLastTunedPreset = -1;
 int8_t spectrumMenuIdx = 0;
-static const char *spectrumMenu[] = { "VHF SPECTRUM", "ALL Band Spectrum" };
+static const char *spectrumMenu[] = { "VHF SPEKTRUM", "Full Band Spectrum" };
 
 static const char *menu[] =
 {
   "VOLUME", "KEYPAD", "BAND", "MODE", "BFO", "STEPS",
   "SEEK", "SCAN", "MEMORY", "SQUELCH", "BANDWIDTH",
-  "FREQUENCY", "AGC/ATTN", "AVC", "SOFTMUTE",
-  "DUAL RX", "VFO A/B", "VHF SPECTRUM", "ALL BAND SPECTRUM",
-  "UI LAYOUTS", "PROGRAMMES", "SETTINGS", "BACK",
+  "FREQUENCY INPUT", "AGC/ATTENUATION", "AUTO VOLUME", "SOFT-MUTE",
+  "DUAL RX", "VFO A/B", "VHF SPEKTRUM", "ALL-BAND SPECTRUM",
+  "UI LAYOUTS", "PROGRAMS", "SETTINGS", "BACK",
 };
 
 #define MENU_BRIGHTNESS   0
@@ -212,14 +212,35 @@ int8_t settingsIdx = MENU_BRIGHTNESS;
 
 static const char *settings[] =
 {
-  "Brightness", "Date/Time", "UTC Offset", "Sleep", "Sleep Mode",
-  "Theme", "UI Layout", "Zoom Menu", "Scroll Dir.", "RDS",
-  "FM Stereo", "FM Region", "Calibration", "DSP Patches",
-  "Load EiBi", "Update FW", "USB Port", "TCP Port",
-  "Bluetooth", "Wi-Fi", "About", "Diagnostic Log",
+  "BRIGHTNESS",
+  "DATE-TIME",
+  "UTC OFFSET",
+  "SLEEP",
+  "SLEEP MODE",
+  "THEMES",
+  "UI LAYOUTS",
+  "MENU ZOOM",
+  "SCROLL DIRECTION",
+  "RDS RADIO TEXT",
+  "FM STEREO",
+  "FM REGION",
+  "CALIBRATION",
+  "DSP Patches",
+  "LOAD EiBi",
+  "UPDATE FIRMWARE",
+  "USB PORT",
+  "TCP PORT",
+  "BLUETOOTH",
+  "WI-FI CONNECTION",
+  "ABOUT",
+  "DIAGNOSTIC LOG",
 };
 
-const FMRegion fmRegions[] = { { 0x1, "EU/JP/AU" }, { 0x2, "US" } };
+const FMRegion fmRegions[] = {
+  { 0x1, "EU/JP/AU" },
+  { 0x2, "US" },
+};
+
 const char *bandModeDesc[] = { "FM", "LSB", "USB", "AM" };
 int getTotalModes() { return(ITEM_COUNT(bandModeDesc)); }
 
@@ -246,7 +267,8 @@ static const RDSMode rdsMode[] =
 uint8_t getRDSMode() { return(rdsMode[rdsModeIdx].mode); }
 
 uint8_t sleepModeIdx = SLEEP_LOCKED;
-static const char *sleepModeDesc[] = { "Locked", "Unlocked", "CPU Sleep" };
+static const char *sleepModeDesc[] =
+{ "Locked", "Unlocked", "CPU Sleep" };
 
 uint8_t utcOffsetIdx = 8;
 const UTCOffset utcOffsets[] =
@@ -287,7 +309,7 @@ static uint8_t dateTimeMinute;
 static uint8_t dateTimeSecond;
 
 uint8_t uiLayoutIdx = 10;
-static const char *uiLayoutDesc[] = { "Original", "S-Meter", "NewUI", "Waterfall", "Clean", "TEF6686", "TinyRadio", "HJB", "DAB", "Multi Spectrum", "phys1cs" };
+static const char *uiLayoutDesc[] = { "Original", "S-Meter", "NewUI", "Waterfall", "Clean", "TEF6686", "TinyRadio", "HJB", "DAB", "Neon Bars", "phys1cs" };
 
 uint8_t usbModeIdx = USB_OFF;
 static const char *usbModeDesc[] = { "Off", "Ad hoc" };
@@ -981,7 +1003,7 @@ static void clickMenu(int cmd, bool shortPress)
 
 static const char *settingLabel(int idx)
 {
-  if(idx == MENU_WEBLOG) return webDiagEnabled ? "Diag Log: ON" : "Diag Log: OFF";
+  if(idx == MENU_WEBLOG) return webDiagEnabled ? "DIAG-LOG: EIN" : "DIAG-LOG: AUS";
   return settings[idx];
 }
 
@@ -1115,7 +1137,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_AMBERWAVE_FTX: amberwaveFtxUiExit(); break;
     case CMD_SPECTRUM_MENU:
       if(spectrumMenuIdx == 0) spectrumScannerStart();
-      else currentCmd = CMD_SPECTRUM_MENU; // All-band scanner is reserved for a later feature.
+      else currentCmd = CMD_SPECTRUM_MENU; // Gesamtes Bandspektrum folgt später.
       break;
     case CMD_SETTINGS:
       if(settingsIdx == 0) currentCmd = CMD_MENU;
@@ -1128,7 +1150,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_WIFIMODE: clickWiFiMode(wifiMenuIdx, shortPress);break;
     case CMD_VOLUME:   clickVolume(shortPress);break;
     case CMD_BRT:      currentCmd = CMD_NONE; break;
-    case CMD_UI:       currentCmd = CMD_NONE; break;
+    case CMD_UI:       currentCmd = CMD_NONE; prefsRequestSave(SAVE_SETTINGS, true); break;
     case CMD_MODE:
     case CMD_STEP:
     case CMD_AGC:
@@ -1180,6 +1202,7 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   webDiagLog("selectBand: complete");
 }
 
+// --- Draw Common (wichtig vor den Draw-Funktionen) ---
 static void drawCommon(const char *title, int x, int y, int sx, bool cursor = false)
 {
   spr.setTextDatum(MC_DATUM);
@@ -1194,6 +1217,7 @@ static void drawCommon(const char *title, int x, int y, int sx, bool cursor = fa
     spr.fillRoundRect(6+x, 24+y+(2*16), 66+sx, 16, 2, TH.menu_hl_bg);
 }
 
+// --- BFO Zeichnen (jetzt nach drawCommon) ---
 static void drawBfo(int x, int y, int sx)
 {
   drawCommon("BFO", x, y, sx);
@@ -1749,7 +1773,7 @@ static void drawInfo(int x, int y, int sx)
     spr.drawString("On", 48+x, 64+y+(-1*16), FONT_SMALL);
   }
   else
-    {
+  {
     sprintf(text, "%2.2d", agcNdx);
     spr.drawString("Att:", 6+x, 64+y+(-1*16), FONT_SMALL);
     spr.drawString(text, 48+x, 64+y+(-1*16), FONT_SMALL);
@@ -1915,8 +1939,8 @@ void drawFullScreenMenu(uint16_t cmd)
      (decoderPage ? ITEM_COUNT(decoderMenu) :
       (rfMonitorMenuPage ? ITEM_COUNT(rfMonitorMenu) : (programmesPage ? ITEM_COUNT(programmesMenu) : ITEM_COUNT(menu)))));
   const char *title = settingsPage ? "SETTINGS" :
-    (spectrumPage ? "SPECTRUM" : (decoderPage ? "DECODER" :
-     (rfMonitorMenuPage ? "RF MONITOR" : (programmesPage ? "PROGRAMMES" : "MENU"))));
+    (spectrumPage ? "SPEKTRUM" : (decoderPage ? "DECODER" :
+     (rfMonitorMenuPage ? "RF-MONITOR" : (programmesPage ? "PROGRAMS" : "MENU"))));
   constexpr int visibleRows = 3;
   const int first = max(0, min(count - visibleRows, selected - 1));
 
@@ -1981,7 +2005,7 @@ void drawFullScreenMenu(uint16_t cmd)
   spr.drawFastVLine(313, 40, 105, blue);
   const int thumbY = 40 + (count > visibleRows ? selected * 80 / (count - 1) : 0);
   spr.fillRoundRect(311, thumbY, 5, 25, 2, cyan);
-  drawXXLText("TURN: SELECT", 12, 151, cyan, FONT_DEFAULT);
+  drawXXLText("ROTATE: SELECT", 12, 151, cyan, FONT_DEFAULT);
   spr.setTextDatum(TR_DATUM);
   spr.setFont(FONT_DEFAULT);
   spr.setTextColor(cyan);
@@ -2011,7 +2035,7 @@ void drawVolumePopup()
   if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(cyan);
-  drawXXLText("TURN: ADJUST",12,151,cyan,FONT_SMALL);
+  drawXXLText("ROTATE: ADJUST",12,151,cyan,FONT_SMALL);
   spr.setTextDatum(TR_DATUM);
   drawXXLTextRight("CLICK: CONFIRM",308,151,cyan,FONT_SMALL);
 }
@@ -2039,7 +2063,7 @@ void drawBrightnessPopup()
   if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(cyan);
-  drawXXLText("TURN: ADJUST",12,151,cyan,FONT_SMALL);
+  drawXXLText("ROTATE: ADJUST",12,151,cyan,FONT_SMALL);
   spr.setTextDatum(TR_DATUM);
   drawXXLTextRight("CLICK: BACK",308,151,cyan,FONT_SMALL);
 }
@@ -2160,7 +2184,7 @@ void drawSettingsPopup(uint16_t cmd)
     drawXXLTextCentered(valueText,160,88,white,FONT_LARGE);
   }
   spr.drawFastHLine(10,143,300,blue);
-  drawXXLText("TURN: CHANGE",12,151,cyan,FONT_DEFAULT);
+  drawXXLText("ROTATE: CHANGE",12,151,cyan,FONT_DEFAULT);
   spr.setTextDatum(TR_DATUM);
   spr.setTextColor(cyan);
   spr.setFont(FONT_DEFAULT);
@@ -2348,7 +2372,7 @@ void drawDecoderFrequencyMenu()
   spr.drawRoundRect(3, 3, 314, 164, 5, blue);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(cyan);
-  spr.drawString("Decoder Frequencies", 12, 8, &lgfx::fonts::Orbitron_Light_24);
+  spr.drawString("DECODER FREQUENCIES", 12, 8, &lgfx::fonts::Orbitron_Light_24);
   spr.setTextDatum(TR_DATUM);
   char counter[16];
   if(decoderPresetView)
@@ -2385,13 +2409,13 @@ void drawDecoderFrequencyMenu()
     }
   }
   spr.setTextColor(cyan);
-  spr.setTextDatum(TL_DATUM); spr.drawString("ROTATE: SELECT", 10, 151, FONT_SMALL);
-  spr.setTextDatum(TR_DATUM); spr.drawString("HOLD: BACK", 310, 151, FONT_SMALL);
+  drawXXLText("ROTATE: SELECT",10,151,cyan,FONT_SMALL);
+  drawXXLTextRight("HOLD: BACK",310,151,cyan,FONT_SMALL);
   spr.setTextDatum(MC_DATUM);
   if(decoderPresetView)
   {
     spr.setTextColor(decoderLastTunedPreset == decoderPresetIndex ? green : cyan);
-    spr.drawString(decoderLastTunedPreset == decoderPresetIndex ? "TUNED" : "AUTO TUNE IN 2 SECONDS", 160, 137, FONT_SMALL);
+    spr.drawString(decoderLastTunedPreset == decoderPresetIndex ? "TUNED" : "TUNING IN 2 SECONDS", 160, 137, FONT_SMALL);
   }
   else { drawXXLTextCentered("CLICK: OPEN",160,137,cyan,FONT_SMALL); }
 }
@@ -2416,7 +2440,7 @@ void drawRadioMenuPopup(uint16_t cmd)
       label = menu[MENU_BW]; valueText = getCurrentBandwidth()->desc; break;
     case CMD_SEEK:
       label = menu[MENU_SEEK];
-      valueText = seekMode(false) == SEEK_SCHEDULE ? "SCHEDULE" : "DEFAULT";
+      valueText = seekMode(false) == SEEK_SCHEDULE ? "SCHEDULE" : "STANDARD";
       break;
     case CMD_SCAN:
       label = menu[MENU_SCAN]; valueText = "START SCAN"; break;
@@ -2479,7 +2503,7 @@ void drawRadioMenuPopup(uint16_t cmd)
     if(width > 0) spr.fillRoundRect(42,116,width,8,4,white);
   }
   spr.drawFastHLine(10,143,300,blue);
-  drawXXLText("TURN: ADJUST",12,151,cyan,FONT_DEFAULT);
+  drawXXLText("ROTATE: CHANGE",12,151,cyan,FONT_DEFAULT);
   spr.setTextDatum(TR_DATUM);
   spr.setTextColor(cyan);
   spr.setFont(FONT_DEFAULT);

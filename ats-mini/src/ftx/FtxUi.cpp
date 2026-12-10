@@ -1,4 +1,5 @@
 #include "FtxUi.h"
+#include "AmberwaveFtxFlags.h"
 #include "../../Storage.h"
 #include "../DecoderMenuUi.h"
 
@@ -897,11 +898,8 @@ void drawFlag(const char* country, int x, int y)
   } else if(!strcmp(country,"SY")) {
     spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,black); spr.fillCircle(x+7,y+7,1,red); spr.fillCircle(x+15,y+7,1,red);
   } else {
-    // Truly unknown calls remain neutral; never substitute an ISO text badge.
-    spr.fillRect(x,y,22,14,0x1036);
-    spr.drawCircle(x+11,y+7,5,0x7BEF);
-    spr.drawLine(x+6,y+7,x+16,y+7,0x7BEF);
-    spr.drawLine(x+11,y+2,x+11,y+12,0x7BEF);
+    // Keep every original flag drawing; delegate only missing/unknown flag artwork.
+    amberwaveDrawFlag(country,x,y);
   }
 }
 

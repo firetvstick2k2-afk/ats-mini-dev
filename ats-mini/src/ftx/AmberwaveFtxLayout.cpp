@@ -137,7 +137,26 @@ void drawLog(const AmberwaveFtxPresentation::Snapshot&s,int x,int y,int w,int ro
   for(size_t i=0;i<n;++i){
     const auto&m=s.messages[s.messageCount-n+i];int yy=y+18+static_cast<int>(i)*rh;
     char call[16]={},country[4]={},dist[16]="---",hz[12]={};
-    findCall(m.text,call,sizeof(call));if(call[0])strncpy(country,amberwaveCountryForCall(call),sizeof(country)-1);
+    findCall(m.text,call,sizeof(call));
+    if(call[0])strncpy(country,amberwaveCountryForCall(call),sizeof(country)-1);
+    if(!country[0] && have) {
+      char loc[8]={};
+      if(findLocator(m.text,loc,sizeof(loc))) {
+        double lat=0,lon=0;
+        if(toLatLon(loc,lat,lon)) {
+          static const char* nearbyCodes[]={"DE","GB","FR","NL","BE","LU","CH","AT","CZ","DK","PL","IE","GI","ES","PT","IT","NO","SE","FI"};
+          int best=1000000; const char* bestCode="";
+          for(const char* code:nearbyCodes) {
+            double clat=0,clon=0;
+            if(countryCenter(code,clat,clon)) {
+              int d=distanceKm(lat,lon,clat,clon);
+              if(d<best){best=d;bestCode=code;}
+            }
+          }
+          if(best<=80)strncpy(country,bestCode,sizeof(country)-1);
+        }
+      }
+    }
     if(have)resolveDistance(m,qlat,qlon,dist,sizeof(dist));
     snprintf(hz,sizeof(hz),"%.0f",m.audioFrequencyHz);
     amberwaveDrawFlag(country,x,yy);

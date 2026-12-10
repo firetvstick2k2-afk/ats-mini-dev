@@ -55,7 +55,8 @@ const char* countryForCall(const char* call)
      !strcmp(prefix,"DG") || !strcmp(prefix,"DH") || !strcmp(prefix,"DJ") ||
      !strcmp(prefix,"DK") || !strcmp(prefix,"DM") || !strcmp(prefix,"DO") ||
      !strcmp(prefix,"DP") || !strcmp(prefix,"DQ") || !strcmp(prefix,"DR")) return "DE";
-  if(!strcmp(prefix,"G") || !strcmp(prefix,"M") || !strcmp(prefix,"2E") ||
+  if(!strcmp(prefix,"G") || !strcmp(prefix,"M") || !strcmp(prefix,"GM") ||
+     !strcmp(prefix,"GW") || !strcmp(prefix,"GI") || !strcmp(prefix,"2E") ||
      !strcmp(prefix,"2I") || !strcmp(prefix,"2M") || !strcmp(prefix,"2W")) return "GB";
   if(!strcmp(prefix,"F") || !strcmp(prefix,"TM") || !strcmp(prefix,"TO")) return "FR";
   if(!strcmp(prefix,"I") || !strcmp(prefix,"IK") || !strcmp(prefix,"IZ")) return "IT";
@@ -692,10 +693,14 @@ void amberwaveDrawFlag(const char* country, int x, int y)
   } else if(!strcmp(country,"SY")) {
     spr.fillRect(x+1,y+1,20,4,green); spr.fillRect(x+1,y+5,20,4,white); spr.fillRect(x+1,y+9,20,4,black); spr.fillCircle(x+7,y+7,1,red); spr.fillCircle(x+15,y+7,1,red);
   } else {
-    // Truly unknown calls remain neutral; never substitute an ISO text badge.
-    spr.fillRect(x,y,22,14,0x1036);
-    spr.drawCircle(x+11,y+7,5,0x7BEF);
-    spr.drawLine(x+6,y+7,x+16,y+7,0x7BEF);
-    spr.drawLine(x+11,y+2,x+11,y+12,0x7BEF);
+    // Jolly Roger for callsigns that cannot be resolved.
+    spr.fillRect(x,y,22,14,0x0000);
+    spr.drawFastHLine(x+3,y+10,16,0xFFFF);
+    spr.drawLine(x+5,y+11,x+17,y+3,0xFFFF);
+    spr.drawLine(x+5,y+3,x+17,y+11,0xFFFF);
+    spr.fillCircle(x+11,y+5,4,0xFFFF);
+    spr.fillCircle(x+9,y+5,1,0x0000);
+    spr.fillCircle(x+13,y+5,1,0x0000);
+    spr.drawFastHLine(x+9,y+8,4,0x0000);
   }
 }

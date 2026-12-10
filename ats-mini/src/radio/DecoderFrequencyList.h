@@ -3,7 +3,7 @@
 
 // Fixed receiver presets. SI4735 AM/SSB tuning is expressed in whole kHz;
 // decimal-kHz carriers are rounded to the nearest receiver kHz.
-enum class DecoderKind : uint8_t { None, CW, FT8, FT4, RTTY };
+enum class DecoderKind : uint8_t { None, CW, FT8, FT4, RTTY, WEFAX };
 
 struct DecoderFrequencyPreset {
   const char* label;
@@ -12,6 +12,7 @@ struct DecoderFrequencyPreset {
   uint8_t bandwidthChoice;
   DecoderKind decoder = DecoderKind::None;
   float recommendedBaud = 45.45f;
+  int16_t recommendedBfoHz = 0;
 };
 
 static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
@@ -111,6 +112,25 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
   // CB
   {"CB KANAL 24", 27235, AM, 4},
   {"CB KANAL 25", 27245, AM, 4},
+
+  // WEFAX: USB dial frequencies from Amberwave 2.41-beta.4.
+  // Whole-kHz receiver tuning is combined with the exact residual BFO offset.
+  {"JMH Tokyo 3620.6", 3621, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"XSQ Guangzhou 4197.85", 4198, USB, 4, DecoderKind::WEFAX, 45.45f, -150},
+  {"HLL2 Seoul 5855.6", 5856, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"HSW64 Bangkok 7393.1", 7393, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"HLL2 Seoul 7431.6", 7432, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"JMH Tokyo 7793.1", 7793, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"DDK3 Hamburg 7878.1", 7878, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"XSQ Guangzhou 8410.6", 8411, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"NMC Pt Reyes 8680.1", 8680, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"HLL2 Seoul 9163.1", 9163, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"KVM70 Honolulu 9980.6", 9981, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"VMC Australia 11028.1", 11028, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"XSQ Guangzhou 12627.35", 12627, USB, 4, DecoderKind::WEFAX, 45.45f, 350},
+  {"NMC Pt Reyes 12784.1", 12784, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"VMC Australia 13918.1", 13918, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"JMH Tokyo 13986.6", 13987, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
 };
 
 // Category ranges keep the original preset order intact.
@@ -133,6 +153,7 @@ static constexpr DecoderFrequencyCategory kDecoderFrequencyCategories[] = {
   {"SSB QSO", "SSB-QSO", 60, 7},
   {"Signal / Data", "Signal / Datenfunk", 67, 6},
   {"CB", "CB-Funk", 73, 2},
+  {"WEFAX", "WEFAX", 75, 16},
 };
 static constexpr uint8_t kDecoderFrequencyCategoryCount =
   sizeof(kDecoderFrequencyCategories) / sizeof(kDecoderFrequencyCategories[0]);

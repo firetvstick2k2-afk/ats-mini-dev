@@ -172,6 +172,16 @@ void drawLayoutHJB()
       spr.drawString(station, 160, 96, FONT_LARGE);
     }
   }
+  else if(getCurrentBand()->bandType != FM_BAND_TYPE)
+  {
+    const char *bandLabel = getBandLabelForFrequency(isSSB() ? currentFrequency + currentBFO / 1000 : currentFrequency);
+    if(bandLabel)
+    {
+      spr.setTextDatum(MC_DATUM);
+      spr.setTextColor(HJB_GREEN);
+      spr.drawString(bandLabel, 160, 96, FONT_SMALL);
+    }
+  }
 
   const char *rt = currentMode == FM ? getRadioText() : "";
   if(rt && *rt)

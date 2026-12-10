@@ -132,11 +132,11 @@ void RttyService::setBaud(float value) {
 }
 
 void RttyService::setPolarity(uint8_t value) {
-  if(value>2) return;
+  if(value>1) return;
   polarity_=value;
   if(!decoderMutex_) return;
   xSemaphoreTake(decoderMutex_,portMAX_DELAY);
-  decoder_.setReverse(value==2);
+  decoder_.setReverse(value==1);
   decoder_.reset();
   shownText_[0]=0;
   xSemaphoreGive(decoderMutex_);
@@ -164,11 +164,11 @@ void RttyService::update() {
 
 float RttyService::markHz() const {
   if(!decoder_.locked()) return 0;
-  return polarity_==2?decoder_.spaceHz():decoder_.markHz();
+  return polarity_==1?decoder_.spaceHz():decoder_.markHz();
 }
 float RttyService::spaceHz() const {
   if(!decoder_.locked()) return 0;
-  return polarity_==2?decoder_.markHz():decoder_.spaceHz();
+  return polarity_==1?decoder_.markHz():decoder_.spaceHz();
 }
 float RttyService::toneCenterHz() const {
   if(!decoder_.locked()) return 0;

@@ -229,7 +229,7 @@ void drawCwDecoderPage() {
   snprintf(status,sizeof(status),"%s  %d WPM",active?"CW":"SEARCH",service.wpm());
   const uint16_t level=service.audioLevel()>500?500:service.audioLevel();
   DecoderPageLayout::draw(currentFrequency,status,service.text(),
-                           "WAITING FOR CW SIGNAL...",level,500,spectrumMode?service.spectrumBins():nullptr);
+                           "WAITING FOR CW SIGNAL...",level,500,spectrumMode?service.spectrumBins():nullptr,true);
 
   spr.setTextDatum(MC_DATUM);
   spr.setTextColor(0x07FF);

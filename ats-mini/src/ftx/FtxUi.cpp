@@ -59,7 +59,7 @@ bool ftxPresetPreviewSpeakerForced = false;
 bool ftxPresetPreviewSelectionMuted = false;
 bool ftxAutoScroll = true;
 uint8_t ftxMenuSelection = 0;
-constexpr uint8_t kFtxMenuItems = 10;
+constexpr uint8_t kFtxMenuItems = 9;
 bool ftxOfflineSyncPreference = false;
 bool ftxOfflineSyncActive = false;
 bool ftxLogEnabled = false;
@@ -1393,77 +1393,40 @@ void ftxUiClick()
         }
         break;
       }
-      case 3: // Speaker
-      {
-        const bool speakerBefore = ftxSpeakerEnabled;
-        ftxSpeakerEnabled = !ftxSpeakerEnabled;
-        // Mute only the L/R speaker output; leave AMP_EN and GPIO11 capture live.
-        digitalWrite(AUDIO_MUTE, ftxSpeakerEnabled ? LOW : HIGH);
-        BootDiagnostics::printf(
-          "[FTX][SPEAKER][TOGGLE] from=%s to=%s mute_gpio=%d amp_gpio=%d capture_running=%u audio_level=%u received=%u dropped=%u gaps=%u chunks=%u last_delta_us=%lld",
-          speakerBefore ? "ON" : "OFF", ftxSpeakerEnabled ? "ON" : "OFF",
-          digitalRead(AUDIO_MUTE), PIN_AMP_EN >= 0 ? digitalRead(PIN_AMP_EN) : -1,
-          sharedAudioCapture().running() ? 1U : 0U,
-          static_cast<unsigned>(decoderService.audioLevel()),
-          static_cast<unsigned>(decoderService.receivedBlocks()),
-          static_cast<unsigned>(decoderService.droppedBlocks()),
-          static_cast<unsigned>(decoderService.timestampGaps()),
-          static_cast<unsigned>(decoderService.chunksProcessed()),
-          static_cast<long long>(decoderService.lastChunkDeltaUs()));
-        break;
-      }
-      case 4: // Adjust receiver volume for this decoder session
+      case 3: // Adjust receiver volume for this decoder session
         ftxVolumeAdjusting = true;
         break;
-      case 5: // Auto-scroll
+      case 4: // Auto-scroll
         ftxAutoScroll = !ftxAutoScroll;
         break;
-      case 6: // Clear displayed station history/counters
+      case 5: // Clear displayed station history/counters
         memset(recentMessages, 0, sizeof(recentMessages));
         decodedMessageCount = 0;
         break;
-      case 7: // Toggle per-session log
+      case 6: // Toggle per-session log
         if(ftxLogEnabled) ftxLogStop();
         else if(!ftxLogStart()) statusShow("Logging unavailable", "Could not create log file");
         break;
-      case 8: // Back
+      case 7: // Back
         ftxActionsOpen = false;
         break;
-      case 9: // Exit decoder
+      case 8: // Exit decoder
         ftxUiExit();
         break;
     }
   } else {
     switch(ftxMenuSelection) {
-      case 0: // Speaker
-      {
-        const bool speakerBefore = ftxSpeakerEnabled;
-        ftxSpeakerEnabled = !ftxSpeakerEnabled;
-        digitalWrite(AUDIO_MUTE, ftxSpeakerEnabled ? LOW : HIGH);
-        BootDiagnostics::printf(
-          "[FTX][SPEAKER][TOGGLE] from=%s to=%s mute_gpio=%d amp_gpio=%d capture_running=%u audio_level=%u received=%u dropped=%u gaps=%u chunks=%u last_delta_us=%lld",
-          speakerBefore ? "ON" : "OFF", ftxSpeakerEnabled ? "ON" : "OFF",
-          digitalRead(AUDIO_MUTE), PIN_AMP_EN >= 0 ? digitalRead(PIN_AMP_EN) : -1,
-          sharedAudioCapture().running() ? 1U : 0U,
-          static_cast<unsigned>(decoderService.audioLevel()),
-          static_cast<unsigned>(decoderService.receivedBlocks()),
-          static_cast<unsigned>(decoderService.droppedBlocks()),
-          static_cast<unsigned>(decoderService.timestampGaps()),
-          static_cast<unsigned>(decoderService.chunksProcessed()),
-          static_cast<long long>(decoderService.lastChunkDeltaUs()));
-        break;
-      }
-      case 1: ftxAutoScroll = !ftxAutoScroll; break;
-      case 2:
+      case 0: ftxAutoScroll = !ftxAutoScroll; break;
+      case 1:
         memset(recentMessages, 0, sizeof(recentMessages));
         decodedMessageCount = 0;
         break;
-      case 3:
+      case 2:
         if(ftxLogEnabled) ftxLogStop();
         else if(!ftxLogStart()) statusShow("Logging unavailable", "Could not create log file");
         break;
-      case 4: ftxActionsOpen = false; break;
-      case 5: ftxUiExit(); break;
+      case 3: ftxActionsOpen = false; break;
+      case 4: ftxUiExit(); break;
     }
   }
 }
@@ -1556,26 +1519,26 @@ void drawFtxDecoderPage()
     } else {
       const char* ft8Labels[kFtxMenuItems] = {
         "FT8 FREQUENCIES", "FT4 FREQUENCIES",
-        ftxOfflineSyncPreference ? "TIME SYNC" : "TIME SYNC",
-        "SPEAKER", "VOLUME", "AUTO SCROLL", "CLEAR STATIONS", "LOGGING", "BACK", "EXIT FT8/FT4"
+        "TIME SYNC", "VOLUME", "AUTO SCROLL", "CLEAR STATIONS",
+        "LOGGING", "BACK", "EXIT FT8/FT4"
       };
-      const char* ft4Labels[6] = {
-        "SPEAKER", "AUTO SCROLL", "CLEAR STATIONS", "LOGGING", "BACK", "EXIT FT4"
+      const char* ft4Labels[5] = {
+        "AUTO SCROLL", "CLEAR STATIONS", "LOGGING", "BACK", "EXIT FT4"
       };
       const char* ft8Values[kFtxMenuItems] = {
         nullptr, nullptr, ftxOfflineSyncPreference ? "OFFLINE" : "ONLINE",
-        ftxSpeakerEnabled ? "ON" : "OFF", nullptr, ftxAutoScroll ? "ON" : "OFF",
-        nullptr, ftxLogEnabled ? "ON" : "OFF", nullptr, nullptr
+        nullptr, ftxAutoScroll ? "ON" : "OFF", nullptr,
+        ftxLogEnabled ? "ON" : "OFF", nullptr, nullptr
       };
-      const char* ft4Values[6] = {
-        ftxSpeakerEnabled ? "ON" : "OFF", ftxAutoScroll ? "ON" : "OFF",
-        nullptr, ftxLogEnabled ? "ON" : "OFF", nullptr, nullptr
+      const char* ft4Values[5] = {
+        ftxAutoScroll ? "ON" : "OFF", nullptr,
+        ftxLogEnabled ? "ON" : "OFF", nullptr, nullptr
       };
       char volumeText[8];
       snprintf(volumeText, sizeof(volumeText), "%u", static_cast<unsigned>(volume));
-      ft8Values[4] = volumeText;
+      ft8Values[3] = volumeText;
       if(pageMode == FtxMode::FT4)
-        DecoderMenuUi::draw("FT4 ACTIONS", ft4Labels, ft4Values, 6, ftxMenuSelection,
+        DecoderMenuUi::draw("FT4 ACTIONS", ft4Labels, ft4Values, 5, ftxMenuSelection,
                             "TURN: SELECT", "CLICK: OPEN", nullptr, true);
       else
         DecoderMenuUi::draw("FT8 ACTIONS", ft8Labels, ft8Values, ftxActionCount(), ftxMenuSelection,

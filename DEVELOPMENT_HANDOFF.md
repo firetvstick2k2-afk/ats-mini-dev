@@ -2190,3 +2190,13 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Korrektur: `WEB_DIAG_PATH = "/web-diagnostics.log"` wieder als Pfadkonstante definiert. `webDiagLog()` bleibt ein No-op; es werden weiterhin keine Web-Diagnoseereignisse nach LittleFS geschrieben. Die bestehende Download-Route kann ein bereits vorhandenes Diagnoseprotokoll weiterhin ausliefern. FT8/FT4-Logs unverändert.
 - Korrektur-Commit auf `development`: `377d66f4b775d61866f29ac7e492d661cb9adf76`. `Network.cpp` Blob-SHA: `5b5f04418f53bcaa071a49973d25d726947182b6`; nach dem Commit erneut abgerufen und geprüft.
 - Noch kein neuer Build gestartet und keine Build-Erfolgsbestätigung. Nutzer startet den nächsten Actions-Lauf selbst. Nächster Schritt: neuen Run abwarten und Status/Logs prüfen.
+
+
+## 2026-12-11 – Speaker-ON/OFF-Menüeinträge ausgeblendet
+- Nutzerentscheidung: Die separate Speaker ON/OFF-Bedienfunktion soll in allen Decodermenüs, in denen sie angeboten wird, nicht mehr erscheinen. Die Implementierung soll möglichst im Quellcode erhalten bleiben, damit sie später bei Bedarf reaktiviert werden kann.
+- Betroffene Menüs laut aktuellem Quellstand: Original FT8/FT4-Actions in `ats-mini/src/ftx/FtxUi.cpp` sowie Amberwave-FT8-Actions in `ats-mini/src/ftx/AmberwaveFtxUi.cpp`. In den drei Hauptmenü-Sprachvorlagen wurde kein entsprechender Speaker-Menüeintrag gefunden.
+- Umsetzung: Speaker-Option und zugehörige Toggle-Handler aus den sichtbaren Actions-Menüs entfernt; nachfolgende Menüindizes und Elementzahlen angepasst. Die Lautstärkeregelung bleibt in Original FT8/FT4 und Amberwave verfügbar.
+- Hardware-/Audiopfad, GPIO3-Mute-Steuerung für interne Preview-/Restore-Abläufe, AMP_EN und GPIO11-Decoder-Capture bleiben bestehen. Die Decoder starten/arbeiten weiter mit ihrer bisherigen automatischen Speaker-/Preview-Behandlung; entfernt wurde ausschließlich die manuelle Speaker-Menübedienung.
+- Vor Änderung abgerufene development-Blob-SHAs: `FtxUi.cpp` `125c8a028f4923a76858146f689ad2897ebe75a8`; `AmberwaveFtxUi.cpp` `9b7b3b68041268e80135bed78bde9e83ded51fb5`.
+- Menü-/Indexprüfung: FT8-Actions 10→9 Einträge, FT4 6→5, Amberwave 8→7. Sprachvorlagen bleiben unverändert, da die Decoder-Actions lokal in den beiden UI-Modulen gerendert werden.
+- Verifikation: Quelltextänderung und Menüindizes statisch geprüft; kein Firmware-Build, kein GitHub Actions Run und kein Hardwaretest gestartet. Build/Hardwareprüfung erfolgt durch den Nutzer.

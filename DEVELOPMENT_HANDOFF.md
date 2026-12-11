@@ -2537,3 +2537,10 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 2. Speaker-Toggle-Diagnostik: `8f6f12efb9ddf6e0293e037af713145c5420fa40`.
 3. Web-Diagnose-Logging auf LittleFS deaktiviert: `406f2a23eea3079247fdb4c1452e015a625ecb04`.
 4. Original-FTX startet mit Speaker ON: `f84e9e5bd213f83ac8710e6be57c0c4deb1444dc`.
+
+
+### Nachtrag – erster Build mit FT8-Mute-Diagnostik fehlgeschlagen (2026-12-11)
+- Nutzer meldet: **Run Failed** beim Build nach den zuletzt integrierten Änderungen (Audio-Eingangsdiagnostik, Speaker-Toggle-Diagnostik, Web-Diagnose-Logging deaktiviert und Original-FTX startet mit Speaker ON).
+- Run-ID, konkrete Workflow-Fehlermeldung und betroffene Build-Stufe liegen in dieser Meldung noch nicht vor. Ursache daher **unbekannt**; keine Zuordnung zu einer der Änderungen vornehmen.
+- Firmware ist damit noch nicht auf Basis dieses Runs als erfolgreich gebaut oder getestet bestätigt. Kein Hardwaretest der ON/OFF/ON-Sequenz dokumentiert.
+- Nächster Schritt: vollständiges Actions-Fehlerprotokoll bzw. Screenshot/Fehlertext vom fehlgeschlagenen Run einholen. Danach Fehlerstelle und betroffene Datei prüfen; vor jeder Codeänderung aktuellen Stand und SHA von `development` abrufen. Nutzer startet den nächsten Build selbst.

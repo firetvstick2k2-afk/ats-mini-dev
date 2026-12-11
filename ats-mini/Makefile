@@ -18,13 +18,6 @@ ifdef LILYGO_SI473X
         DEFINES += -DLILYGO_SI473X
 endif
 
-# JS8 NORMAL is temporarily gated during the phys1cs r0.13 port.
-# Set ENABLE_JS8_NORMAL=1 to re-enable the preserved implementation.
-ENABLE_JS8_NORMAL ?= 0
-ifeq ($(ENABLE_JS8_NORMAL),1)
-        DEFINES += -DATS_ENABLE_JS8_NORMAL=1
-endif
-
 ifdef BLE_POWER_LEVEL
         DEFINES += -DBLE_POWER_LEVEL=$(BLE_POWER_LEVEL)
 endif
@@ -46,7 +39,7 @@ HEADERS = \
 	SI4735-fixed.h patch_init.h PatchParser.h Patches.h Splash.h Ota.h \
 	$(wildcard Page*.h) \
 	src/DecoderMenuUi.h src/DecoderPageLayout.h \
-	$(wildcard src/audio/*.h src/radio/*.h src/cw/*.h src/rtty/*.h src/navtex/*.h src/wefax/*.h src/ftx/*.h src/js8/*.h src/ftx/ft8_lib/common/*.h src/ftx/ft8_lib/fft/*.h src/ftx/ft8_lib/ft8/*.h)
+	$(wildcard src/audio/*.h src/radio/*.h src/cw/*.h src/rtty/*.h src/navtex/*.h src/wefax/*.h src/ftx/*.h src/ftx/ft8_lib/common/*.h src/ftx/ft8_lib/fft/*.h src/ftx/ft8_lib/ft8/*.h)
 
 SRC = \
 	$(INO) Utils.cpp Rotary.cpp Button.cpp Draw.cpp Menu.cpp Memories.cpp Phys1cs.cpp Phys1csGraphics.cpp RfMonitor.cpp MorseRemote.cpp \
@@ -56,7 +49,7 @@ SRC = \
 	BlePeripheral.cpp BleUartPeripheral.cpp \
 	BleCentral.cpp BleHidCentral.cpp \
 	$(wildcard Layout-*.cpp) \
-	$(wildcard src/audio/*.cpp src/radio/*.cpp src/cw/*.cpp src/rtty/*.cpp src/navtex/*.cpp src/wefax/*.cpp src/ftx/*.cpp src/js8/*.cpp src/ftx/ft8_lib/common/*.c src/ftx/ft8_lib/fft/*.c src/ftx/ft8_lib/ft8/*.c)
+	$(wildcard src/audio/*.cpp src/radio/*.cpp src/cw/*.cpp src/rtty/*.cpp src/navtex/*.cpp src/wefax/*.cpp src/ftx/*.cpp src/ftx/ft8_lib/common/*.c src/ftx/ft8_lib/fft/*.c src/ftx/ft8_lib/ft8/*.c)
 
 all: build
 

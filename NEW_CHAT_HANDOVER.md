@@ -1,5 +1,14 @@
 # ATS Mini Dev — Übergabe für neuen Chat
 
+## Aktueller Bereinigungsstand – 11.12.2026
+- JS8-bezogene Firmwaredateien und Build-Einbindungen wurden vollständig aus `development` entfernt.
+- Das Repository bleibt auf MIT-Basis; keine JS8Call-/GPL-Komponenten oder JS8-spezifischen Implementierungsreste verbleiben.
+- Unabhängige Decoder und spätere Entwicklungsarbeiten bleiben erhalten. Backup-Branches bleiben unverändert.
+- FT8/FT4-Speaker-Mute-/ADC-Problem ist durch diese Bereinigung noch nicht als gelöst oder ursächlich erklärt. Hardwaretest nach manuellem Build steht aus.
+- Kein Build, keine GitHub Action und kein Hardwaretest durch diesen Bereinigungsschritt gestartet.
+
+
+
 Stand: 28.11.2026 — Multi Spectrum ist auf `development` integriert, aber noch nicht vom Nutzer gebaut oder auf Hardware geprüft.
 Repository: `firetvstick2k2-afk/ats-mini-dev`
 Branch: `development` — `main` bleibt tabu, außer der Nutzer schreibt ausdrücklich „Bitte Main überschreiben“.
@@ -55,7 +64,6 @@ Stabile Referenz: **Build #97** (vom Nutzer als neuester stabiler, vollständig 
   3. Bandmonitor in eigenen `.cpp`- und `.h`-Dateien kapseln.
   4. Decoder und gemeinsam genutzte Decoderpfade nicht verändern. Erforderliche Helfer notfalls separat kopieren/implementieren.
   5. Schrittweise integrieren; keine komplette Backup-Rückholung.
-- **JS8 ist entfernt und aktuell kein Entwicklungsauftrag.** Eine spätere Rückkehr kommt nur infrage, wenn eine unabhängige Implementierung samt Abhängigkeiten MIT-kompatibel bleibt. Keinen GPL-Code aus JS8Call/WSJT-X kopieren.
 - Newsticker bleibt entfernt und wird nicht wieder eingeführt, sofern der Nutzer dies nicht ausdrücklich neu beauftragt.
 - `backup/development-2026-11-24` ist eine Referenzquelle zum gezielten Prüfen/Portieren, nicht die neue Basis und kein Anlass für einen vollständigen Restore.
 
@@ -131,14 +139,8 @@ Layout-Indizes (bestehende Indizes erhalten):
 
 ## 7. Korrigierte verbindliche Entwicklungsreihenfolge — 2026-11-21
 
-**Aktueller Arbeitsstand (25.11.2026):** FT8/FT4 bleibt geschützt; aktuelle Aufgabe ist die gemeinsame FT8-artige Darstellung für CW und RTTY. JS8 wurde auf ausdrücklichen Nutzerwunsch aus dem Firmwareprojekt entfernt.
-
-1. **JS8Call – nativer Empfangsdecoder**
    - Ausschließlich Empfang: keine Sendefunktion, kein Encoder, keine PTT, kein TX-Menü und keine TX-Hardware.
-   - Technischer Plan: `JS8CALL_RECEIVE_DECODER.md`. Planung liegt vor, Firmwarecode ist noch nicht implementiert.
-   - Zuerst JS8 NORMAL, danach SLOW/FAST; JS8 40/60 erst nach Performanceprüfung.
    - Vorhandenen Audio-Datenpfad nach Prüfung abonnieren; keinen zweiten ADC-Sampler starten. LILYGO-GPIO11/SPI-Ausschluss erhalten. FT8/FT4, CW, RTTY und vorhandene Layouts schützen.
-   - ATS Mini ist MIT-lizenziert, JS8Call-Referenzcode GPLv3. Keine direkte GPL-Codeübernahme ohne vorherige Lizenzentscheidung; unabhängige Implementierung anhand der Protokolldokumentation bevorzugen.
 2. **FM DX** – eigener Menümodus mit den real unterstützten SI4735-Bandbreiten und AUTO, Fokus auf Selektivität. Keine nicht unterstützten TEF6686-Bandbreiten vortäuschen.
    - Danach separater Audio-FFT-Prototyp als eigenes Testlayout: weiße schmale Peaks, schnelle Reaktion, weicher Abfall; auch demoduliertes FM-Audio untersuchen. Erst den echten Audio-Datenpfad prüfen und vorhandene Samples nutzen, keinen zweiten ADC-Capture starten.
 3. **Wetter portieren** – aus Mini_OS, Branch `dev/first-build-preparation`.
@@ -147,12 +149,9 @@ Layout-Indizes (bestehende Indizes erhalten):
 6. **NAVTEX** – eigener SITOR-B/CCIR-476-Decoder mit FEC, Synchronisation, Nachrichtenrahmen, 518/490/4209.5-kHz-Presets, Live-Text und LittleFS-Archiv; vollständige/unvollständige Nachrichten unterscheiden und Duplikate erkennen.
 7. **Übrige Decoder** – danach WEFAX, DSC, SSTV, PSK31/63, Olivia/Contestia und weitere geeignete Empfangsmodi.
 
-Ausschließlich im privaten Repo `firetvstick2k2-afk/ats-mini-dev`, Branch `development` arbeiten; `main` bleibt unangetastet. Keine NAVTEX- oder weiteren Decoderarbeiten vor Abschluss von JS8Call, FM DX, Wetter, Newsticker und Mondphase. Nutzer startet Builds/Actions manuell und testet selbst; keine unbestätigten Build- oder Hardware-Erfolge behaupten.
-
 ## 9. Ton und Zusammenarbeit
 
 Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet auf dem ATS Mini V4. Er erwartet konkrete Änderungen im Repo, wenn er „übernehmen“ oder „bauen“ sagt, sowie eine ehrliche Aussage dazu, was wirklich committed, gebaut oder auf Hardware geprüft wurde. Antworten auf Deutsch, freundlich und direkt. Vorhandene Informationen aus diesem Dokument nicht erneut abfragen.
-
 
 ## 10. Build-Fehlerbehebung und Workflow — 2026-11-20
 - Nutzer bestätigt ausdrücklich: gearbeitet wird ausschließlich auf Branch `development`; nicht auf `main`.
@@ -184,7 +183,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Nicht annehmen, dass ein importiertes Feature automatisch vollständig integriert ist: Status pro Feature als vollständig / teilweise / offen festhalten.
 - `main` im Zielrepo und das öffentliche ATS-Mini-Repository nicht verändern, außer auf ausdrückliche Anweisung.
 
-
 ## FT8-Anzeige — 20.11.2026
 - Die FT8/FT4-Decoderseite wurde optisch neu aufgebaut; **CW wurde weiterhin nicht importiert**.
 - Oben links steht die Frequenz, oben rechts `DEC n ERR n` (Nachrichtenanzahl und aufsummierte LDPC-Fehler der erfolgreich dekodierten Nachrichten).
@@ -196,7 +194,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Commits: `c2af7005bc4c70a4a7c36821a83f1fc020a1288f`, `2eac7c1ea2a11a7fc23313db7bf76a0a96bb911a`.
 - Noch kein Build und kein Hardwaretest. Als Nächstes OSPI-DE manuell auf `development` bauen und anschließend Darstellung, Locator-Distanz, Flaggen, Ladebalken sowie FT8/FT4 prüfen.
 
-
 ## FT8: Audio boost and persistent messages — 20.11.2026
 - User reports the decoder has now successfully decoded two FT8 messages on hardware.
 - On entry to FT8/FT4, receiver volume is temporarily raised to at least 50/63 (unless already louder) so monitoring is audible; the original volume is restored when leaving the decoder. No digital gain is applied to the captured samples or decoder DSP.
@@ -204,13 +201,11 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Commits: `4e6d9c8caf325e336cf32ef56e36b484dc442c48` and `c0b3a3111d76410bb27bfff7dc5a1c635ee95d0d`.
 - Not yet built or hardware-tested; user starts OSPI-DE manually on `development`. Verify louder monitoring, restore of previous volume, and message persistence after an empty slot.
 
-
 ## FT8/FT4 decoder display polish — 21.11.2026
 - Unmapped country flags now appear as dark-blue badges with cyan borders and bold cyan country-code text (e.g. `CN`) instead of subdued gray-looking labels.
 - The empty message-history placeholder is now bold cyan: `Waiting for FT8/FT4 decodes...`.
 - UI-only change in `ats-mini/src/ftx/FtxUi.cpp`; decoder/audio/timing logic unchanged.
 - Commit: `6bec9ae62e3ef7858b6ebf513fc694e463a24c8d`. Build and device test pending; user runs OSPI-DE manually on `development`.
-
 
 ## Aktueller RTTY-Port-Stand (2026-11-21)
 - Nutzer hat den bisherigen ATS-Mini-RTTY-Decoder als nicht funktionsfähig verworfen und einen sauberen Neuimport des MIT-Decoders von `joaquimorg/ham_decoder` verlangt.
@@ -220,14 +215,12 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - **FT8/FT4 bleibt strikt eingefroren.** Keine Änderungen unter `ats-mini/src/ftx/`; keinerlei Änderung an FT8/FT4-DSP, Audio-Capture, Slot-Timing, UI oder Einstellungen. RTTY getrennt halten.
 - Ziel ausschließlich `firetvstick2k2-afk/ats-mini-dev` Branch `development`. Mini_OS und Joaquim-Repository nur als Quelle lesen. Nutzer führt Builds und Hardwaretests selbst aus; für den aktuellen Import wurde kein Build/Actions-Run/Flash durchgeführt.
 
-
 ## RTTY decoder — current continuation status (2026-11-21)
 - Imported RTTY engine is present under `ats-mini/src/rtty/`; corrected its include to the actual case-sensitive filename `RttyDecoder.h` in commit `bb2e9cfff95596d6c4f00a4c0e140639c7b3a11d`.
 - Still not a usable on-air decoder: two-tone FSK detection/tracking, isolated audio consumer/service, menu wiring and CW-style four-row UI remain outstanding.
 - Preserve FT8/FT4 completely. No files under `ats-mini/src/ftx/` may be changed for this work.
 - The exact CW reference UI has not yet been found in the available Mini_OS branches and guessed paths. Locate the true source before implementing the matching RTTY UI; do not approximate it with the generic decoder layout.
 - No build or device test has been run.
-
 
 ## RTTY decoder — latest implementation state (2026-11-21)
 - Exact CW visual reference recovered: `Mini_OS/firmware/ats-mini-os/src/display/DisplayDriver.cpp`, `drawLegacyCWPage()`, branch `dev/first-build-preparation`.
@@ -238,13 +231,11 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - First build candidate: Goertzel FSK tone pair detection (300–3500 Hz), automatic polarity, manually selectable 45.45/50/75 baud. Hardware/RF validation remains essential; do not describe decoding as proven until tested.
 - Preserve FT8/FT4, TEF6686, LittleFS and all other protected areas.
 
-
 ## Correction: Pinneberg weather fax vs RTTY (2026-11-21)
 - Corrected `DecoderFrequencyList.h`: 3.855 MHz (DDH3) is FAX, not RTTY. The preset is now `DWD FAX 3.855` with no RTTY decoder route.
 - 7.880 MHz (DDK3) and 13.8825 MHz (DDK6) are also FAX and remain outside the RTTY decoder.
 - Pinneberg RTTY presets are the text services: 147.3, 4583, 7646, 10100.8, 11039 and 14467.3 kHz. RTTY 147.3 kHz uses a narrower 85 Hz shift and needs a suitable detector configuration/test.
 - Source checked: DWD maritime weather service frequency table and DWD RTTY transmission plan. Keep weather fax and RTTY as distinct decoder types.
-
 
 ## RTTY display alignment and contrast — 2026-11-21
 - User reviewed the first on-device RTTY screen and supplied a photo. The baud/RX label was red and overlapped the activity dot; frequency glyphs sat too high in the header; the waiting placeholder was gray and too high in its row.
@@ -252,13 +243,11 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Four decoded message rows retain their existing panel geometry and white bold text. No RTTY DSP/service, baud presets, FT8/FT4, shared audio, TEF6686, or LittleFS changes.
 - Source-only visual adjustment. No build, Actions run, flash, or hardware test performed; user will inspect the next OSPI-DE build on device.
 
-
 ## RTTY long-press exit reliability — 2026-11-21
 - User reported that holding the encoder while the RTTY screen was open did not exit; device required a restart.
 - Moved the RTTY-specific long-press handling to immediately after the physical ButtonTracker sample in `ats-mini/ats-mini.ino`, before serial/BLE/TCP and encoder event handling. The handler is one-shot per physical press, clears pending short-click flags, calls `rttyUiExit()`, and refreshes the main screen/timers. The existing later generic RTTY long-press branch remains guarded by the same one-shot flag and therefore cannot double-exit.
 - Scope is limited to RTTY exit dispatch; decoder DSP/service, baud presets, FT8/FT4, shared audio, TEF6686 and LittleFS are unchanged.
 - Source-only fix; no build, Actions run, flash or hardware verification. On next device test, verify long press exits RTTY, restores BFO/volume/Wi-Fi, and returns to the normal radio screen; short click must still cycle BAUD/BFO modes.
-
 
 ## FT8/FT4 switchable speaker monitoring — 2026-11-21
 - Added short encoder click on the FT8/FT4 decoder page to toggle speaker output while the decoder continues running. The header shows `SPK ON` / `SPK OFF`; default is the pre-entry amplifier state (normally ON).
@@ -266,14 +255,12 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - On decoder exit, the amplifier enable state present on entry is restored; the existing original receiver volume restore remains intact. Long press still exits FT8/FT4. No decoder DSP, slot timing, shared audio capture, RTTY, TEF6686, or LittleFS logic changed.
 - Source-only implementation on `development`; no build, Actions run, flash, or hardware verification. Verify that short click toggles speaker audibility without affecting decodes, and long press restores the original speaker/volume state.
 
-
 ## FT8/FT4 actions overlay — 2026-11-21
 - Added an on-screen actions overlay opened by short encoder click while the FT8/FT4 decoder remains active. Encoder rotation selects items; click activates the selected item. Long press remains the decoder exit.
 - Menu deliberately has no waterfall item because the current FT8/FT4 layout does not display a waterfall. Items implemented: SPEAKER ON/OFF (external amplifier only; GPIO11 ADC path and decoder remain live), AUTO SCROLL ON/OFF (freezes/resumes the visible recent-message list), CLEAR STATIONS (clears displayed messages and counters), BACK (closes overlay only), EXIT FT8 + FT4 (ends decoder and restores original amp/volume/network state).
 - The overlay is rendered after the underlying decoder page; the decoder service and its capture/slot worker continue running. No DSP, slot timing, RTTY, TEF6686, or LittleFS changes.
 - Noise filter and volume adjustment are not exposed yet: they need safe receiver/audio-path behavior validation so they cannot disturb the FT8 ADC capture. Decoder volume remains at the existing boost level 50.
 - Source-only change on development; no build, Actions run, flash, or hardware verification. Confirm menu navigation, background decoding while open, speaker toggle, clear, auto-scroll freeze/resume, BACK, and EXIT.
-
 
 ## FT8/FT4 log and display row color — 2026-11-21
 - User confirmed the live FT8 screen and speaker toggle work. The middle message row appeared bright green; all three message row backgrounds are now explicitly drawn in the same deep blue (`0x1036`) to remove the unintended green-looking alternating row.
@@ -283,13 +270,11 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - The logger opens/appends/closes the file per decoded message and flushes each line. No decoder DSP, slot timing, audio capture, RTTY, TEF6686, or existing storage preferences were changed.
 - Source-only implementation on `development`; no build, Actions run, flash, or hardware test. Verify green row is gone, logging toggles, repeated same-day sessions get numbered files, decoded rows contain metadata, files persist after reboot, and downloads work while Wi-Fi/web server is active.
 
-
 ## FT8 log behavior clarification — 2026-11-21
 - Log filenames use the configured local calendar date via `clockGetDate()`; each message line is timestamped in UTC. A new logging session on the same date receives the next available suffix (`_1`, `_2`, ...).
 - Auto-scroll only controls the visible three-message history. The periodic result poll always runs, and successful decoded messages are appended to the active log even while AUTO SCROLL is OFF.
 - The decoder intentionally shuts Wi-Fi down while active to protect timing/CPU headroom. Therefore log files are stored during reception and can be listed/downloaded after leaving FT8/FT4 and restoring the configured Wi-Fi mode, at `/radio/ft8-logs` (or `http://atsmini.local/radio/ft8-logs` when mDNS is available).
 - No LittleFS format/erase/mount behavior was changed. No build or hardware test performed.
-
 
 ## FT8 preset submenu — 2026-11-21
 - User explicitly requested FT8 presets inside the FT8 actions overlay only. The main Decoder Frequencies menu and its category/preset contents are not changed. CW and RTTY are out of scope and untouched.
@@ -298,14 +283,12 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - No extra 6m/2m frequencies were invented because the receiver's current bands stop at 30 MHz. Generic HF data-hunt, beacon, broadcast, RTTY, FAX and FT4 entries are not FT8 presets and were not imported. No changes to the main Decoder Frequencies menu.
 - Only `ats-mini/src/ftx/FtxUi.cpp` changed for this feature. No build, Actions run, flash or hardware test performed. Verify preset scrolling, band selection/tuning, USB mode, return to active FT8 decoder and subsequent decoding.
 
-
 ## FT8/FT4 preset menu extension — 2026-11-21
 - Extended the FT8 actions overlay with a second submenu entry, `FT4 PRESETS`, directly below `FT8 PRESETS`. FT4 items are sourced dynamically from the existing `DecoderFrequencyList.h` entries tagged `DecoderKind::FT4` (8 entries: 80m 3.575, 40m 7.048, 30m 10.140, 20m 14.080, 17m 18.104, 15m 21.140, 12m 24.919 and 10m 28.180 MHz; all USB).
 - Added two FT8 quick-preset-only 11m CB channels: channel 24 at 27.235 MHz USB and channel 25 at 27.245 MHz USB. They are local to the FT8 submenu and deliberately do not alter the shared `DecoderFrequencyList.h` or the main `DECODER FREQUENCIES` menu.
 - Both submenus use the existing preset application path: select the narrowest receiver band containing the frequency, apply USB and bandwidth index 4, and return to the active decoder screen. The decoder worker remains active; no FT8/FT4 DSP, audio capture, or slot-timing code changed.
 - Changed only `ats-mini/src/ftx/FtxUi.cpp` for the implementation. Handoff documents updated. No build, Actions run, or flash was started; user performs the OSPI-DE build and hardware tests.
 - Hardware checks: confirm the two new 11m entries tune to 27.235/27.245 MHz; test all 10 FT8 amateur-band presets and all 8 FT4 presets; verify USB/bandwidth and that reception continues after selecting any preset.
-
 
 ## FT8/FT4 preset delayed preview listening — 2026-11-21
 - Added a 2-second idle delay to the FT8 and FT4 preset submenus. Opening a preset submenu starts the delay for the initially highlighted row; every encoder movement restarts the delay for the newly selected row.
@@ -319,7 +302,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Preview rollback also restores the target band's previous saved frequency/mode/step/bandwidth, not just the original active VFO, so browsing another band does not leave behind a modified band-memory frequency. If the radio reports a tune mismatch, the provisional tune is rolled back as well.
 - Commits: `e558f93714321ebab74f0fed7ae2710bc3a3a89a`, `c9f0d8b96aebf08f56c13057fa53b3bcafc49971`, `07f79ccc00169fbbfba9ad166274c6f78d150e6c`, `aac467d07b01c93133b92146b735099d09338834`, `8ab686ff8627ce888a60bbce5d97bffea36660a8`, `4fc3e4a2552dc94c5c451be8beef0bdaef22e143`.
 
-
 ## Hauptmenü: neue Reihenfolge und direkter FT8/FT4-Einstieg (2026-11-21)
 - Hauptmenü auf exakt 22 Einträge umsortiert. Deutsche Reihenfolge: LAUTSTÄRKE, KEYPAD, BAND, MODULATION, BFO, STEPS, SUCHE, SCANNEN, SPEICHER, RAUSCHSPERRE, BANDBREITE, FREQUENZ-LINE, AGC/DÄMPFUNG, AUTO-LAUTSTÄRKE, SOFT-MUTE, DUAL RX, VFO A/B, VHF SPEKTRUM, ALL BAND SPEKTRUM, DECODER-FREQUENZEN, FT8 /FT4 DEKODER, EINSTELLUNGEN.
 - Der neue Menüpunkt FT8 /FT4 DEKODER startet direkt den bestehenden FT8-Decoder. Im vorhandenen Actions-Untermenü bleiben FT8 PRESETS und FT4 PRESETS verfügbar; FT4 kann dort wie bisher ausgewählt werden.
@@ -327,7 +309,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Geändert: ats-mini/Menu_german.cpp.src und ats-mini/Menu_english.cpp.src.
 - Code-Commits: 43afc499742ee4a7c96d8fa3770a3e16676e4dd1 (Deutsch), e1ff8b954fd796a7e2475c89fe4c9b424f6a1717 (Englisch).
 - Source-only; kein GitHub Actions Build, kein Flash und kein Hardwaretest durch den Assistant. Nutzer startet den OSPI-DE-Build manuell auf development.
-
 
 ## RTTY actions menu and SWL-friendly defaults — 2026-11-21
 - Replaced the old short-click BAUD/BFO mode cycle with a dedicated RTTY actions overlay. Short click opens the menu; encoder rotation selects an item; click activates it. Long physical press still exits immediately through the existing handler in `ats-mini.ino`.
@@ -338,7 +319,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Changed only `ats-mini/src/rtty/RttyUi.cpp`, `RttyService.h`, and `RttyService.cpp`. FT8/FT4 files and DSP, the main Decoder Frequencies menu, TEF6686, LittleFS, and shared audio capture were not changed.
 - Source-only changes on `development`. No compile, GitHub Actions run, flash, or hardware test was performed. User must manually build OSPI-DE on `development`; test preset baud defaults, manual baud and polarity edits, AUTO/MANUAL BFO behavior, clear/reset, BACK/EXIT, and restoration of BFO, volume and Wi-Fi.
 
-
 ## Direct RTTY decoder main-menu entry — 2026-11-21
 - Added a standalone `RTTY DECODER` entry directly after `DECODER FREQUENCIES` and before `FT8 / FT4 DECODER` in both German and English main menus.
 - Selecting it starts the existing RTTY decoder directly at the currently tuned receiver frequency, with 45.45 baud as the general non-preset default, BFO AUTO, and polarity AUTO. The RTTY actions menu remains available immediately after launch.
@@ -347,14 +327,12 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Changed only `ats-mini/Menu_german.cpp.src` and `ats-mini/Menu_english.cpp.src`. No FT8/FT4 decoder implementation, RTTY service/UI logic, TEF6686, LittleFS, or frequency preset definitions changed in this addition.
 - Source-only on `development`; no compile, Actions run, flash, or hardware test was performed. Verify that the main-menu order is Decoder Frequencies → RTTY Decoder → FT8 / FT4 Decoder and that the direct entry starts RTTY at the current frequency.
 
-
 ## FT8/FT4 speaker mute correction — 2026-11-21
 - User tested the previous Speaker OFF implementation and found that FT8/FT4 stopped decoding when the external amplifier was disabled. The earlier assumption that `PIN_AMP_EN` was independent of the GPIO11 audio tap was therefore incorrect for the user's hardware.
 - Corrected `ats-mini/src/ftx/FtxUi.cpp`: during FT8/FT4, keep `PIN_AMP_EN` enabled so the GPIO11 capture path remains powered. Speaker ON/OFF now toggles only the active-high `AUDIO_MUTE` line (GPIO3 on ATS Mini), documented as the L/R audio mute. It does not call `rx.setAudioMute()` and does not change receiver volume or decoder capture.
 - On decoder entry, preserve the original amplifier and hardware-mute states; restore both on exit. Preset preview temporarily unmutes only the L/R speaker output and restores the prior speaker state afterward.
 - Changed only `ats-mini/src/ftx/FtxUi.cpp` plus these handoff notes. No FT8/FT4 DSP, slot timing, ADC capture service, RTTY, TEF6686, or LittleFS code changed.
 - Source-only correction on `development`, commit `3d00b9b7a6019ab0556763d97b95467d14e4b819`. No build, flash, or hardware verification performed. User should test: Speaker OFF must silence the speaker while FT8 decode counters/messages continue; Speaker ON restores audio; exit restores the prior mute/amplifier state.
-
 
 ## DAB layout fine-tuning (21.11.2026)
 - Main-menu neon-blue frame color matched with RGB565 `0x001F` throughout the DAB layout.
@@ -372,7 +350,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Changed: `ats-mini/StationLogoClient.cpp/.h`, `ats-mini/Layout-DABStyle.cpp`, `ats-mini/Storage.cpp`, `ats-mini/ats-mini.ino`.
 - Source-only port. No GitHub Actions build, flash, or hardware/network test was started. User should manually run the OSPI-DE build on `development`, then test local PNG/JPG/JPEG display, root PNG migration (including splash exclusion and duplicate handling), online FM-DX lookup, Radio Browser fallback, offline behavior, cache persistence and station changes.
 
-
 ## CW-Decoder-Port (21.11.2026)
 - Neuer eigener CW-Decoder auf `CMD_CW_DECODER`, direktes Hauptmenü in Deutsch/Englisch und Start aus allen neun CW-Presets in Decoder Frequencies.
 - Mini_OS Goertzel-DSP-Kern übernommen; Service verwendet Subscriber am bestehenden GPIO11 AudioCaptureService mit 4.000 Samples/s. FT8/FT4 verwenden nun denselben Singleton-Capture-Service. Es wird kein zusätzlicher CW-ADC-Sampler erzeugt.
@@ -381,7 +358,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Wichtiger Quellcodebefund: `RttyService.cpp` besitzt aktuell weiterhin einen eigenen 8-kSamples/s ADC-Capture-Task. Er wurde absichtlich nicht verändert, um RTTY nicht zu gefährden. Die frühere Annahme, RTTY nutze bereits den gemeinsamen 4-kSamples/s Subscriber, stimmt mit dem tatsächlich abgerufenen `development`-Code nicht überein.
 - Keine Actions, kein Build, kein Flash und kein Hardwaretest durch ChatGPT. Nachfolgend Nutzer-Build und Gerätetest erforderlich.
 - Relevante Code-Commits: `25775d1dfba9519ce04be67e05903340a5b4a54d`, `401eb98d99d5f2219e57496d8d64f9f4b9e44ab3`, `3dbdad4d9925ddd737aa6a18c2f1b55ebb5a965d`, `2d917e58a06943fcf39c68941a6ee169658da470`, `a764c87925b5e0387e234de4ebc5e962ad5f83fb`, `9ac9dc1633ff2c21c73b1d92802a64a2dc239a25`, `965adc959e29ddacf222934c4a6883fd01d3b4d8`, `bbed86448b7b99f61ca02df08d0cef07f32d312c`, `2559340c50e8444459ebc7346da96131a089222d`, `e970b9cf5a71e8e85e5a01ca687bfce9967e3ac2`, `cbda87aa0f2b404b69e34be4bae752644916f09f`, `cdbff5f06915a8934237464aa67b1f1da6dc5a92`, `9b98c518ce01848e2922f3ae69af4b4dad5b1538`, `04d595c9c5205d0dadf5e99a8dc438ff72ef911a`, `9de4ceda973e6e25c1060eaf74670a3bedfddd97`, `faff7cd6ff8695ae5511935d6a9240388d7f4a09f`, `256098b22d8572f5a1d4f309971f816f113f2610`, `866a7798908eafe729a34b03b9489b0b53b4e2a7`.
-
 
 ## RTTY-Preset-Untermenü im laufenden Decoder (21.11.2026)
 - Beim kurzen Encoderklick auf der RTTY-Empfangsseite öffnet sich `RTTY ACTIONS`; erster Eintrag ist `RTTY PRESETS`. Das ist ausdrücklich nicht der Hauptmenüpunkt `Decoder Frequencies`.
@@ -404,8 +380,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Country codes shown when no flag graphic exists (e.g. `PL`) are now plain cyan two-letter text without the surrounding frame. Actual flag graphics keep their prior styling.
 - Changed only the fallback drawing branch in `ats-mini/src/ftx/FtxUi.cpp`; no FT8 decoding/timing behavior changed. No build or hardware test performed.
 
-
-
 ## FT8 offline signal-derived slot synchronization (21.11.2026)
 - Added a persistent TIME SYNC choice to the FT8 Actions menu: ONLINE (existing UTC/NTP slot timing) or OFFLINE (slot phase recovered from successfully decoded FT8 transmissions). The selection is stored in ESP32 NVS using Preferences and survives decoder exit, firmware restart, and power-off. Default for devices without a saved preference is ONLINE.
 - The setting is FT8-specific. FT4 keeps its existing UTC/NTP timing and still requires a valid system clock.
@@ -419,7 +393,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 
 - FT8 UI follow-up: moved the SPK ON/OFF indicator left from x=151 to x=126, closer to the frequency, and removed the SIG SCAN/SIG LOCK status text from the top row to avoid overlap. Offline synchronization remains active and selectable; only its redundant on-screen status label was removed. Code commit: 3f58403a146ae9232ab7ea18f5ecafd01edaabcb.
 
-
 ## RTTY 147 kHz removal and audio frame buffer fix (21.11.2026)
 - User confirmed both Pinneberg DDH47 147 kHz RTTY presets (AM and the local USB variant) must be removed from the running RTTY decoder preset menu because neither starts/works on the receiver.
 - Removed the local-only `PINNEBERG DDH 47 USB` entry and removed the shared 147 kHz AM preset's `DecoderKind::RTTY` classification. The 147 kHz AM receiver preset remains available in the general Decoder Frequencies browser as a receiver-only preset; it is no longer offered as an RTTY preset. Other Pinneberg RTTY presets remain unchanged.
@@ -428,7 +401,6 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Changed: `ats-mini/src/rtty/RttyUi.cpp`, `ats-mini/src/rtty/RttyService.h`, `ats-mini/src/radio/DecoderFrequencyList.h`.
 - Source-only changes on `development`. No build, GitHub Actions run, flash, or hardware test was performed. User should run the OSPI-DE build and verify RTTY decoder startup plus all remaining amateur/DWD presets. The 147 kHz AM entry remains only as a general receiver preset and is not an RTTY decoder option.
 - Code commits: c97847a6db4baf845934aa86689c453882238305, 2ea3ef75564f1b759f5f5d45e9da4c9b691a9b91, 2b8d510446b777511e1425f82cbe911f67978c75.
-
 
 ## Future feature: NAVTEX text receiver (planned after current ATS Mini Dev ports)
 - User approved NAVTEX as a future standalone decoder feature to be ported only after the current ATS Mini Dev port work is completed. This is a handoff/planning item only; do not start implementation as part of the current ports.
@@ -442,103 +414,35 @@ Der Nutzer arbeitet aktiv mit GitHub, lässt Builds manuell laufen und testet au
 - Keep the implementation isolated in NAVTEX-specific service, decoder and UI files, with localized German/English menu strings. No changes to TEF6686/Clean layouts or unrelated radio features.
 - No code has been written, no build/Actions run, no flash and no hardware test performed. User will port/test after current ATS Mini Dev ports.
 
-
-## JS8Call Receive-Only Decoder – added 2026-11-21
-
-- New top-priority project: native JS8Call receive-only decoder; no transmit UI, encoder, PTT or TX path.
 - Work only on `development`; leave `main` untouched. Do not compile or start Actions unless the user explicitly asks.
-- Research/architecture plan: `JS8CALL_RECEIVE_DECODER.md`.
-- Existing shared audio input: `ats-mini/src/audio/AudioCaptureService.h/.cpp`, GPIO11, 4 kHz, 24-sample blocks; JS8 should subscribe to this service and must not create a second ADC sampler.
-- JS8 is related to FT8 but has its own 8-FSK synchronization/Costas patterns, channel decoding and six frame classes. Do not reuse FT8 payload parsing as if it were JS8.
-- First milestone is JS8 NORMAL, then SLOW/FAST; JS8 40/60 only after performance validation. USB and accurate 15/10/6/30-second frame timing matter.
 - Preserve existing FT8/FT4, CW, RTTY and all radio layouts/presets. Preserve the LILYGO GPIO11/SPI exclusion.
-- Licensing: ATS Mini is MIT; JS8Call reference source is GPLv3. Do not directly copy upstream GPL source into this repo without an explicit licensing decision.
-- No build or hardware test has been performed for JS8; user will perform firmware build and on-device reception tests.
 
-
-## JS8Call – aktueller Arbeitsstand (21.11.2026)
-- Weiterhin höchste Feature-Priorität: nativer JS8Call-Empfangsdecoder, ausschließlich RX. Kein TX, kein Encoder, keine PTT und keine Sendefunktion.
-- `JS8CALL_RECEIVE_DECODER.md` wurde anhand des aktuellen JS8Call-improved User Guide präzisiert: 8-FSK, 79 Symbole; NORMAL 15 s / 12,64 s Signal / 6,25 baud / 50 Hz; SLOW 30 s; FAST 10 s; JS8 40 6 s; JS8 60 ist experimentell und wird zurückgestellt.
-- NORMAL besitzt ein eigenes legacy-kompatibles Triple-Costas-Synchronisationsmuster. SLOW/FAST/JS8 40 verwenden drei unterschiedliche 7×7-Costas-Blöcke. JS8-Frame-/Payload-Parsing ist separat von FT8 zu implementieren.
 - USB und Slot-Synchronisation sind wesentlich. Mehr als ungefähr zwei Sekunden Zeitfehler können Decodierung verhindern. Keine erfundene UTC-Zeit und kein vorgetäuschter Slot-Lock.
 - Anzeige: empfangene Nachrichten zeilenweise als Lauftext; neue Zeilen unten, ältere automatisch nach oben. Pause/Weiter und manuelles Zurückblättern. Empfang und Logging laufen unabhängig von der Anzeige-Scrollposition weiter.
-- Die AudioCaptureService-Quelle (4 kHz, 24 Samples/Block) ist vorhanden und muss abonniert werden; keinen zweiten ADC-Sampler erzeugen. FT8-Engine nicht verändern oder als direkt JS8-kompatibel behandeln.
-- Aktuell wurden nur Protokoll-/UI-Plan und Handoff-Dokumentation aktualisiert. JS8-Firmwarecode ist noch nicht implementiert. Nächster Schritt: eigenständige NORMAL-Physical-Layer-Implementierung und JS8-Protokollparser, dann Referenzvektoren, danach UI/Logging.
 - Kein Build, keine Actions, kein Flash und kein Hardwaretest durch den Assistant.
 
-
-## JS8Call technical baseline update (2026-11-21)
-- Continued JS8 receive-only planning on `development`; no firmware code, build, Actions run, flash or hardware test in this step.
-- Verified against the current public JS8Call source: 79 channel symbols = 21 sync symbols (three 7-symbol Costas blocks) + 58 data symbols; LDPC(174,87); 87 information bits comprise 75 payload bits plus CRC-12; CRC polynomial 0xC06 with JS8 XOR value 42. CRC validation is required before payload parsing.
-- Verified sample-rate constraint: upstream source processes 12 kHz, while ATS Mini `AudioCaptureService` supplies 4 kHz. Nominal 4 kHz symbol lengths are 640 samples NORMAL, 1,280 SLOW, 400 FAST and 200 JS8 40. These are planning calculations only; filter/passband, timing and frequency stability must be measured on actual captured reference signals before choosing DSP constants.
 - AUTO/MULTI speed detection remains a planned feature after individual modes are validated. Accept a speed only after mode-specific synchronization, channel decode and CRC validation. Benchmark parallel mode decoding against a lower-cost candidate scheduler; do not overload the ESP32-S3.
-- Source provenance was recorded in `JS8CALL_RECEIVE_DECODER.md`. Do not copy GPL-licensed JS8Call implementation code or tables into this MIT repository without an explicit licensing decision.
-- Next technical gate: obtain/prepare legally usable JS8 NORMAL reference recordings and an independently generated host-side validation path; then implement and verify the physical layer before integrating UI or logging.
 
-
-## JS8 NORMAL 4 kHz receive-chain gate (2026-11-21)
-- Follow-up to JS8 baseline research: the ATS Mini capture is 4 kHz, Nyquist 2 kHz, while upstream JS8's baseline window extends to 2.5 kHz. Do not port its 12 kHz FFT/filter constants or baseline window unchanged.
 - NORMAL at 4 kHz is 640 samples/symbol, 160 ms/symbol, eight orthogonal tone bins spaced 6.25 Hz. Confirm the receiver's actual audio center/passband and GPIO11 capture response on the hardware; a center near 1 kHz is only an initial measurement target, not an assumed setting.
 - A 15-second mono int16 raw ring window is 120,000 bytes. Keep AudioCaptureService callbacks producer-only and short; DSP, sync search, LDPC and parser belong in a worker. Count overruns and reject frames with audio gaps.
-- New validation gates in `JS8CALL_RECEIVE_DECODER.md`: deterministic NORMAL vectors; host-side 4 kHz DSP tests with timing/carrier/noise offsets; independently verified LDPC bit ordering and CRC vectors; host performance/RAM tests; only then firmware integration.
-- Offline phase acquisition must use validated JS8 sync candidates and a monotonic 15-second phase grid, never fake UTC from the capture callback's wall-clock timestamp. Do not display OFFLINE LOCK before physical-layer validation passes.
 - Source-only documentation update. No firmware code, build, Actions, flash or hardware test performed.
 
-
-## JS8 audio capture audit (2026-11-21)
 - Actual AudioCaptureService source inspected: software-timed analogRead() on GPIO11 (not I2S/DMA), nominal 4 kHz scheduler, 24-sample callbacks, periodic vTaskDelay(1) and timing-base reset every 2,000 samples.
 - Callback timestamp uses gettimeofday() at block delivery and back-calculates a block start; it is not a monotonic per-sample hardware timestamp. Sample-rate stability/jitter remains unverified.
-- Next: JS8-owned non-invasive capture diagnostic subscriber. Measure callback cadence/drift estimate, missing blocks/overruns, ADC min/max/DC/RMS/clipping, then spectral response using controlled tones and real legally usable JS8 NORMAL recordings. Keep DSP out of callback and do not modify shared capture or existing decoders until evidence requires it.
-- Detailed plan: JS8CALL_RECEIVE_DECODER.md section 2c. No firmware code or build/Actions/flash/hardware validation yet.
 
-
-## Kurze Chat-Übergabe – JS8 (21.11.2026)
 **Fortsetzen:** `firetvstick2k2-afk/ats-mini-dev`, Branch `development` בלבד. `main` nicht ändern.
 
-**Priorität:** nativer JS8Call-Empfangsdecoder (RX-only; kein TX/Encoder/PTT). Zuerst NORMAL. Danach ggf. SLOW/FAST; JS8 40/60 erst nach Performanceprüfung.
-
-**Aktueller Stand:** bisher Planung/Dokumentation, noch kein JS8-Firmwarecode. Zuletzt wurde `AudioCaptureService.cpp` geprüft: GPIO11 softwaregetaktetes `analogRead()`, kein I2S/DMA; 4 kHz nur Sollwert. 24 Samples je Block, nominal 6 ms; Blockzeitstempel wird bei Übergabe aus `gettimeofday()` zurückgerechnet; periodischer yield/Zeitbasisreset alle 2.000 Samples. Sample-Jitter und Drift sind unbestätigt.
-
-**Nächster Schritt:** eigenen JS8-Diagnose-Subscriber an den vorhandenen AudioCaptureService hängen. Im Worker Callback-Abstände (monotone Zeit), Drift-Schätzung, Aussetzer/Queue-Overruns, ADC min/max/DC/RMS/Clipping erfassen. Danach kontrollierte 4-kHz-Tontests und rechtmäßig nutzbare JS8-NORMAL-Referenzaufnahmen. Callback nur kopieren/enqueue; keine DSP-Arbeit darin.
-
-**Schutzregeln:** keinen zweiten ADC-Sampler; gemeinsamen Audiopfad nicht vor Messung verändern; FT8/FT4, CW, RTTY und bestehende Layouts nicht beeinträchtigen; LILYGO GPIO11/SPI-Guard erhalten. Keine GPLv3-Übernahme aus JS8Call in MIT-Repo ohne Lizenzentscheidung. Kein Build/Actions/Flash ohne ausdrückliche Bitte; Nutzer baut und testet Hardware.
-
-**Letzte Commits:** Plan 2c `3de3b88495ddfde2d52d6f763a1392054f28e108`; vorherige Handoff-Updates `29f6ed05530332acfbf305e91aaef273e064fe64` und `4a96910b5c75ca9e0c1c711e6dca10f4cb38aa1b`. Details: `JS8CALL_RECEIVE_DECODER.md`, Abschnitt 2c.
-
-
-## JS8 – Audiomessdienst erster Implementierungsschritt (21.11.2026)
-- Auf development wurden ats-mini/src/js8/Js8AudioMonitor.h/.cpp angelegt. Das ist ein JS8-eigener Subscriber für den bestehenden AudioCaptureService, kein zweiter Sampler.
 - Der Callback kopiert nur den 24-Sample-Block in eine begrenzte 96-Block-FreeRTOS-Queue, erfasst esp_timer_get_time() bei Callback-Eintritt und zählt Callback-/Queue-Drops. Er wertet keine Audiosamples aus und ignoriert den Wall-Clock-Zeitstempel für die Taktmessung.
 - Ein separater Worker ermittelt Callback-Abstands-Min/Max/Mittelwert, eine aus Blockabständen geschätzte effektive Ausgaberate, längere Lücken/fehlende Blöcke sowie ADC-Min/Max, DC/Mittelwert, AC-RMS und Near-Rail-Clipping. Ein PSRAM-first-Ringpuffer (Fallback interner Heap) hält die letzten 4.096 Samples (nominal ca. 1,024 s) für spätere Spektralanalyse bereit.
-- API: begin(AudioCaptureService&), stop(), copyMetrics() und copyRecentSamples(). Die Makefile-Wildcards berücksichtigen src/js8.
-- Ein eigener Menüpunkt „JS8 RX MONITOR“ steht direkt nach FT8/FT4 (englische und deutsche Menüquelle). Er öffnet eine separate JS8-Monitorseite und startet/stoppt ausschließlich den eigenen Subscriber. Keine Radio-Retune-, WLAN-Stop- oder FT8/CW/RTTY-Service-Aufrufe.
-- Die Seite zeigt Sample-Rate-Schätzung aus Callback-Zeitstempeln, Blockintervall, ADC-Min/Max, DC-Mittelwert, AC-RMS sowie Callback-/Drop-/Gap-/Clipping-Zähler. Es ist ausdrücklich noch kein JS8-Decoder. Kurzer Klick ist reserviert, langer Druck beendet die Ansicht. Die Messwerte beschreiben die Callback-/Blockausgabe des Software-Schedulers und können keine intra-Block-analogRead-Jittermessung ersetzen.
 - LILYGO GPIO11/SPI-Ausschluss bleibt erhalten. Bestehende FT8/FT4-, CW-, RTTY- und Layout-Dateien wurden nicht geändert.
 - Noch kein Build, kein prek, keine GitHub Actions, kein Flash und keine Hardwaremessung. Code ist nicht compiler-verifiziert.
-- Nächster Schritt: Menü-/UI-/Lifecycle-Integration source-seitig prüfen; danach kontrollierte Tonmessungen auf echter Hardware, Spektralanalyse und reale JS8-NORMAL-Aufnahmen. Noch kein JS8-NORMAL-Decoder.
 
-
-### JS8 synthetic test playback update — 2026-11-21
-- JS8 RX Monitor short-click now starts/stops a built-in deterministic 8-FSK test waveform; long press exits. It generates 79 × 160 ms symbols at nominal 4 kHz, eight tones spaced 6.25 Hz around 1 kHz, with ADC-offset samples. Only the JS8 monitor subscriber is paused; live capture resumes after playback.
-- Not a valid JS8 frame and not decodable yet. No verified Costas sync, LDPC, CRC or message payload is included. This tests monitor block processing/levels/timing only. A protocol-valid NORMAL golden frame and decoder sample-consumer hook are still required.
 - Commits on development: 25d2723c6a97e92b48671481b1395b279d73d16f, b889bd8d3dbc36917097823ce79365110b969762, 0ed599949f1ed0b5f428b36ec501bdad7e9db337, fa04aa000084fd63524753addd412689600e8436, fd822658bd84d152f8b299ed13788fb266b4343e.
 - No compile, Actions, flash or hardware test.
 
 - UI follow-up: while the synthetic source is active, the monitor now labels it SYNTH / NOMINAL 4 kHz instead of implying GPIO11 is being sampled (commit 6f659ff205a64b6922ee772c5a882e0fe26fb927).
 
-
-## JS8 UI / next self-test update — 2026-11-21
-
-- Latest JS8 screen commit on development: 959e58308b4982fa96e3a754c7bc4f0249b55597.
-- Js8Ui.cpp now uses pure black, white primary text, muted secondary text and limited green accents. Metrics are compressed into three rows; lower half is reserved for decoded messages. It displays a waiting prompt rather than fake decoded content.
-- Existing generic 8-FSK click test is still only an audio pipeline/timing stimulus. It is not a protocol-valid JS8 NORMAL frame and cannot decode a known message.
-- Next: build an independently generated, protocol-valid JS8 NORMAL golden vector with a fixed payload; host-validate symbol/tone/timing/LDPC/CRC metadata; then implement the JS8-only sample consumer and NORMAL decoder and use the golden vector as an on-device decoder self-test. Only display text after valid sync + LDPC + CRC.
 - No build/Actions/flash/hardware test was performed. Continue only on development; main untouched.
-
-
-## JS8 license decision / clean-room boundary — 2026-11-21
-The owner explicitly chose a fully independent implementation and preservation of the MIT license. Do not import GPL JS8Call code or copied/source-extracted LDPC tables. Public docs give the NORMAL waveform parameters but not the complete LDPC construction. A third-party article containing complete tables says those tables were machine-generated from JS8Call reference source, so it is not an independent table source and must not be copied. An arbitrary newly generated LDPC(174,87) matrix would be a different code and is not interoperable. Next: independently implement and test the NORMAL 4 kHz front end, Costas synchronization and soft 8-tone decisions with a clearly non-protocol-valid fixture; keep message decode blocked until the exact interoperable LDPC construction is lawfully available. Details: JS8CALL_RECEIVE_DECODER.md section 10. Latest documentation commits: 746dac66148af67abd18e196d08afc66924c70de (decoder plan), 06ff4d74da7c34391b44d04a78b3a1c9e5cae4d7 (development handoff). No build/Actions/flash was run.
-
 
 ## FM-DX adaptive filter and screen — 21.11.2026
 
@@ -550,7 +454,6 @@ The owner explicitly chose a fully independent implementation and preservation o
 - Static checks only (balanced braces and menu entries). No compilation, Actions, flash, or hardware validation. User starts the respective build manually. Initial RSSI/SNR thresholds need real receiver testing and may need calibration.
 - Work only on `development`; do not touch `main`.
 
-
 ## FM-DX UI verification follow-up (2026-11-21)
 - Reworked `ats-mini/src/radio/FmDxUi.cpp` into the compact 320x170 monochrome DX instrument screen: left-aligned frequency, station/RDS clock, 20-segment red/yellow/green RSSI meter, SNR, PI, PTY, two-line RadioText, filter and AUTO/PAUSE status.
 - Static source audit confirmed the menu entries/actions exist in German, English and Italian; `CMD_FM_DX` dispatches to `drawFmDxPage()`; `fmDxUiTick()` requests 500 ms redraws; RSSI/SNR are sampled through the existing `processRssiSnr()`; the Makefile wildcard includes `src/radio/*.cpp/.h`.
@@ -559,7 +462,6 @@ The owner explicitly chose a fully independent implementation and preservation o
 - Remaining validation limits: no compilation, GitHub Actions, flash or hardware test was run. Live stereo indication is now implemented using the inherited SI4735 FM_RSQ_STATUS pilot and blend getters (see the later FM-DX live stereo indication entry). RSSI/SNR thresholds and filter decisions still require real receiver testing/calibration; they are not validated performance thresholds.
 - Work remains on `development` only; `main` was not targeted. User starts the build manually.
 
-
 ## FM-DX live stereo indication — 2026-11-21
 - Research confirmed that the inherited PU2CLR SI4735 API exposes `getCurrentReceivedSignalQuality()`, `getCurrentPilot()` and `getCurrentStereoBlend()`. The SI4735 FM_RSQ_STATUS response reports the detected 19 kHz stereo pilot and blend percentage; this is a live receiver measurement, not the configured `fmStereoIdx` setting.
 - `ats-mini/src/radio/FmDxUi.cpp` now polls FM_RSQ_STATUS on the existing 500 ms FM-DX refresh and displays `STEREO xx%`, `MONO`, or `MONO LOCK` when forced-mono mode is selected.
@@ -567,13 +469,11 @@ The owner explicitly chose a fully independent implementation and preservation o
 - Source change committed on `development`: `7898b6999726e7644c03688f7207c91b87171fcc`.
 - No build, GitHub Actions run, flash or hardware test was performed. User should verify on a known mono station, a strong stereo station, a weak/blended station, and with forced mono enabled. No change to `main`.
 
-
 ## Quiet startup volume and silent FT8/FT4 monitoring — 2026-11-21
 - On every boot, the runtime receiver volume is now forced to 10/63 after saved settings are loaded. This deliberately overrides the previous session's saved volume for startup only; the user can raise it manually after boot.
 - FT8/FT4 still raises the SI473x output volume to 50/63 while the decoder is active, then restores the pre-decoder volume on exit. Decoder capture/DSP samples are unchanged.
 - FT8/FT4 now always enters with the external speaker muted (speaker toggle OFF), while the amplifier remains powered for the existing GPIO11 decoder audio tap. The user can turn the speaker ON explicitly in the decoder Actions menu. On exit, the speaker mute/amplifier state from before entering the decoder is restored.
 - Scope: `development` only. No build, GitHub Actions, flash or hardware test was run; user performs the OSPI-DE build and device verification. `main` remains untouched.
-
 
 ## Build #27 rollback and staged recovery plan — 2026-11-25
 - User manually flashed the known-good Build #27 BIN through Recovery after the newer firmware continued resetting. FT8 was started immediately and ran continuously without a reset during the user's observation. This is a user-reported hardware result, not an assistant-run test.
@@ -582,7 +482,6 @@ The owner explicitly chose a fully independent implementation and preservation o
 - Do not restore recent features in bulk. Reintroduce changes one isolated step at a time, with user testing between steps. The first planned addition is the complete current menu/UI design only: main menu, all relevant submenus, decoder category/section and the FT8/FT4 decoder Actions menu, matching the current design one-to-one. This is a future step; it has NOT yet been applied to the Build #27 tree.
 - Keep the Build #27 FT8/FT4 decoder implementation protected. Do not modify `ats-mini/src/ftx/FtxDecoderService.cpp` or decoder DSP/logic as part of menu restoration. Only menu presentation/navigation files may be considered, after inspecting exact Build #27 and pre-rollback source versions.
 - No build or GitHub Actions run was triggered by the assistant. The user will initiate and flash builds manually. Before asking for the next build, inspect Actions history and identify the next run number.
-
 
 ## UI- und Layout-Rückholung auf Build-#27-Basis — 2026-11-25
 - Ausgangsbasis bleibt der bekannte stabile Build-#27-Quellstand. Ausschließlich Branch `development`; `main` und `backup/development-2026-11-24` bleiben unangetastet.
@@ -606,7 +505,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 
 - Branch ausschließlich development. main und backup/development-2026-11-24 wurden nicht verändert.
 - Hauptmenü in EN/DE/IT: Volume, Keypad, Band, Mode, BFO, Steps, Seek, Scan, Memory, Squelch, Bandwidth, Frequency, AGC/ATTN, AVC, SoftMute, Dual RX, VFO A/B, VHF Spectrum, All Band Spectrum, UI Layouts, Programmes, Settings, Back.
-- Programmes enthält Decoder, FM-DX und Back. Decoder enthält Back, Decoder Frequencies, CW, RTTY, FT8/FT4 und JS8 RX Monitor. Alle Einträge sind mit vorhandenen Funktionen verbunden.
 - Decoder-Frequenz-Back führt zurück in das Decoder-Untermenü. CW besitzt zusätzlich ein Frequenz-Preset-Untermenü mit Vorschau; RTTY- und FT8/FT4-Aktions-/Preset-Menüs verwenden den gemeinsamen DecoderMenuUi-Renderer.
 - Die drei Sprachdateien enthalten die Vollbild-Menüs und Popup-Renderer. Italienische Einstellungen zeigen ebenfalls die Back-Zeile korrekt; DAB-Layoutname und XXL-Umlautpunkte wurden an EN/DE angeglichen.
 - Radio-Regler, Volume und Brightness verwenden die Vollbild-Popups. Volume bestätigt zurück ins Hauptmenü; Mode, Steps, AGC/ATT, Bandwidth, SoftMute, BFO, Band und UI-Layouts kehren nach Bestätigung zum Radio-Bildschirm zurück.
@@ -615,9 +513,7 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Makefile verfolgt jetzt alle Layout-*.cpp-Dateien, src/cw/*.cpp, src/cw/*.h und src/DecoderMenuUi.h als Abhängigkeiten.
 - Schutz: FtxDecoderService.cpp bleibt bytegenau auf Build-#27-Stand. CwDecoderService und RttyService wurden in diesem UI-Pass nicht geändert. Kein Decoder-DSP-/Audio-Capture-Kern wurde im Zuge der UI-Portierung geändert.
 - Statischer Integrationsaudit abgeschlossen: Funktions-/Service-Aufrufe geprüft, alle verwendeten Service-Methoden sind in den aktuellen Headern vorhanden, Klammern ausgeglichen. Kein Compilerlauf, keine GitHub Action, kein Flash und kein Hardwaretest gestartet.
-- Letzter Quellcommit: 8641dfdb32fdc3f5f6130a02ad86fb04134b96ff. CW und JS8 verlassen ihre Decoder per Langdruck passend zum Footer. DEVELOPMENT_HANDOFF.md: 94709367a36503be3017450fe16b79a4b470903f; NEW_CHAT_HANDOVER.md: aktualisiert in diesem Folgeschritt.
 - Nächster Schritt: manueller OSPI-DE-Build durch den Nutzer, danach Hardware-Härtetest. Erst nach erfolgreichem UI-Test weitere Funktionsänderungen einzeln zurückholen und FT8 nach jedem Schritt auf Resets prüfen.
-
 
 ## WLAN- und EiBi-Pop-ups — 2026-11-25
 - WLAN-Info als zentriertes, read-only Fenster über dem aktiven Radiolayout zurückgeholt; Klick schließt es zur WLAN-Auswahl. Menüoption in EN/DE/IT.
@@ -628,7 +524,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 
 - Commitfolge der Rückholung: Draw.cpp f81a0fa6bfe20a874e47cf64bd039db4b89e5f5a; Menu.h a1faf412edc5d952c5ebe265701dbdaf0b57262b; EN 71e80086ab2760c8ae25097ae8a4d301f1c537ab; DE 1803624d9637e979d8111cd191ac64c9d8246d6e; IT c008db4bb75384868406dfbfe338a7ee0b5bc2f1; timeout a1417207dd4c651a30ec1f8de4deab528732a755; changelog 5abb99fbbed4ac1b2fd8287fb4a08c557ff9b54e.
 
-
 ## Volume- und Helligkeits-Rückkehr zum Radiolayout — 2026-11-25
 - clickVolume() setzt nach Bestätigung jetzt currentCmd = CMD_NONE statt zurück ins Menü zu springen.
 - Der Klick auf CMD_BRT bestätigt die Helligkeit und setzt ebenfalls currentCmd = CMD_NONE statt in die Einstellungen zurückzukehren.
@@ -637,14 +532,12 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - FT8/FT4, AudioCapture, Decoder und Layout-Renderer nicht geändert.
 - Quelltextänderung und statische Prüfung; kein Build, keine GitHub Action, kein Flash und kein Hardwaretest durchgeführt.
 
-
 ## WLAN-Hostname auf mini-os.local — 2026-11-25
 - Die WLAN-Statusmeldungen für Client- und Access-Point-Verbindung nennen jetzt `mini-os.local` statt `atsmini.local`.
 - Der mDNS-Dienst startet mit `MDNS.begin("mini-os")`, damit `http://mini-os.local` aufgelöst wird.
 - Zusätzlich wird vor dem Verbindungsaufbau `WiFi.setHostname("mini-os")` gesetzt, damit der DHCP-Hostname im WLAN ebenfalls konsistent ist.
 - Nur `ats-mini/Network.cpp` geändert; Menü-/Popup-Verhalten und FT8/FT4-Decoder unangetastet.
 - Statische Quelltextprüfung durchgeführt; kein Build, keine GitHub Action, kein Flash und kein Hardwaretest durchgeführt.
-
 
 ## Aktueller Stand — 25.11.2026 (maßgeblich)
 - Build #97 ist die vom Nutzer bestätigte neue stabile Referenz; Build #96 ist abgelöst.
@@ -654,7 +547,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - MIT-Lizenz und Herkunft aller neuen Komponenten prüfen; keine GPL-Komponenten übernehmen.
 - Ausschließlich development; main nur bei ausdrücklicher Anweisung „Bitte Main überschreiben“. Vor jeder Änderung aktuelle Datei und SHA abrufen.
 - Keine Builds/Actions/Flash/Hardwaretests ohne ausdrücklichen Auftrag.
-
 
 ## HF Bandmonitor — Integration committed, build pending (25.11.2026)
 - Nutzerbestätigung: Die vorhandenen Datenquellen, Bewertungen und Schätzungen sind genau so gewollt; insbesondere UKW/FM aus dem 2-m-Status. Fachliche Auswertung nicht verändern.
@@ -668,14 +560,12 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Geänderte Dateien: neue Service-`.cpp/.h`; geändert: `Menu.h`, drei Sprach-Menüdateien, `Draw.cpp`, `ats-mini.ino`, `sketch.yaml`.
 - Änderungen sind direkt auf `development` committed. Statische Quelltextprüfung läuft noch. Kein Build, keine GitHub Action, kein Flash und kein Hardwaretest durchgeführt; Kompilierung und Geräteverhalten sind noch nicht verifiziert.
 
-
 ## HF Bandmonitor — static pre-build audit (2026-11-25)
 - The pre-build review found and fixed two concrete integration issues directly on `development`: `fetchConditions()` now declares `using Status = BandOpeningService::Status;`; `ArduinoJson (7.4.2)` is now also listed in the `esp32s3-qspi` profile.
 - Fix commits: `eff1c57276e635ce305b1b0145ca713a46afaafe` (Status type), `28b701ae7f59df138986f1baa00f9a6c58a3643a` (QSPI dependency).
 - Static re-check: the DE/EN/IT menu action calls `bandOpeningUiOpen()`; Draw dispatch exists; encoder page navigation, click refresh, long-press exit, and timeout exemption are present.
 - No `netInit()`/`netStop()` calls in the Bandmonitor service; no logger calls. Existing decoder/audio files were not changed.
 - Still pending: actual compiler and runtime/hardware validation. No build, Actions run, flash, or hardware test was started.
-
 
 ## Maßgeblicher aktueller Stand — Build 98 (25.11.2026)
 - **Build #98 ist die neue stabile Referenz.** Nutzerbestätigung nach eigenem Build und Hardwaretest: „Alles läuft mega, Bandmonitor auch“. HF Bandmonitor ist damit erfolgreich auf dem Gerät bestätigt.
@@ -687,7 +577,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Weiterhin ausschließlich development; main nur nach ausdrücklicher Anweisung „Bitte Main überschreiben“. Vor jeder Änderung bestehender Dateien Inhalt und SHA aus GitHub abrufen. MIT-Lizenz und Copyright-Hinweise erhalten. Beide Handoff-Dateien nach sinnvollen Änderungen aktuell halten.
 - Builds/Actions/Flash/Hardwaretests führt der Nutzer selbst aus, sofern nicht ausdrücklich anders beauftragt.
 
-
 ## CW-Decoder-Upgrade — Stand 26.11.2026
 - Build #98 bleibt stabile Referenz; HF Bandmonitor vom Nutzer erfolgreich getestet.
 - CW-Ton folgt jetzt dem aktiven SI4735-SSB-Filter: Device-Index 4 (0.5k) → 500 Hz; Index 5 (1.0k) → 1000 Hz; sonst 700 Hz. Für USB/LSB; bei Öffnen der CW-Seite, nach CW-Preset-Wechsel und beim Zurücksetzen einer abgebrochenen Preset-Vorschau gesetzt.
@@ -696,7 +585,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Host-Test hinzugefügt: `ats-mini/tests/TestCwDecoder.cpp` (synthetische 4-kHz-Signale mit 500/700/1000 Hz und 30 WPM); MIT-Attribution enthalten. Test wurde nicht ausgeführt.
 - Keine separate RESONIK-ADC-Task übernommen; gemeinsame AudioCaptureService bleibt unverändert. Nonblocking-Mutex-Blockverhalten bleibt unverändert, weil Warten im Audio-Callback die gemeinsame Sampling-Task blockieren könnte.
 - FT8/FT4 einschließlich Decoderkern und AudioCapture-Pfad unangetastet. Keine Firmware-Kompilierung/Action/Flash/Hardwareprüfung durch den Assistenten. Nächster Schritt: Nutzer-Build #99 und CW-Empfangstest mit 0.5k-, 1.0k- und breiterem Filter.
-
 
 ## RTTY-Decoder-Upgrade nach RESONIK R5 — 26.11.2026
 - RTTY-DSP-Kern an RESONIK R5 `DigiDecoders.h` / `Digi::Rtty` angelehnt: bitlange kohärente Tonfilter, unabhängige Peak-Normalisierung, parallele Normal-/Reverse-Framer, Framingqualitäts-basierte AUTO-Polarität und ITA2/USOS.
@@ -707,7 +595,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Commits: `df768e4`, `90019ea`, `01f7564`, `665f731`, `f9502b6`, `2403ee9`, `18576c4`; DEVELOPMENT_HANDOFF ergänzt.
 - Kein Firmware-Build, Testlauf, Actions, Flash oder Hardwaretest durch den Assistenten. Build #98 bleibt letzte bestätigte stabile Referenz. Nutzer soll Build erstellen und RTTY mit 45.45 Bd, normal/invertiert sowie 50 Bd / DWD-Shift testen.
 - Zusätzlicher Empfangs-Fix im Tonfinder: Die Eingangssamples sind in `processSamples()` auf ADC-Full-Scale normiert; die bisherige absolute Paar-Power-Schwelle 500 war damit unangemessen hoch. Schwelle auf 2.0 im normalisierten Power-Bereich angepasst. Commit `4a26403ec5450acbdb334eefef93ed91360577fb`. Diese Schwelle ist eine erste technische Skalierung und muss am Gerät auf Fehltrigger/Empfindlichkeit geprüft werden.
-
 
 ## CW/RTTY live spectrum — implementation 2026-11-26
 - CW und RTTY erhalten je einen unabhängigen Actions-Menüpunkt SPECTRUM (ON/OFF); Standard bleibt S-Meter (OFF). Die Darstellung ersetzt ausschließlich den bisherigen S-Meter-Bereich.
@@ -725,7 +612,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Die besprochenen CW-Level-/Pegeloptionen sind davon getrennt und noch nicht beauftragt.
 - Vor Codeänderungen aktuelle Dateien samt SHA aus development abrufen. FT8/FT4 und AudioCaptureService bleiben geschützt. Kein Build/Flash durch den Assistenten; nächste Build-Prüfung führt der Nutzer aus.
 
-
 ## FT8 Actions — Lautstärke-Bedienung (2026-11-26)
 - Ergänzt wurde ausschließlich die FT8-Bedienoberfläche in ats-mini/src/ftx/FtxUi.cpp: Actions enthält nun VOLUME. Auswahl mit Klick aktivieren, Drehgeber verändert den SI473x-Empfänger-Ausgangspegel in Einerschritten (0–63), erneuter Klick beendet die Einstellung.
 - Speaker ON/OFF bleibt separat. Startverhalten bleibt unverändert: Speaker OFF und mindestens Volume 50. Die während der FT8-Sitzung gewählte Lautstärke wird beim Verlassen wie bisher auf den vorherigen Benutzerwert zurückgesetzt.
@@ -735,7 +621,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 ## Klarstellung Build #100 / Spectrum-Teststatus
 - Build #100 wurde vom Nutzer als funktionierender Build bestätigt. Das bedeutet nicht, dass die CW/RTTY-Spectrum-Funktion auf Hardware erfolgreich validiert wurde. Der Spectrum-Empfangstest steht weiterhin aus; frühere Formulierungen, die eine Hardware-Prüfung des Spectrums behaupten, sind hiermit korrigiert.
 
-
 ## CW / RTTY Frequenzübergabe und CW TUNE — 2026-11-26
 - CW-Drehgeber im normalen Decoderbild stimmt jetzt den SSB-BFO in 10-Hz-Schritten ab (statt grober Band-/RF-Schritte). Dadurch bleibt der SI4735-RF-Kanal stehen und die CW-Empfangstonhöhe wird fein abgestimmt. Die Anzeige unten zeigt den aktuellen BFO-Offset in Hz.
 - CW übernimmt beim Öffnen die tatsächliche SI4735-Empfangsfrequenz in currentFrequency und den Band-VFO. Beim Verlassen wird die endgültige Empfangsfrequenz nach eventueller Preset-Vorschau-Wiederherstellung zurückgeschrieben.
@@ -744,12 +629,10 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - CW-TUNE-Commit: 15586f193bcdb02387c3e4c8a9b891d558f9953a. RTTY-Frequenzübergabe-Code war bereits im aktuellen development-Stand vorhanden und wurde in diesem Schritt nicht verändert.
 - Nicht gebaut und nicht auf Hardware getestet. Bitte beim nächsten Build CW-TUNE, Frequenzanzeige beim Wechsel in/aus CW und RTTY sowie Preset-Vorschau/Abbruch prüfen.
 
-
 ## Build 101 — Compile-Fix (2026-11-26)
 - GitHub Actions Run 45732694210 (Build Firmware, branch development) failed in Compile OSPI-DE. Fehler: ats-mini/src/ftx/FtxUi.cpp:1130 — too many initializers for const char* [10]. Ursache: ft8Values hatte 11 Initialisierer bei kFtxMenuItems == 10.
 - Korrektur: überzähligen nullptr-Initialisierer entfernt; die 10 Einträge entsprechen den 10 FT8-Actions-Slots. FT8-Decoder/DSP/AudioCaptureService nicht verändert.
 - Fix-Commit: 4498ab45f141e9a7ed3e008e342535928dcabf6a. Noch nicht erneut gebaut oder auf Hardware getestet.
-
 
 ## Boot-Lautstärke und CW/RTTY-Volume (2026-11-26)
 - Boot-Lautstärke von 10 auf 30/63 gesetzt. Der Startwert wird weiterhin unabhängig von der vorherigen Sitzung gesetzt.
@@ -760,7 +643,6 @@ Dieser Abschnitt ersetzt die älteren Planungsnotizen oben, die die Menü-Rückh
 - Noch nicht gebaut oder auf Hardware getestet. Beim nächsten Build bitte Boot-Lautstärke sowie CW/RTTY VOLUME-Einstellung, Grenzwerte 0/63 und Wiederherstellung beim Verlassen prüfen.
 
 - RTTY-Menü nach Einfügen von VOLUME nachgeprüft und ursprüngliche Funktionen korrekt auf die neuen Indizes verschoben: SPECTRUM bleibt umschaltbar, BACK schließt das Menü, EXIT RTTY beendet den Decoder. Korrektur-Commit: 547689a99cb5cc9bff8b5bdcbcfd45f4d84962bc.
-
 
 ## Neues Feature-Konzept: ATS Audio Display 3-Mode — 2026-11-28 (geplant, noch nicht implementiert)
 
@@ -798,7 +680,6 @@ Der nächste Druck beginnt wieder bei NEON BARS.
 - Bestehende Radio-Layouts und Decoder-UIs nicht unbeabsichtigt verändern. MIT-Lizenz und Herkunft neuer Komponenten/Assets prüfen.
 - Vor jeder Codeänderung aktuelle Datei und SHA aus development abrufen. Ausschließlich development; main nur nach ausdrücklicher Anweisung Bitte Main überschreiben.
 - Kein Build, GitHub Actions Run, Flash oder Hardwaretest ohne ausdrücklichen Auftrag. Feature ist geplant und weder implementiert noch gebaut/getestet.
-
 
 ## Multi Spectrum implementation update — 2026-11-29
 
@@ -851,14 +732,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Ridge 3D verwendet die warmen Gelb/Rot-Farben erst bei höheren Signalwerten; die Darstellung wurde damit farblich zurückhaltender abgestimmt.
 - Diese Änderungen sind Quellcodeänderungen auf `development`. Noch kein Firmware-Build und kein Hardware-Nachtest bestätigt. Die sichtbaren Effekte müssen im nächsten Build geprüft und bei Bedarf weiter angepasst werden.
 
-
 ## Neon Bars – Originalfarben und langsamer Peak-Nachlauf (29.11.2026)
 - Nach Nutzerklarstellung wurde der ursprüngliche Neon-Bars-Farbcharakter wiederhergestellt: Segmentfarben Blau/Cyan/Türkis/Grün sowie orange/rote horizontale Peak-Markierungen.
 - Die Peak-Markierungen werden jetzt pro Frequenz-Bin gehalten und fallen zeitverzögert ab (ca. ein Höhenpixel je 45 ms); schnelle Balken können sie dadurch wieder überholen bzw. nach oben schlagen. Das ist der ausdrücklich gewünschte Nachlaufeffekt.
 - Die Balken verwenden wieder die unverfälschten Live-Binwerte (keine zusätzliche Glättung), sind 4 Pixel breit und über die gesamte Plotbreite von 304 Pixeln verteilt. Die nutzbare Höhe wurde von 94 auf 100 Pixel erweitert.
 - Nur `ats-mini/Layout-MultiSpectrum.cpp` geändert; keine Decoder-/AudioCapture-Dateien angefasst. Commit: `639cd5b1e1b28a3393f14dbd3a6792a5b10e8976`.
 - Source change only. Noch kein Firmware-Build oder Hardware-Nachtest. Nutzer startet den nächsten Build und prüft besonders den sichtbaren Peak-Nachlauf, Farben, Balkendicke und Flächennutzung.
-
 
 ## Neon Bars – EQ-artige Dynamik (29.11.2026)
 - Pro Frequenz-Bin besitzt Neon Bars jetzt eine eigene geglättete Live-Hüllkurve: schneller Anstieg (Attack ca. 35 ms), weicher/langsamer Rückgang (Release ca. 220 ms). Dadurch reagieren Balken auf Sprache/Transienten zügig, fallen in Sprachpausen aber geschmeidiger zurück.
@@ -867,14 +746,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Commits: `654b2944ff73336eff32b60a7368e2db595837f5` (EQ-Hüllkurve), `20f535c2ca231fdecf16912af94ded09d8ebe704` (explizites math.h).
 - Source-only. Kein Firmware-Build oder Hardwaretest durch den Assistenten. Nutzer prüft beim nächsten Build Sprachdynamik, Pausen, Peak-Nachlauf und CPU-/Renderstabilität.
 
-
 ## Neon Bars – normales Radio-Layout fertiggestellt (29.11.2026)
 - Layoutindex 9 heißt „Neon Bars“; die neun bisherigen Layouts bleiben bestehen. TEF6686 bleibt Standard bei Neuinstallation.
 - Encoder normal: Drehen stimmt ab, Klick öffnet Hauptmenü. HOME/VOL/SPEC/X und Auswahlmodus sind entfernt.
 - Kopfbereich: Band- und Modulationsbox, gültige RDS-Uhr mittig, WLAN/Batterie rechts; Frequenz/Einheit links und RDS-PS rechts. Klassischer Equalizer mit farbigen Balken und orange/roten langsam fallenden Peak-Markierungen.
 - Capture-/CPU-Lifecycle folgt Layoutindex 9. Bei Capture-Fehler oder ungültigem gespeicherten Layout Rückfall auf TinyRadio (Index 6). Layoutauswahl wird beim Bestätigen gespeichert.
 - Keine Decoder- oder AudioCaptureService-Dateien geändert. Source-only; kein Build oder Hardwaretest.
-
 
 ## Neon Bars – einfarbige breite Balken / Live-Aktualisierung (29.11.2026)
 - Vierfarbige Segmente entfernt; jetzt 32 kräftige, einfarbige Cyan-Balken mit 8 px Breite und erhöhter Pegelanzeige.
@@ -884,12 +761,10 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Commits: `bc035f7fbcdd2ea121281267a408caded39500f2`, `374dae0aa86bac7d8984c76686c62d41130a626c`.
 - Source-only; Build/Hardwaretest noch offen.
 
-
 ## Neon Bars – Signalpegel wie ursprünglich, Animation leicht langsamer (29.11.2026)
 - Künstliche 2,4-fache Pegelverstärkung entfernt; pro breitem Balken wird das Maximum aus zwei benachbarten FFT-Bins genutzt, damit die ursprüngliche Ausschlaghöhe erhalten bleibt.
 - Attack/Release leicht verlangsamt (45/250 ms). Breite einfarbige Balken, orange/rote Peak-Ticks und Live-Refresh bleiben.
 - Commit: `5d3ec40383f5dccaa7026a5c4a973ce446263a08`. Noch kein neuer Build/Hardwaretest.
-
 
 ## Neon Bars – kräftigere und breitere Balken, dynamischere Bewegung (29.11.2026)
 - Auf 24 Balken mit 11 px Breite umgestellt; jeder Balken bündelt 2–3 FFT-Bins per Maximalwert.
@@ -897,36 +772,30 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Einfarbig Cyan, orange/rote Peak-Hold-Ticks bleiben. Commit `3950bdcf18ef4a729c67e9fb2a7ec264e3466769`.
 - Noch kein Build/Hardwaretest.
 
-
 ## Neon Bars – Retro Equalizer aus digitalen Kästchen (29.11.2026)
 - Balken werden nun als einzelne 5-px-Cyan-Blöcke mit 2-px-Schwarzlücken gezeichnet – bewusst pixelig wie klassische digitale Equalizer.
 - Nur geringe Glättung (Attack 18 ms / Release 95 ms); kräftige Pegel und orange/rote Peak-Hold-Ticks bleiben.
 - Commit `a67086d732b6bca6e4eaf0dfac073f02896915e1`. Build/Hardwaretest noch offen.
 
-
 ## Neon Bars – einheitliche Frequenzzeile (29.11.2026)
 - MHz und Sendername jetzt beide in `FreeSansBold12pt7b`, gleiche Baseline; Frequenz und obere Kästchen unverändert.
 - Commit `25cc50596fc1ea4a1d2a4f2ed139f8e96232c498`; noch kein Build/Hardwaretest.
-
 
 ## Neon Bars – kein Festkleben am oberen Anschlag (29.11.2026)
 - Foto zeigte Pegel-Sättigung: alle Balken und Peak-Ticks am Maximalwert. Ursache war visuelle Verstärkung 3,6 mit anschließender Höhenbegrenzung.
 - `visualGain` auf 1,5 reduziert; Retro-Kästchen, Breite, schnelle Reaktion und Peak-Hold-Stil bleiben erhalten.
 - Commit `18a4ea2279b2402ca0256209535ac4a4918ff425`; Build/Hardwaretest offen.
 
-
 ## Akkuanzeige vereinheitlicht (29.11.2026)
 - Neon Bars verwendet jetzt ebenfalls die originale `drawBattery()`-Routine mit echter Spannungsmessung und Ladeblitz. Das zuvor eigens gezeichnete einfache Akku-Symbol wurde entfernt.
 - Die anderen Layouts verwenden bereits die Originalroutine; TinyRadio ebenso. Es waren keine weiteren Fake-/Eigenbau-Akkusymbole zu ersetzen.
 - Commit `a9556515e238b6a048dee8d2ac0a75976f90c06c`; Build/Hardwaretest noch offen.
-
 
 ## TEF6686 – Einheitbox-Fix (29.11.2026)
 - FM: MHz rechts unter WEB, MO/ST links bleibt.
 - Nicht-FM: kHz in der linken bisherigen MO/ST-Box; rechte Einheitbox wird nicht gezeichnet.
 - Frequenzzeile überlappt dadurch nicht mehr mit MHz.
 - Commit `5661c3cf386ee8bbd41f9a0d2daa27561bb59935`; Build/Hardwaretest offen.
-
 
 ## Multi-Spectrum: Decoder-Einstieg gegen GPIO-11-Konflikt geschützt (29.11.2026)
 - FT8, FT4, CW und RTTY starten nicht mehr, solange Multi-Spectrum/Neon Bars aktiv ist.
@@ -936,7 +805,6 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Vier Quelldateien geändert: `MultiSpectrumCapture.h`, `src/ftx/FtxUi.cpp`, `src/cw/CwUi.cpp`, `src/rtty/RttyUi.cpp`.
 - Source-only, Build/Hardwaretest offen. Kein Build automatisch gestartet.
 
-
 ## Quick Menü – erste Implementierungsstufe (29.11.2026)
 - Long-Press auf dem normalen Radio-Bildschirm öffnet das zentrierte Quick-Menü als Overlay; Radio-Layout bleibt dahinter sichtbar.
 - Short-Press bleibt unverändert. Drehgeber wählt, Druck öffnet, Long-Press schließt das Menü.
@@ -945,14 +813,12 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Änderungen: `ats-mini/Draw.h`, `ats-mini/Draw.cpp`, `ats-mini/ats-mini.ino`.
 - Kein Build/Hardwaretest durchgeführt. Anzeige, Position, Auswahl und Eingabeverhalten sind noch am Gerät zu prüfen.
 
-
 ## Neon Bars – Spannungszahl bei aktivem WLAN ausblenden (29.11.2026)
 - In Layout 9 bleibt das originale Batteriesymbol inklusive Ladeanzeige sichtbar.
 - Die Voltzahl wird nur dann gezeichnet, wenn WLAN ausgeschaltet ist. Bei aktivem WLAN wird sie ausgeblendet, damit das WLAN-Symbol rechts oben Platz hat.
 - Die eigentliche Spannungsmessung und Akku-Füllstandsermittlung bleiben unverändert. Andere Layouts behalten das bisherige Verhalten (`drawBattery()` nutzt standardmäßig weiterhin die Spannungsanzeige).
 - Geändert: `Battery.cpp`, `Common.h`, `Layout-MultiSpectrum.cpp`.
 - Source-only; kein Build und kein Hardwaretest durchgeführt.
-
 
 ## Build 112 – Quick-Menü Theme-Farbfehler behoben (29.11.2026)
 - Build 112 schlug beim Kompilieren in `drawQuickMenuOverlay()` fehl: `DARK`, `WHITE`, `BLUE` und `GREY` waren nicht definierte Farbkonstanten.
@@ -962,156 +828,73 @@ The user's device videos and final design decisions supersede earlier provisiona
 - Fix-Commit: `f68b4b43d2096cfc825d91a07fdee61cc6055a15` auf `development`.
 - Noch kein neuer Build und kein Hardwaretest. Build 113 kann nach dieser Korrektur manuell gestartet werden.
 
-
-## JS8 – Integrationsstand 29.11.2026
-- Erste isolierte Empfangsgrundlage: eigener JS8-Audio-Subscriber, PSRAM-Ringpuffer für 79 NORMAL-Symbole, eigene Worker-Task und unabhängige NORMAL-Costas-Pilotmetrik.
 - Nur `sharedAudioCapture()` wird abonniert; AudioCaptureService bleibt unverändert und es gibt keinen zweiten ADC-Sampler.
-- Neue Dateien: `ats-mini/src/js8/Js8AudioMonitor.h/.cpp`, `ats-mini/src/js8/Js8NormalSync.h/.cpp`. Makefile-Wildcards um `src/js8/*.h/.cpp` erweitert.
-- Noch nicht vorhanden: JS8-Menü/UI, Timing-/Frequenz-Akquisition, vollständiger 8-FSK-Soft-Demodulator und interoperable LDPC/CRC-Nachrichtendecodierung. Keine GPL-Codeübernahme.
 - FT8-Dateien und `AudioCaptureService.*` wurden nicht geändert.
-- Kein Build, kein Actions-Run, kein Flash, kein Hardwaretest. Nutzer möchte erst nach kompletter JS8-Integration FT8 und JS8 gemeinsam testen.
 
-
-## JS8 – NORMAL-Kandidatensuche (29.11.2026)
-- Ergänzt: `Js8NormalAcquire.h/.cpp`, begrenzte Zeit-/Frequenzsuche auf Basis der JS8-eigenen Costas-Metrik.
 - Sucht nur eine begrenzte Anzahl Kandidaten und meldet ausdrücklich nur Synchronisationskandidaten; kein Text wird ohne gültige FEC-/CRC-Decodierung ausgegeben.
-- JS8-Monitor-Metrikzugriffe zusätzlich synchronisiert.
 - Noch keine UI und kein vollständiger Nachrichten-Decoder. Keine Änderungen an FT8 oder AudioCaptureService. Kein Build/Hardwaretest.
 
-
-## JS8 – Softbits und generischer LDPC-Kern (29.11.2026)
-- `Js8NormalDemod.h/.cpp`: unabhängige NORMAL-8-FSK-Auswertung in 174 Soft-Bit-LLRs.
-- `Js8SparseLdpc.h/.cpp`: generischer normalisierter Min-Sum-Decoder mit caller-supplied Sparse-Graph; keine JS8-Matrix oder JS8-Tabelle enthalten.
-- Noch offen: rechtmäßig belegte interoperable JS8-Parity-Check-Matrix/Permutation sowie CRC-/Payload-Decoder. Ohne diese werden keine echten JS8-Nachrichten veröffentlicht.
 - Kein Build/Hardwaretest; FT8 und AudioCaptureService unangetastet.
 
-
-## JS8 NORMAL – UTC-Zeitfenster im eigenen Audiomonitor (2026-11-29)
-- JS8Call-Referenzverhalten anhand der offiziellen JS8Call-Dokumentation geprüft: NORMAL verwendet 79 Symbole (58 Datensymbole + 21 Costas-Symbole), 6,25 Baud / 6,25-Hz-Tonabstand, 12,64 s Signal innerhalb eines 15-s-Slots; USB und eine hinreichend genaue UTC-Zeitbasis sind für den Empfang wichtig.
-- `Js8AudioMonitor` speichert jetzt einen vollständigen 15-s-Zeitraum (60.000 Samples bei 4 kHz) statt nur die 12,64-s-Wellenform.
-- Der JS8-eigene Queue-Block führt `utcStartMicros` mit. Der Worker erkennt Zeitlücken (z. B. verworfene Queue-Blöcke) und verwirft dann den alten Ringinhalt, damit keine nicht zusammenhängenden Samples zu einem scheinbaren Frame zusammengesetzt werden.
 - Neue API `copySlotSamples(slotStartUtcMicros, out, capacity)` liefert die 50.560 Samples der NORMAL-Wellenform ab 500 ms nach einer UTC-15-s-Slotgrenze. Die API wartet auf ausreichend vollständige und zeitlich zusammenhängende Samples.
-- Ausschließlich `ats-mini/src/js8/Js8AudioMonitor.h/.cpp` geändert. `AudioCaptureService.*`, `src/ftx/*`, CW und RTTY wurden nicht verändert. Kein zweiter ADC-Sampler und keine zusätzliche GPIO-Nutzung.
-- Noch nicht an einen JS8-Decoder-/UI-Ablauf angeschlossen; die neue API ist zunächst die zeitlich korrekte Capture-Grundlage. Es gibt weiterhin keinen vollständigen JS8-Decoder: Die interoperable LDPC(174,87)-Graph-/Generatorinformation und CRC-/Payload-Pipeline müssen MIT-kompatibel und unabhängig abgesichert werden. Keine GPL- oder maschinell aus JS8Call/WSJT-X abgeleiteten Tabellen übernehmen.
-- Kein Build, keine GitHub Action, kein Flash und kein Hardwaretest ausgeführt. FT8/FT4 bleibt unverändert und wird erst nach abgeschlossener JS8-Integration gemeinsam mit JS8 getestet.
 
-
-## JS8 Audio-Capture – Queue-Kontinuität nachgeschärft (2026-11-29)
 - Die UTC-Zeitstempel des bestehenden Capture-Dienstes werden blockweise aus `gettimeofday()` gebildet und können kleine Laufzeit-/Scheduler-Schwankungen enthalten. Deshalb wird die Sample-Kontinuität nicht mehr anhand einer engen UTC-Toleranz bewertet.
-- Jeder JS8-Callback erhält jetzt eine fortlaufende eigene Blocksequenz. Der JS8-Worker erkennt damit zuverlässig verworfene Queue-Blöcke und setzt den Waveform-Ring zurück, ohne bei normalen Zeitstempel-Schwankungen unnötig Frames zu verlieren.
 - Sequenzzugriffe sind getrennt und korrekt synchronisiert: Callback-Sequenz unter dem Metrics-Critical-Section, Worker-Sequenz unter dem Sample-Mutex; ein separates Valid-Flag behandelt auch den uint32-Überlauf.
-- Nur `Js8AudioMonitor.h/.cpp` geändert. Kein Eingriff in `AudioCaptureService.*` oder bestehende Decoder. Kein Build/Actions/Flash/Hardwaretest.
 
-
-## JS8 NORMAL – Empfangskette verbunden (2026-11-29)
-- Neue `Js8NormalReceiver.h/.cpp` verbindet den eigenen NORMAL-Sync-/Kandidatenfinder mit dem Soft-Demodulator.
 - Ablauf: kontinuierliches Slot-Samplefenster → begrenzte Zeit-/Frequenzsuche → Costas-Sync-Prüfung → 174 Soft-LLR-Werte. Schwache/unsynchronisierte Slots werden als gültiges „kein Decode“-Ergebnis zurückgegeben; ungültige Eingaben separat als Fehler.
-- Die Klasse stoppt ausdrücklich vor LDPC/CRC/Nachrichtenparser. Der fehlende, lizenzrechtlich sauber belegte JS8-Codegraph bleibt die harte Interoperabilitätsgrenze. Keine aus GPL-Quellen oder daraus maschinell abgeleiteten Tabellen übernommen.
-- Die neuen `src/js8/*.cpp/.h`-Dateien werden bereits durch die bestehenden Makefile-Wildcards erfasst. Keine Menü-/UI-Einbindung und kein Build ausgeführt.
-- Nur JS8-eigene Dateien und Handoff-Dokumentation betroffen; FT8/FT4, `AudioCaptureService`, CW, RTTY und `main` unverändert.
 
-
-## JS8 NORMAL – CRC-12 ergänzt (2026-11-29)
-- Neu: `ats-mini/src/js8/Js8NormalCrc12.h/.cpp` – eigene CRC-12-Berechnung und Extraktion/Prüfung der 75 Payload-Bits plus 3 Flags aus dem decodierten 174-Bit-Codewort.
 - Verwendete veröffentlichte Parameter: Polynom `0xC06`, 13 Null-Paddingbits am Ende des 88-Bit-Eingabeblocks, XOR 42. Separater Host-Harness: 1.000 deterministische Payloads stimmen exakt mit `boost::augmented_crc<12, 0xC06>` überein; weitere 1.000 Extraktions-/CRC-Roundtrips bestanden. Kein Firmware-Build.
-- Keine Quelltexte oder Tabellen aus JS8Call/WSJT-X übernommen. Die neuen Dateien werden durch Makefile-Wildcards automatisch berücksichtigt.
-- Noch nicht in `Js8NormalReceiver` integriert: der interoperable LDPC(174,87)-Graph fehlt weiterhin. Die nächste harte Grenze ist eine rechtlich sauber belegte, interoperable LDPC-Matrix/Generatorbasis.
 - Keine Builds/Actions/Flash/Hardwaretests. AudioCaptureService, FT8/FT4, CW, RTTY und `main` unverändert.
 
-
-## JS8 NORMAL – CRC-geprüfter Direktpfad (2026-11-29)
-- Neu: `Js8NormalFrame.h/.cpp` wandeln 174 Soft-LLRs (positiv = Bit 0) in harte Kanalbits um, extrahieren die 87 systematischen Informationsbits aus Kanalposition 87–173, prüfen CRC-12 und liefern 12 codierte 6-Bit-JS8-Alphabetzeichen plus die 3 Flags.
-- `Js8NormalReceiver` führt diesen CRC-geprüften Hard-Decision-Versuch nach Sync/Demodulation automatisch aus. Ergebnisfelder: `hardDecisionFrameChecked`, `hardDecisionFrame.crcValid`, `flags`, `encodedText[12]`.
 - **Kein FEC:** Es gibt keine LDPC-Fehlerkorrektur; `fecApplied=false`. Starke, bitfehlerfreie Frames können so bereits CRC-geprüft extrahiert werden. Die zwölf Zeichen sind zunächst nur das codierte 72-Bit-Feld; Frame-Typ-/Text-/Kompressionsparser fehlen.
 - Host-C++-Test bestanden: 1.000 gültige synthetische Frames korrekt, 1.000 Ein-Bit-Fehler verworfen, NaN-LLR verworfen. Kein Firmware-Build/Hardwaretest.
 - Keine Änderungen an FT8/FT4, AudioCaptureService, CW, RTTY oder `main`. LDPC-Matrix bleibt wegen fehlender MIT-kompatibel belegter Herkunft offen.
 
-
-## JS8 Nachrichtenebene – Frame-Grundlagen und Lizenzprüfung (29.11.2026)
-- `Js8NormalFrame.h/.cpp` klassifizieren den 3-Bit-Frame-Typ aus `msg72[0..2]`: 000 Heartbeat, 001 Compound Callsign, 010 Compound Directed, 011 Directed, 100 Data Huffman, 110 Data Dictionary/JSC. 101 und 111 bleiben Unknown.
 - Die drei separaten Flags `i3` sind TX_FIRST=0x01, TX_LAST=0x02 und TX_DATA=0x04. TX_DATA markiert Fast-Mode-Daten; Frame-Typ und Übertragungsflags sind unterschiedliche Felder.
-- Zwölf 6-Bit-Alphabetzeichen sind nur die Diagnose-/Transportdarstellung des 72-Bit-Felds, nicht der fertige JS8-Text.
-- Protokollquellen geprüft: JS8Call User Guide, offizielles `Varicode.h` und `JS8.cpp`; keine Quelltextblöcke oder Tabellen kopiert.
-- Lizenzbefund: JS8Call ist GPL-3.0. Separates JSC-Tooling wird als MIT geführt, was keine pauschale MIT-Lizenz für sämtliche Huffman-/Dictionarytabellen darstellt. Konkrete Tabellen benötigen je eigene Provenienz-/Lizenzprüfung.
 - Offizieller Matrix-Kommentar weist die LDPC-Paritätsmatrix als aus `ldpc_174_87_params.f90` übernommen und für C++ umgeordnet aus. Keine belegte MIT-Freigabe; daher weiterhin nicht übernehmen.
 - Offen: sechs eigenständige Frame-Parser, Callsign-/Grid-Format, Huffman, JSC-Dictionary, directed commands, checksummed long messages und mehrteilige Frame-Reassembly.
 - Kein Firmware-Build, kein Actions-Run, kein Flash, kein Hardwaretest und keine Funkinteroperabilität bestätigt. Geschützte Audio-/Decoderpfade unverändert.
 
-## JS8 – Frame-Typ-Klassifizierung korrigiert (29.11.2026)
 - Die Typkennung ist `000` Heartbeat, `001` Compound, `010` Compound Directed, `011` Directed. Daten verwenden nur das 2-Bit-Präfix: `10x` Huffman, `11x` JSC/komprimiert; Bit 3 ist Dateninhalt, nicht Teil eines 3-Bit-Typs.
-- `Js8NormalFrame::classify()` folgt nun dieser Regel. `Unknown=0xFF`; 111 wird korrekt als `11x`-Datenframe erkannt. `i3` bleibt separates Flagfeld: TX_FIRST=1, TX_LAST=2, TX_DATA=4.
-- Nur `Js8NormalFrame.h/.cpp` geändert; keine geschützten Bereiche. Noch nicht kompiliert oder mit externen Testvektoren geprüft.
 - Commit dieser Korrektur: `dfe67a68ddd12d84e118fc4c8e39be068f8de841`; Handoff-Update: `24b4d27b54486f65b71a7e088d89a6591cd5b0d9`.
 
-## JS8 – Heartbeat-Rohfelder extrahieren (29.11.2026)
-- `Js8NormalFrame::extractHeartbeat()` extrahiert nach Frame-Klassifizierung die dokumentierte Feldstruktur MSB-first: 3 Typbits, 50 Bit Callsign-Packfeld, 16 Bit Zusatzwert, 3 Bit Heartbeat-Kennung.
 - `HeartbeatFields` liefert `packedCallsign50`, `value16`, `grid15` (untere 15 Bits), `isCq` (Bit 15) und `heartbeatCode3`. Die Felder sind Rohwerte; Callsign-Alphabet und Grid-Koordinatenmapping sind noch nicht decodiert.
 - Der Receiver-Framepfad füllt die Heartbeat-Felder nur nach CRC-gültigem Hard-Decision-Frame. Keine FEC-Korrektur; noch kein Compile/Test/Firmware-Build.
-- Nur `Js8NormalFrame.h/.cpp` geändert. Nächster Schritt: unabhängige Testvektoren für die Bitfeldextraktion und danach rechtlich saubere Callsign-/Grid-Dekodierung.
 
-## JS8 – Callsign-/Grid-Formatprüfung (29.11.2026)
-- Der aktuelle offizielle JS8Call User Guide bestätigt Heartbeat/CQ + 50-Bit-Compound-Callsign + 15-Bit-Maidenhead-Grid. Das 50-Bit-Callsignfeld kodiert bis zu 11 Zeichen mit optionalem `@` und zwei Slash-Positionen. Ein zusammengesetztes Callsign in einer gerichteten Nachricht benötigt einen 2-Frame-Ablauf.
 - Die extrahierten 16 Bits im Heartbeat bleiben vorerst Rohwert: Bit 15 ist CQ-Markierung, Bits 0–14 werden als Grid-Rohwert geführt. SNR-/PWR-Sonderwerte gehören zu passenden Compound-Teilframes und dürfen nicht pauschal als Heartbeat-Grid interpretiert werden.
 - Frühere Handoff-Zeilen mit `100`/ `110` als eigenständigen Datentypen sind veraltet. Gültige Klassifikation in der aktuellen Implementierung: `10x` Huffman und `11x` JSC/komprimiert.
-- Keine Callsign-Pack-/Unpack-Logik aus GPL-3.0-JS8Call übernommen. Die MIT-kompatible, unabhängig belegte Spezifikation/Herleitung muss vor Implementierung vollständig sein. Die LDPC-Matrix bleibt weiterhin gesperrt.
 - Kein Code, Build, Actions-Run, Flash oder Hardwaretest in diesem Prüfschritt. Geschützte Audio-/FT8-/CW-/RTTY-Bereiche unverändert.
 
-
-## JS8 NORMAL – Maidenhead-Grid-Codec (29.11.2026)
-- In `Js8NormalFrame.h/.cpp` ergänzt: `decodeMaidenhead4(uint16_t,char[5])` und `encodeMaidenhead4(const char[4],uint16_t&)`.
 - 15-Bit-Gridwert 0–32399 wird in das reguläre Vier-Zeichen-Maidenhead-Format umgerechnet: `value = longitudeIndex * 180 + latitudeIndex`, Index 0–179 je Achse. Heartbeat-Felder liefern `gridAvailable` plus `grid[5]`.
 - 32400–32767 werden bewusst nicht als Grid decodiert (reservierte Werte inkl. No-Grid). Sonderwerte werden nicht als Standort missinterpretiert.
 - Python-Mathematikprüfung: 32.400 von 32.400 Werten round-trip; AA00=0, EM73=8583, RR99=32399; reservierte Grenzen abgewiesen. **Kein C++-Compile/Firmware-Build.**
-- Nur JS8-Dateien plus Handoff-Dokumentation geändert. Keine Änderungen an AudioCaptureService, FT8/FT4, CW, RTTY oder `main`; kein Actions-Run/Flash/Hardwaretest.
-- Nächster Schritt: unabhängig abgesicherte 50-Bit-Compound-Callsign-Dekodierung. Callsign-Pack/Unpack aus GPL-3.0-JS8Call nicht kopieren; erst Spezifikation/Herleitung lizenzsauber absichern.
 
-
-## JS8 – Maidenhead-Grid mit echtem Referenzframe verifiziert (2026-11-29)
-- Auf `development` wurde der Longitude-Orientierungsfehler im JS8-Grid-Codec behoben. JS8 speichert Longitude west-positiv; Maidenhead-Indizes laufen ostwärts. Decode verwendet daher `179 - packedLongitudeIndex`, Encode entsprechend `179 - maidenheadLongitudeIndex`.
 - Referenzframe `0x0a2fb3a3ee2ee6ea58` (i3=3) ergibt `value16=0xDD4B`, CQ gesetzt, Grid-Rohwert 23883. Ergebnis muss `EM73` sein. Der korrigierte Codec liefert `23883 → EM73` und `EM73 → 23883`.
 - 32.400/32.400 gültige Grid-Werte bestehen den erneuten mathematischen Roundtrip. Reservierter Bereich ab 32400 wird abgewiesen.
 - Code-Commit: `66a9bae693bf3e41168735046213263c544a401e`. Handoff-Commit: siehe aktueller Branch-HEAD.
 - Kein C++-Compile/Firmware-Build/Actions/Flash/Hardwaretest. Nächster Schritt bleibt die lizenzsaubere Recherche nach einer präzisen 50-Bit-Compound-Callsign-Spezifikation und unabhängigen Testvektoren. Keine GPL-Codeübernahme.
 
-
-## JS8 – Compound-Callsign-Decodierung noch nicht freigegeben (2026-11-29)
-- Der offizielle JS8Call User Guide nennt 50 Bit und das 11-Zeichen-Positionsmuster, legt aber die exakte numerische Zeichenabbildung/Radix-/Padding-Regeln nicht vollständig offen.
 - Exakte Tabellen aus öffentlich auffindbaren Implementierungsanalysen stammen laut deren eigener Dokumentation aus maschineller Ableitung der GPL-3.0-Referenzquelle; diese werden nicht kopiert oder übernommen.
 - Der bekannte Heartbeat-Referenzframe liefert ein Rohfeld für KN4CRD, aber nur ein einzelnes Paar reicht nicht für einen robusten, interoperablen Decoder.
 - Noch keine Compound-Callsign-Codeänderung. Erst unabhängige Spezifikation oder mehrere geeignete Referenzvektoren finden; MIT-Lizenz des ATS-Projekts schützen.
 
-
-## JS8 – 50-Bit-Compound-Callsign-Decodierung mit Host-C++-Test (2026-11-29)
-- `Js8NormalFrame::decodeCompoundCallsign50(uint64_t,char[12])` ergänzt; HeartbeatFields liefert jetzt `callsignAvailable` und `callsign[12]`. Extraktion aus Heartbeat füllt das Callsign direkt.
 - Gemischte Radixpositionen: 39, 38, 38, 2, 38, 38, 38, 2, 38, 38, 38; Slash-Schalter an Position 3 und 7; Leerzeichen werden beim Ausgeben entfernt. Repräsentationslimit: 678255573605376 (exklusiv).
 - Veröffentlichter Referenzframe `0x0a2fb3a3ee2ee6ea58`, `i3=3`: 50-Bit-Call-Feld `358399795381724` / `0x145F6747DC5DC` → `KN4CRD`; Zusatzwert `0xDD4B` → CQ + Grid 23883 → `EM73`.
 - Zusätzliche selbst erzeugte Testwerte: `KN4CRD/P`, `@ALLCALL`; ungültige Obergrenzen zurückgewiesen.
 - Erweiterter C++-Host-Harness mit g++ C++11, `-Wall -Wextra -Werror -pedantic` bestanden: 72-Bit-Referenzframe → Hard-Decision → CRC-12 `0x1DE` → Heartbeat → `KN4CRD`, CQ, `EM73`. Das synthetische systematische Codewort hatte keine validierten LDPC-Paritätsbits; kein vollständiger Repo-/Firmware-Build.
 - Code-Commit: `3edc8535e23e148d7f6eb0d4b458c29ad9ef5f45`; Handoff-Updates danach auf aktuellem `development`.
 - Weiterhin keine Builds/Actions/Flash/Hardwaretests. Keine geschützten Decoder-/Audio-Dateien geändert. MIT-Lizenz schützen; keine GPL-Implementierung oder Tabellen übernehmen.
-- Nächster Schritt: weitere unabhängige Compound-/Compound-Directed-Referenzvektoren suchen und Callsign-Decoder in die nächsten JS8-Parserstufen einbinden, sobald Interoperabilität ausreichend belegt ist.
 
-
-## JS8 NORMAL – Compound-Rohfelder extrahieren (2026-11-29)
-- Offizielle JS8Call-Dokumentation bestätigt zwei zusammengehörige Compound-Frame-Typen: `001` Compound Callsign Partial als erster Teil mit Absenderbezug und `010` Compound Callsign Directed als zweiter Teil mit Empfänger-/Directed-Command-Bezug. Die beiden Teile gehören zu einer mehrteiligen Übertragung; die Flags `TX_FIRST`/`TX_LAST` bleiben separate Transportinformationen.
-- `Js8NormalFrame::extractCompoundFrame()` ergänzt die isolierte Rohfeldextraktion für beide Typen. Ausgelesen werden 50-Bit-Callsign-Packfeld, 16-Bit-Zusatzwert und abschließende 3 Bits; das Callsign wird mit dem bereits vorhandenen Decoder dekodiert.
 - Der 16-Bit-Wert und die letzten 3 Bits bleiben bewusst Rohwerte. Grid-/SNR-/PWR-/Command-Bedeutung wird noch nicht interpretiert und es gibt noch keine Frame-Paar-Reassembly.
 - Extraktion folgt dem dokumentierten Compound-Frame-Schema und der öffentlich dokumentierten API-Form; keine GPL-Quelltextblöcke oder Tabellen übernommen. Die numerische Semantik braucht weiterhin unabhängige Funk-/Referenzvektoren.
-- Nur `Js8NormalFrame.h/.cpp` und Handoff-Dokumentation geändert. Kein Firmware-Build, Actions-Run, Flash oder Hardwaretest. Geschützte Audio-/FT8-/CW-/RTTY-Bereiche unverändert.
 
-
-## JS8 – Compound-Frame-Callsignfeld semantisch abgegrenzt (2026-11-29)
-- Protokollprüfung anhand des offiziellen JS8Call User Guide: Heartbeats tragen ein vollständiges 50-Bit-Compound-Callsign (11-Zeichen-Format). Compound Partial / Compound Directed beschreiben dagegen einen normalen Callsign-Anteil plus einen separat kodierten vierstelligen Prefix oder Suffix. Die Dokumentation nennt außerdem normale Callsigns mit 28 Bit und Prefix/Suffix mit 21 Bit plus Richtungsflag.
 - Deshalb wird das 50-Bit-Feld in `CompoundFields` ab jetzt nur noch roh gespeichert. Die bisherige 50-Bit-Vollcallsign-Dekodierung wird dort ausdrücklich nicht mehr angewendet; sie bleibt nur für Heartbeat-Felder bestehen.
 - Exakte interne Bitgrenzen und die Zusammenführung des Basis-Calls mit Prefix/Suffix bleiben offen, bis sie unabhängig und lizenzsauber belegt sind. Keine GPL-Quelltexte oder daraus generierten Tabellen übernommen.
-- Geändert: `ats-mini/src/js8/Js8NormalFrame.h/.cpp` plus beide Handoff-Dateien. Kein Build/Actions/Flash/Hardwaretest.
-
 
 ## Neue Zukunftsidee – Android Mini-OS-Control-Center (30.11.2026)
 Nur als spätere Idee vorgemerkt, noch nicht implementiert: eine separate Android-Begleit-App, die den ATS Mini lokal per WLAN koppelt. Vorgesehen sind eine Live-Statusansicht, ein FT8-Bildschirm mit live übertragenen Dekodierereignissen (Rufzeichen, Locator, SNR, Frequenz, Zeit; Wasserfall optional), eine Locator-/DX-Karte mit Station, Entfernung und Richtung sowie später Ansichten für CW/RTTY. Ein Locator/Rufzeichen soll antippbar sein und die Gegenstation auf der Karte mit Verbindungslinie zum eigenen Standort zeigen. Fernsteuerung (Frequenz/Band/Modulation) ist optional und erst in einer späteren Phase vorgesehen.
 
 Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfangsberater und benötigt keine direkte Frequenzübergabe an das Radio. Die Mini-OS-Control-Center-App wäre ein separates späteres Projekt. Zunächst read-only Status-/Decoderdaten; Fernsteuerung erst nach separater API-Planung. Keine Änderungen an FT8/FT4-, CW-, RTTY-Decoder/DSP oder AudioCaptureService; MIT-Lizenz und Herkunft jeder Abhängigkeit wahren. Ausschließlich development, main bleibt unangetastet.
-
 
 ## RAM-/Hintergrunddienst-Optimierung – verbindlicher Arbeitsplan (2026-12-10)
 
@@ -1132,7 +915,6 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Test-/Validierungsplan: Quell- und API-Prüfung; wenn möglich isolierter Hosttest für Subscriber-/Lifecycle-Zustandslogik; anschließend genau ein Firmware-Build durch den Nutzer und Gerätetest mit mindestens FTX Original und Amberwave FT8, jeweils Start/Empfang/Exit sowie erneutem Öffnen. Prüfen, dass Audioaufnahme nach Exit stoppt und bei erneutem Öffnen zuverlässig neu startet. Mehrfaches Öffnen/Schließen und beide FT8-Oberflächen sind wichtig. Keine RAM-Ersparnis in Zahlen behaupten, solange sie nicht gemessen wurde.
 - Status dieses Eintrags: **nur Analyse und Plan dokumentiert; noch keine Codeänderung, kein Commit mit Firmwareänderung, kein Build/CI-Run und kein Hardwaretest.**
 
-
 ### Schritt 1 – AudioCaptureService: erste Umsetzung auf development (2026-12-10)
 - Code-Commit: `2d48b4fd591270174206ca431ad7570eafe6de88` – [GitHub-Commit](https://github.com/firetvstick2k2-afk/ats-mini-dev/commit/2d48b4fd591270174206ca431ad7570eafe6de88).
 - Geändert wurden ausschließlich `ats-mini/src/audio/AudioCaptureService.h` und `ats-mini/src/audio/AudioCaptureService.cpp`.
@@ -1144,7 +926,6 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Quellebene-Nachprüfung: Änderungen an Start-/Stop-Pfad und Task-Handle im Commit-Diff geprüft; Konstanten und Callback-API im aktuellen Header gegengeprüft. Keine Firmware-Kompilierung, kein Actions-Run, kein Flash und kein Hardwaretest ausgeführt. Die statische Prüfung ist kein Compile-Nachweis.
 - **Nächster Test (vor jedem weiteren Dienst):** Nutzer startet den regulären OSPI-DE Firmware-Build auf `development`. Nach grünem Build am Gerät beide FT8-Oberflächen separat prüfen: Original starten, Audio/Empfang beobachten, verlassen; erneut öffnen; dasselbe für Amberwave FT8. Zusätzlich mehrmals hintereinander öffnen/schließen und prüfen, dass der Decoder nach Exit keine Capture-Aktivität mehr erhält und beim nächsten Öffnen zuverlässig neu startet. Falls möglich, freien Heap/Task-Stack vor Aktivierung und nach Exit vergleichen. Keine konkrete RAM-Ersparnis behaupten, bevor gemessen.
 - Erst nach Rückmeldung des Build- und Gerätetests wird Schritt 1 als bestanden markiert und die nächste Optimierung freigegeben. FTX-Worker-Ressourcen bleiben bis zu diesem separaten Schritt unverändert.
-
 
 ## 2026-12-10 – Hintergrundoptimierung Schritt 2: FTX-Worker-Lifecycle und Speicherdiagnose
 
@@ -1174,7 +955,6 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Firmware-Build und Hardware-/Container-Test stehen nach Commit aus; kein grüner Build wird vor tatsächlichem CI-/Gerätenachweis behauptet.
 - Testfolge ohne Empfang: Original öffnen/schließen, mehrfach wiederholen; Amberwave öffnen/schließen, mehrfach wiederholen; zwischen beiden wechseln; Logs auf WORKER START/STOPPED und zurückkehrende Heap-Werte prüfen.
 - Danach mit echtem Signal die FT8-Decodierung separat testen.
-
 
 ## 2026-12-11 – FT8 Original: Lautsprecher-Mute / Empfangspfad-Diagnose und Web-Logging
 
@@ -1244,13 +1024,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 3. Web-Diagnose-Logging auf LittleFS deaktiviert: `406f2a23eea3079247fdb4c1452e015a625ecb04`.
 4. Original-FTX startet mit Speaker ON: `f84e9e5bd213f83ac8710e6be57c0c4deb1444dc`.
 
-
 ### Nachtrag – erster Build mit FT8-Mute-Diagnostik fehlgeschlagen (2026-12-11)
 - Nutzer meldet: **Run Failed** beim Build nach den zuletzt integrierten Änderungen (Audio-Eingangsdiagnostik, Speaker-Toggle-Diagnostik, Web-Diagnose-Logging deaktiviert und Original-FTX startet mit Speaker ON).
 - Run-ID, konkrete Workflow-Fehlermeldung und betroffene Build-Stufe liegen in dieser Meldung noch nicht vor. Ursache daher **unbekannt**; keine Zuordnung zu einer der Änderungen vornehmen.
 - Firmware ist damit noch nicht auf Basis dieses Runs als erfolgreich gebaut oder getestet bestätigt. Kein Hardwaretest der ON/OFF/ON-Sequenz dokumentiert.
 - Nächster Schritt: vollständiges Actions-Fehlerprotokoll bzw. Screenshot/Fehlertext vom fehlgeschlagenen Run einholen. Danach Fehlerstelle und betroffene Datei prüfen; vor jeder Codeänderung aktuellen Stand und SHA von `development` abrufen. Nutzer startet den nächsten Build selbst.
-
 
 ### Nachtrag – GitHub Actions Run 48681953093 analysiert und Compile-Fehler behoben (2026-12-11)
 - Run: https://github.com/firetvstick2k2-afk/ats-mini-dev/actions/runs/48681953093

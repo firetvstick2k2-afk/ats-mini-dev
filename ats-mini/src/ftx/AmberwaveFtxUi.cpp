@@ -42,7 +42,7 @@ bool previewTargetBandSnapshotValid = false;
 
 constexpr uint32_t kSnapshotRefreshMs = 180;
 constexpr uint32_t kPresetPreviewDelayMs = 2000;
-constexpr uint8_t kActionCount = 8;
+constexpr uint8_t kActionCount = 7;
 constexpr uint16_t kPanel=0x0861,kCyan=0x07FF,kYellow=0xFFE0,kText=0xFFFF;
 char qthLocator[7]="JO31TV",locatorEdit[7]="JO31TV";
 uint8_t locatorEditPosition=0;bool locatorEditing=false;
@@ -193,15 +193,15 @@ void drawActionsOverlay() {
   }
 
   const char* labels[kActionCount] = {
-    "FT8 FREQUENCIES", "FT4 FREQUENCIES", "SPEAKER", "VOLUME",
-    "LOCATOR", "NEXT VIEW", "BACK", "EXIT FT8"
+    "FT8 FREQUENCIES", "FT4 FREQUENCIES", "VOLUME", "LOCATOR",
+    "NEXT VIEW", "BACK", "EXIT FT8"
   };
   const char* values[kActionCount] = {
-    nullptr, nullptr, speakerEnabled ? "ON" : "OFF", nullptr, qthLocator, nullptr, nullptr, nullptr
+    nullptr, nullptr, nullptr, qthLocator, nullptr, nullptr, nullptr
   };
   char volumeText[8];
   snprintf(volumeText, sizeof(volumeText), "%u", static_cast<unsigned>(volume));
-  values[3] = volumeText;
+  values[2] = volumeText;
   DecoderMenuUi::draw("FT8 ACTIONS", labels, values, kActionCount,
                       actionSelection,
                       volumeAdjusting ? "TURN: VOLUME" : "TURN: SELECT",
@@ -337,21 +337,18 @@ void amberwaveFtxUiClick() {
       schedulePresetPreview(millis());
       break;
     case 2:
-      setSpeaker(!speakerEnabled);
-      break;
-    case 3:
       volumeAdjusting = true;
       break;
-    case 4:
+    case 3:
       strncpy(locatorEdit,qthLocator,sizeof(locatorEdit));locatorEditPosition=0;locatorEditing=true;
       break;
-    case 5:
+    case 4:
       amberwaveFtxLayoutRotate(1);actionsOpen=false;
       break;
-    case 6:
+    case 5:
       actionsOpen=false;
       break;
-    case 7:
+    case 6:
       amberwaveFtxUiExit();
       break;
   }

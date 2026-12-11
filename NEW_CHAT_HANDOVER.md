@@ -1041,10 +1041,10 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 
 
 ## 2026-12-11 – Speaker-ON/OFF-Menüeinträge ausgeblendet
-- Nutzerentscheidung: Die separate Speaker ON/OFF-Bedienfunktion soll in allen Decodermenüs, in denen sie angeboten wird, nicht mehr erscheinen. Die Implementierung soll möglichst im Quellcode erhalten bleiben, damit sie später bei Bedarf reaktiviert werden kann.
-- Betroffene Menüs laut aktuellem Quellstand: Original FT8/FT4-Actions in `ats-mini/src/ftx/FtxUi.cpp` sowie Amberwave-FT8-Actions in `ats-mini/src/ftx/AmberwaveFtxUi.cpp`. In den drei Hauptmenü-Sprachvorlagen wurde kein entsprechender Speaker-Menüeintrag gefunden.
-- Umsetzung: Speaker-Option und zugehörige Toggle-Handler aus den sichtbaren Actions-Menüs entfernt; nachfolgende Menüindizes und Elementzahlen angepasst. Die Lautstärkeregelung bleibt in Original FT8/FT4 und Amberwave verfügbar.
-- Hardware-/Audiopfad, GPIO3-Mute-Steuerung für interne Preview-/Restore-Abläufe, AMP_EN und GPIO11-Decoder-Capture bleiben bestehen. Die Decoder starten/arbeiten weiter mit ihrer bisherigen automatischen Speaker-/Preview-Behandlung; entfernt wurde ausschließlich die manuelle Speaker-Menübedienung.
+- Nutzerentscheidung: Die separate Speaker ON/OFF-Bedienfunktion soll in allen Decodermenüs, in denen sie angeboten wird, nicht mehr erscheinen. Der bisherige Handler soll im Quellcode erhalten bleiben und bei Bedarf reaktivierbar sein.
+- Betroffene Menüs im geprüften Quellstand: Original FT8/FT4-Actions in `ats-mini/src/ftx/FtxUi.cpp` sowie Amberwave-FT8-Actions in `ats-mini/src/ftx/AmberwaveFtxUi.cpp`. In den drei Hauptmenü-Sprachvorlagen wurde kein entsprechender Speaker-Menüeintrag gefunden.
+- Umsetzung: Speaker-Optionen und Toggle-Handler sind aus den aktiven Actions-Menüs entfernt. Die bisherigen Handler sind in `#if 0`-Blöcken direkt bei den jeweiligen Switches erhalten. Menüindizes und Elementzahlen sind angepasst. Volume bleibt verfügbar.
+- Hardware-/Audiopfad, GPIO3-Mute-Steuerung für interne Preview-/Restore-Abläufe, AMP_EN und GPIO11-Decoder-Capture bleiben bestehen. Entfernt wurde ausschließlich die manuelle Speaker-Menübedienung.
 - Vor Änderung abgerufene development-Blob-SHAs: `FtxUi.cpp` `125c8a028f4923a76858146f689ad2897ebe75a8`; `AmberwaveFtxUi.cpp` `9b7b3b68041268e80135bed78bde9e83ded51fb5`.
-- Menü-/Indexprüfung: FT8-Actions 10→9 Einträge, FT4 6→5, Amberwave 8→7. Sprachvorlagen bleiben unverändert, da die Decoder-Actions lokal in den beiden UI-Modulen gerendert werden.
-- Verifikation: Quelltextänderung und Menüindizes statisch geprüft; kein Firmware-Build, kein GitHub Actions Run und kein Hardwaretest gestartet. Build/Hardwareprüfung erfolgt durch den Nutzer.
+- Menü-/Indexprüfung: FT8-Actions 10→9 Einträge, FT4 6→5, Amberwave 8→7. Sprachvorlagen unverändert, da die Decoder-Actions lokal in den beiden UI-Modulen gerendert werden.
+- Verifikation: Menülabels/aktive Handler und Indizes statisch geprüft; kein Firmware-Build, kein GitHub Actions Run und kein Hardwaretest gestartet. Build/Hardwareprüfung erfolgt durch den Nutzer.

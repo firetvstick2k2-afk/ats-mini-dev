@@ -206,9 +206,13 @@ open **WEFAX Actions**.
 
 The Actions menu provides the WEFAX frequency list, manual start/stop, image clear,
 and slant correction. Frequency presets use USB dial frequencies and apply the
-fine BFO offset needed by the listed station. Reception is automatic when the
-transmission start tone and phasing lines are detected; **Start from here** can
-be used to begin drawing in the middle of a transmission.
+fine BFO offset needed by the listed station. The selected row updates immediately;
+after two seconds without encoder movement, the receiver tunes and opens the speaker
+and amplifier path for an audible preview. Scrolling does not retune on every step.
+The shared **Programmes → Decoder → Decoder Frequencies** list uses the same delayed
+preview for all its categories, and selecting a WEFAX entry there opens this decoder.
+Reception is automatic when the transmission start tone and phasing lines are detected;
+**Start from here** can be used to begin drawing in the middle of a transmission.
 
 The decoder is based on Amberwave 2.41-beta.4 and currently targets the standard
 ATS Mini ESP32-S3 audio-input hardware. It uses a dedicated direct 6 kHz ADC
@@ -221,7 +225,7 @@ on air.
 
 Open **Decoder** from the programmes menu and select **NAVTEX**. The receiver uses the Amberwave SITOR-B / CCIR 476 decoder at 100 baud and 170 Hz shift. Its status line reports synchronization and, when decoded, the station, message type and serial number. Open **NAVTEX Actions** for the frequency list, clear text, reset the decoder, return, or exit.
 
-The frequency presets follow Amberwave's Coast / Maritime dial frequencies: 518 kHz international service (USB dial 517.0 kHz), 490 kHz national service (USB dial 489.0 kHz), and 4209.5 kHz HF NAVTEX (USB dial 4208.5 kHz). The receiver tunes in whole-kHz steps, so the HF dial is rounded to the nearest kHz. Reception on 518/490 kHz generally benefits from a suitable MW antenna; a short telescopic whip may provide little signal. NAVTEX transmissions occur in scheduled time slots, so a quiet screen between transmissions is normal.
+The frequency presets follow Amberwave's Coast / Maritime dial frequencies: 518 kHz international service (USB dial 517.0 kHz), 490 kHz national service (USB dial 489.0 kHz), and 4209.5 kHz HF NAVTEX (USB dial 4208.5 kHz). The receiver tunes in whole-kHz steps, so the HF dial is rounded to the nearest kHz. The selected row updates immediately; after two seconds without encoder movement, the receiver tunes and opens the speaker and amplifier path for an audible preview. Scrolling does not retune on every step. The shared **Programmes → Decoder → Decoder Frequencies** list uses the same delayed preview for NAVTEX entries. Reception on 518/490 kHz generally benefits from a suitable MW antenna; a short telescopic whip may provide little signal. NAVTEX transmissions occur in scheduled time slots, so a quiet screen between transmissions is normal.
 
 Like RTTY and WEFAX, this decoder uses direct 6 kHz audio capture on GPIO 11 and stops Wi-Fi while the input is active. It targets the standard ATS Mini ESP32-S3 audio-input hardware and is disabled on the LILYGO SI473X profile, where GPIO 11 is assigned to the display interface. Over-air reception still needs confirmation on the target radio.
 

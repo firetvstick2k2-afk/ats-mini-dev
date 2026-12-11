@@ -1080,3 +1080,13 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Gezielter Fix: `case 0: ftxAutoScroll = !ftxAutoScroll; break` in `FtxUi.cpp` zu `... break;` korrigiert. Keine Änderung an Decoder-DSP, Hörproben, VFO-Rückstellung oder Menüstruktur.
 - Vorherige Blob-SHA `FtxUi.cpp`: `0d3eb9f2343c2583e2a2af1e14382e44860c1e36`.
 - Kein neuer Build gestartet; nach Commit OSPI-DE-Workflow manuell auf `development` ausführen und Ergebnis verifizieren. `main` unverändert.
+
+
+## 2026-12-11 – CW-Preset-Bandbreite auf den vorgesehenen 500-Hz-Filter gesetzt
+- Nutzergerätetest nach der vorherigen Audio-Vorschau-Änderung: Scrollen funktioniert wieder; Hörvorschau ist in den getesteten Decoder-Pfaden laut und klar, CW bleibt jedoch deutlich leiser/dumpfer und es war bislang kein Morse-Signal hörbar.
+- Quellcode-Audit: Alle neun CW-Frequenz-Presets verwendeten bisher `bandwidthChoice = 0`. Sowohl die gemeinsame Liste Programme → Decoder → Decoder-Frequenzen als auch das CW-eigene Menü übernehmen denselben Preset-Bandbreitenwert.
+- Maßgebliche SI4735-Dokumentation: SSB-AUDIOBW 0 = 1,2 kHz, 1 = 2,2 kHz, 2 = 3,0 kHz, 3 = 4,0 kHz, 4 = 500 Hz CW-Bandpass (bei USB 250–750 Hz, Mittenfrequenz 500 Hz), 5 = 1 kHz CW-Bandpass. BW3 ist daher kein schmaler CW-Filter; BW4 ist die dokumentierte 500-Hz-CW-Einstellung.
+- Korrektur: Alle neun CW-Presets in `ats-mini/src/radio/DecoderFrequencyList.h` auf `bandwidthChoice = 4` gesetzt. Frequenzen, USB-Modulation und alle anderen Preset-Kategorien bleiben unverändert.
+- Keine Änderung an CW-DSP/Decoder-Service, AudioCaptureService, ADC/GPIO11, Verstärkung oder Lautstärkeregelung. Die Korrektur betrifft ausschließlich die Preset-Bandbreite.
+- Verifikation bisher: Quelltextänderung und Anzahl der neun CW-Einträge geprüft. Firmware-Build, Actions-Run, Flash und erneuter CW-Empfangstest stehen noch aus; nicht als erfolgreich getestet einstufen. Nach dem Build CW-Signale mit Morseinhalt testen; auf einer leeren Frequenz ist Rauschen normal.
+- `main` blieb unangetastet.

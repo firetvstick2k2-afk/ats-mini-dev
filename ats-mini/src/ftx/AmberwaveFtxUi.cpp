@@ -336,6 +336,11 @@ void amberwaveFtxUiClick() {
       presetSelection = presetScroll = 0;
       schedulePresetPreview(millis());
       break;
+#if 0 // Temporarily hidden: restore this Speaker action if the user requests it.
+    case 2:
+      setSpeaker(!speakerEnabled);
+      break;
+#endif
     case 2:
       volumeAdjusting = true;
       break;

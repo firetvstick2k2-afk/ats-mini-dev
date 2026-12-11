@@ -1110,3 +1110,14 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - `V32 NUMBERS` (7910 kHz USB) und `V32 ALTERNATE` (7842 kHz USB) wurden in `IRAN V32 NUMBERS` und `IRAN V32 ALTERNATE` umbenannt.
 - Frequenzen, Modulation, Bandbreite und Preset-Reihenfolge bleiben unverändert. Keine Änderung an Empfangs- oder Decoderlogik.
 - Änderung ausschließlich auf development; main bleibt unangetastet. Kein Build gestartet; Nutzer startet Actions selbst.
+
+
+## 2026-12-11 – Länderkennzeichnung und Tages-/Nachtkürzel im Frequenzmenü
+- Nutzerwunsch: Bei allen Frequenz-Presets das Herkunftsland ergänzen, soweit belastbar bekannt; Tages-/Nachtfrequenzen kurz mit D bzw. N kennzeichnen.
+- Länder ergänzt: Deutschland bei DWD/Pinneberg und DDK3; USA bei WWV/WWVH sowie NMC/KVM70; Japan bei JMH; China bei XSQ; Südkorea bei HLL2; Thailand bei HSW64; Australien bei VMC; Russland bei UVB-76/The Buzzer, The Pip und The Squeaky Wheel. NCDXF ist als WORLD markiert, da es ein internationales, rotierendes Beacon-Netz ist.
+- The Pip und The Squeaky Wheel: DAY/NIGHT durch D/N ersetzt. D/N bezeichnet die jeweilige Betriebsfrequenz tagsüber bzw. nachts; die Umschaltzeiten sind saisonabhängig und nicht als feste Uhrzeit im Gerät hinterlegt.
+- V32-Beschriftung präzisiert zu `V32 IRAN (DE)`: Die Aussendungen sind persischsprachig und Iran-bezogen; Priyom nennt als Sendestandort jedoch Stuttgart/Deutschland. Daher wird nicht behauptet, der Sender stehe im Iran.
+- Internationale Amateurfunk-Bandpunkte, allgemeine Rundfunkband-Suchpunkte und NAVTEX-Kanäle haben kein einzelnes Herkunftsland und bleiben entsprechend ohne Länderpräfix.
+- Quellenprüfung: Priyom (The Pip, Squeaky Wheel, The Buzzer, V32), NCDXF/IARU Beacon Project, NIST WWV/WWVH sowie Weatherfax station directories. Quellenstände am 11.12.2026.
+- Nur Preset-Anzeigenamen geändert; Frequenzen, Modulationen, Bandbreiten, Decoderzuordnung, Reihenfolge und Kategorieindizes bleiben unverändert. Kein Eingriff in Empfangs-/Decoderlogik.
+- Änderung ausschließlich auf development. Kein Build gestartet; Nutzer startet Actions selbst. main bleibt unangetastet.

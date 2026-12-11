@@ -260,9 +260,15 @@ void FtxDecoderService::onAudioSamples(void* context, const int16_t* samples,
   chunk.startMicros = self->offlineSignalSync_
     ? esp_timer_get_time() - static_cast<int64_t>(count) * 1000000LL / AudioCaptureService::kSampleRate
     : utcStartMicros;
-  // Measure AC audio activity without changing or delaying the decoder sample path.
+  // Measure the incoming ADC waveform without changing the samples sent to the decoder.
   int64_t sum = 0;
-  for (size_t i = 0; i < count; ++i) sum += samples[i];
+  int16_t sampleMin = INT16_MAX;
+  int16_t sampleMax = INT16_MIN;
+  for (size_t i = 0; i < count; ++i) {
+    sum += samples[i];
+    if (samples[i] < sampleMin) sampleMin = samples[i];
+    if (samples[i] > sampleMax) sampleMax = samples[i];
+  }
   const int32_t mean = static_cast<int32_t>(sum / static_cast<int64_t>(count));
   uint64_t squareSum = 0;
   for (size_t i = 0; i < count; ++i) {
@@ -271,7 +277,48 @@ void FtxDecoderService::onAudioSamples(void* context, const int16_t* samples,
   }
   self->audioLevel_ = static_cast<uint16_t>(sqrtf(static_cast<float>(squareSum / count)));
   ++self->receivedBlocks_;
-  if (xQueueSend(self->queue_, &chunk, 0) != pdTRUE) ++self->droppedBlocks_;
+  const BaseType_t queued = xQueueSend(self->queue_, &chunk, 0);
+  if (queued != pdTRUE) ++self->droppedBlocks_;
+
+  // One compact line per second makes speaker ON/OFF transitions comparable.
+  static int64_t statsWindowStartUs = 0;
+  static uint32_t statsSamples = 0;
+  static uint32_t statsBlocks = 0;
+  static int64_t statsSum = 0;
+  static uint64_t statsSquares = 0;
+  static int16_t statsMin = INT16_MAX;
+  static int16_t statsMax = INT16_MIN;
+  static uint32_t lastLoggedDrops = 0;
+  const int64_t nowUs = esp_timer_get_time();
+  if (!statsWindowStartUs) statsWindowStartUs = nowUs;
+  statsSamples += static_cast<uint32_t>(count);
+  ++statsBlocks;
+  statsSum += sum;
+  statsSquares += squareSum;
+  if (sampleMin < statsMin) statsMin = sampleMin;
+  if (sampleMax > statsMax) statsMax = sampleMax;
+  if (nowUs - statsWindowStartUs >= 1000000LL) {
+    const int32_t windowMean = statsSamples
+      ? static_cast<int32_t>(statsSum / statsSamples) : 0;
+    const uint32_t rms = statsSamples
+      ? static_cast<uint32_t>(sqrtf(static_cast<float>(statsSquares / statsSamples))) : 0;
+    const uint32_t droppedNow = self->droppedBlocks_;
+    BootDiagnostics::printf(
+      "[FTX][AUDIO][1S] mean=%ld rms=%u min=%d max=%d samples=%u blocks=%u queue=%u dropped=%u drop_delta=%u",
+      static_cast<long>(windowMean), static_cast<unsigned>(rms),
+      static_cast<int>(statsMin), static_cast<int>(statsMax),
+      static_cast<unsigned>(statsSamples), static_cast<unsigned>(statsBlocks),
+      static_cast<unsigned>(uxQueueMessagesWaiting(self->queue_)),
+      static_cast<unsigned>(droppedNow),
+      static_cast<unsigned>(droppedNow - lastLoggedDrops));
+    lastLoggedDrops = droppedNow;
+    statsWindowStartUs = nowUs;
+    statsSamples = statsBlocks = 0;
+    statsSum = 0;
+    statsSquares = 0;
+    statsMin = INT16_MAX;
+    statsMax = INT16_MIN;
+  }
 }
 
 void FtxDecoderService::taskEntry(void* arg) {

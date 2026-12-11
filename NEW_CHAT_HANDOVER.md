@@ -1250,3 +1250,13 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Run-ID, konkrete Workflow-Fehlermeldung und betroffene Build-Stufe liegen in dieser Meldung noch nicht vor. Ursache daher **unbekannt**; keine Zuordnung zu einer der Änderungen vornehmen.
 - Firmware ist damit noch nicht auf Basis dieses Runs als erfolgreich gebaut oder getestet bestätigt. Kein Hardwaretest der ON/OFF/ON-Sequenz dokumentiert.
 - Nächster Schritt: vollständiges Actions-Fehlerprotokoll bzw. Screenshot/Fehlertext vom fehlgeschlagenen Run einholen. Danach Fehlerstelle und betroffene Datei prüfen; vor jeder Codeänderung aktuellen Stand und SHA von `development` abrufen. Nutzer startet den nächsten Build selbst.
+
+
+### Nachtrag – GitHub Actions Run 48681953093 analysiert und Compile-Fehler behoben (2026-12-11)
+- Run: https://github.com/firetvstick2k2-afk/ats-mini-dev/actions/runs/48681953093
+- Der Workflow wurde korrekt gestartet, hat `development` ausgecheckt und Commit `f84e9e5bd213f83ac8710e6be57c0c4deb1444dc` gebaut. Kein YAML-/Runner-/Workflow-Triggerfehler.
+- Job `build ospi-de` scheiterte ausschließlich im Schritt `Compile OSPI-DE firmware`. Release-Job wurde danach übersprungen.
+- Compilerfehler in `ats-mini/Network.cpp` Zeilen 501/502: `WEB_DIAG_PATH` nicht deklariert. Ursache: Beim Abschalten der Web-Diagnose-Schreibfunktion war die Pfadkonstante mit entfernt worden, obwohl die GET-Route `/radio/diagnostics.log` sie zum Bereitstellen eines vorhandenen Logs weiterhin referenziert.
+- Korrektur: `WEB_DIAG_PATH = "/web-diagnostics.log"` wieder als Pfadkonstante definiert. `webDiagLog()` bleibt ein No-op; es werden weiterhin keine Web-Diagnoseereignisse nach LittleFS geschrieben. Die bestehende Download-Route kann ein bereits vorhandenes Diagnoseprotokoll weiterhin ausliefern. FT8/FT4-Logs unverändert.
+- Korrektur-Commit auf `development`: `377d66f4b775d61866f29ac7e492d661cb9adf76`. `Network.cpp` Blob-SHA: `5b5f04418f53bcaa071a49973d25d726947182b6`; nach dem Commit erneut abgerufen und geprüft.
+- Noch kein neuer Build gestartet und keine Build-Erfolgsbestätigung. Nutzer startet den nächsten Actions-Lauf selbst. Nächster Schritt: neuen Run abwarten und Status/Logs prüfen.

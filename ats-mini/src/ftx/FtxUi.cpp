@@ -1245,13 +1245,14 @@ bool ftxUiOpen(FtxMode mode, FtxEngine engine)
     return false;
   }
 
-  // Keep the amplifier powered for the GPIO11 decoder tap. Speaker ON/OFF
-  // uses the separate active-high L/R mute line (GPIO3), not AMP_EN.
+  // Keep the amplifier powered for the GPIO11 decoder tap. The original
+  // decoder always starts with the speaker audible; restore the previous
+  // hardware mute/amplifier state when leaving the decoder.
   ftxSpeakerAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
   ftxAudioMuteBefore = digitalRead(AUDIO_MUTE) == HIGH;
-  ftxSpeakerEnabled = ftxSpeakerAmpBefore && !ftxAudioMuteBefore;
   if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
-  digitalWrite(AUDIO_MUTE, ftxSpeakerEnabled ? LOW : HIGH);
+  ftxSpeakerEnabled = true;
+  digitalWrite(AUDIO_MUTE, LOW);
 
   memset(recentMessages,0,sizeof(recentMessages));
   decodedMessageCount=0;

@@ -115,15 +115,11 @@ static void webUploadPatch(AsyncWebServerRequest *request, const String &filenam
                            size_t index, uint8_t *data, size_t len, bool final);
 static bool webParseUTCDateTime(const String &text, uint32_t *epoch);
 
-static const char *WEB_DIAG_PATH = "/web-diagnostics.log";
+// Web diagnostics logging is intentionally disabled: do not write HTTP/control
+// events to LittleFS. The browser's own /log page remains browser-local.
 void webDiagLog(const char *event)
 {
-  if(!event || !webDiagEnabled) return;
-  if(LittleFS.exists(WEB_DIAG_PATH)) { File oldFile = LittleFS.open(WEB_DIAG_PATH, "r"); size_t oldSize = oldFile ? oldFile.size() : 0; if(oldFile) oldFile.close(); if(oldSize > 49152) LittleFS.remove(WEB_DIAG_PATH); }
-  File file = LittleFS.open(WEB_DIAG_PATH, "a");
-  if(!file) return;
-  file.printf("%lu ms | %s | phase=%u freq=%u mode=%u band=%d heap=%u\n", (unsigned long)millis(), event, (unsigned)webTunePhase, (unsigned)currentFrequency, (unsigned)currentMode, bandIdx, (unsigned)ESP.getFreeHeap());
-  file.flush(); file.close();
+  (void)event;
 }
 
 

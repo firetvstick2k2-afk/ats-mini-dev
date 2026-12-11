@@ -1121,3 +1121,14 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Quellenprüfung: Priyom (The Pip, Squeaky Wheel, The Buzzer, V32), NCDXF/IARU Beacon Project, NIST WWV/WWVH sowie Weatherfax station directories. Quellenstände am 11.12.2026.
 - Nur Preset-Anzeigenamen geändert; Frequenzen, Modulationen, Bandbreiten, Decoderzuordnung, Reihenfolge und Kategorieindizes bleiben unverändert. Kein Eingriff in Empfangs-/Decoderlogik.
 - Änderung ausschließlich auf development. Kein Build gestartet; Nutzer startet Actions selbst. main bleibt unangetastet.
+
+
+## Letzter stabiler Stand – 2026-12-11 (vom Nutzer bestätigt)
+- **Status: LETZTES STABILES BUILD / GERÄTETEST BESTÄTIGT.** Der Nutzer hat den aktuellen Firmware-Build geprüft und ausdrücklich bestätigt: „funktioniert wunderbar“.
+- GitHub Actions: **Build Firmware #162**, Run-ID `48714790853`, Ergebnis `success`.
+- Run: https://github.com/firetvstick2k2-afk/ats-mini-dev/actions/runs/48714790853
+- Gebauter Commit/HEAD: `74675ceb9d51df98756bc3d144a24fd2b099821a` auf `development`.
+- Job `build ospi-de`: `success`; Schritt `Compile OSPI-DE firmware`: `success`; Firmware-Binary vorbereitet und Artifact hochgeladen. Release-Job wurde übersprungen (nicht Teil der erfolgreichen Build-Prüfung).
+- Enthält die zuletzt ergänzten Frequenz-Preset-Beschriftungen mit Ländern sowie D/N-Kürzeln und die vorherigen CW-BW4- und Signal-Preset-Ergänzungen.
+- Diesen Stand als Rücksprung-/Vergleichsbasis behandeln. Bei späteren Problemen zuerst gegen diesen stabilen Stand vergleichen; keine nachfolgenden Änderungen ungeprüft als stabil einstufen.
+- Stabilitätsbestätigung bezieht sich auf den vom Nutzer geprüften Build und sein Gerät. `main` bleibt unangetastet.

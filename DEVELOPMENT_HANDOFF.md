@@ -2288,3 +2288,14 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Enthält die zuletzt ergänzten Frequenz-Preset-Beschriftungen mit Ländern sowie D/N-Kürzeln und die vorherigen CW-BW4- und Signal-Preset-Ergänzungen.
 - Diesen Stand als Rücksprung-/Vergleichsbasis behandeln. Bei späteren Problemen zuerst gegen diesen stabilen Stand vergleichen; keine nachfolgenden Änderungen ungeprüft als stabil einstufen.
 - Stabilitätsbestätigung bezieht sich auf den vom Nutzer geprüften Build und sein Gerät. `main` bleibt unangetastet.
+
+
+## Wetterbericht-Portierung – verbindlicher Service-Lifecycle (2026-12-11)
+- Nutzeranforderung: Der Wetterdienst soll wie die Decoder-Dienste **bedarfsgesteuert** laufen: beim Öffnen/Starten der Wetterbericht-Funktion starten und beim Verlassen/Beenden der Wetterbericht-Funktion vollständig stoppen.
+- Kein dauerhaft laufender Weather-Worker im Hintergrund und kein vorsorglich reservierter Task-Stack, solange die Wetteransicht nicht aktiv ist.
+- Beim Stoppen laufende Abrufe kontrolliert abbrechen bzw. mit kurzem Timeout auslaufen lassen, HTTP-/JSON-/temporäre Puffer und lokale Ressourcen freigeben und den Worker-/Task-Lifecycle sauber beenden. Keine verwaisten Tasks, Timer oder Subscriber.
+- WLAN selbst darf dabei **nicht** abgeschaltet werden, da es von anderen Diensten/Weboberfläche genutzt werden kann. Der Wetterdienst beendet nur seine eigenen Ressourcen.
+- Wetterdatenabrufe bleiben asynchron und dürfen Radio, Decoder, Display-Rendering, Encoder oder Waterfall nicht blockieren. Standort bleibt über die WLAN-Weboberfläche konfiguriert; vorgesehener Wetteranbieter und Datenpfad sind vor dem Port anhand der tatsächlichen Quellimplementierung zu prüfen.
+- Ein optionaler letzter Wetter-Snapshot darf nur klein und begrenzt gehalten werden; beim Verlassen hat RAM-Freigabe Vorrang vor unnötig im RAM gehaltenen Forecast-/JSON-Daten. Keine großen Antworten oder JSON-Dokumente dauerhaft im Speicher halten.
+- Vor Implementierung zuerst die aktuelle Mini_OS-WeatherService-Implementierung, deren Start-/Stop-Aufrufstellen und die Ziel-App-Lifecycle-Hooks auf `development` prüfen. Danach einzeln portieren und Lifecycle explizit testen (Eintritt, wiederholtes Öffnen, Verlassen während Abruf, WLAN-Verlust, App-/Firmware-Shutdown).
+- **Status:** verbindliche Anforderung dokumentiert; in ats-mini-dev noch nicht implementiert oder gebaut. Ausschließlich `development`; `main` bleibt unangetastet.

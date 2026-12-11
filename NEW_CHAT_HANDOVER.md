@@ -1142,4 +1142,23 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Wetterdatenabrufe bleiben asynchron und dürfen Radio, Decoder, Display-Rendering, Encoder oder Waterfall nicht blockieren. Standort bleibt über die WLAN-Weboberfläche konfiguriert; vorgesehener Wetteranbieter und Datenpfad sind vor dem Port anhand der tatsächlichen Quellimplementierung zu prüfen.
 - Ein optionaler letzter Wetter-Snapshot darf nur klein und begrenzt gehalten werden; beim Verlassen hat RAM-Freigabe Vorrang vor unnötig im RAM gehaltenen Forecast-/JSON-Daten. Keine großen Antworten oder JSON-Dokumente dauerhaft im Speicher halten.
 - Vor Implementierung zuerst die aktuelle Mini_OS-WeatherService-Implementierung, deren Start-/Stop-Aufrufstellen und die Ziel-App-Lifecycle-Hooks auf `development` prüfen. Danach einzeln portieren und Lifecycle explizit testen (Eintritt, wiederholtes Öffnen, Verlassen während Abruf, WLAN-Verlust, App-/Firmware-Shutdown).
-- **Status:** verbindliche Anforderung dokumentiert; in ats-mini-dev noch nicht implementiert oder gebaut. Ausschließlich `development`; `main` bleibt unangetastet.
+- **Status:** Wetterbericht in `development` implementiert (erste Portierungsstufe); Firmware-Build und Hardwaretest stehen noch aus. Ausschließlich `development`; `main` bleibt unangetastet.
+
+
+## Verbindliche Architekturregel – RAM und Dienst-Lifecycle (ab 2026-12-11)
+- Für alle neuen Apps und eigenständigen Funktionen gilt standardmäßig: Dienste, Worker, Tasks, Timer, Subscriber und größere temporäre Puffer werden erst beim Öffnen der zugehörigen Funktion gestartet bzw. angelegt.
+- Beim Verlassen der Funktion werden die eigenen Dienste kontrolliert gestoppt und temporäre Ressourcen freigegeben. Keine unnötig dauerhaft laufenden Worker oder reservierten Task-Stacks für inaktive Funktionen.
+- Gemeinsame Systemdienste (z. B. WLAN, zentrale Uhr oder Radio-Grundbetrieb) dürfen nicht von einer einzelnen Funktionsansicht abgeschaltet werden. Ausnahmen von On-Demand sind nur für ausdrücklich benötigte zentrale Hintergrunddienste zulässig und müssen begründet dokumentiert werden.
+- Abbruch laufender Netzwerk-/Dateioperationen muss kooperativ und sicher erfolgen; keine Tasks gewaltsam beenden, während sie Ressourcen verwenden. Timeouts begrenzen die maximale Wartezeit.
+
+
+## 2026-12-11 – Wetterbericht aus Mini_OS portiert (Build ausstehend)
+- Quelle: `firetvstick2k2-afk/Mini_OS`, Branch `dev/first-build-preparation`; Wetterdaten-Engine aus `firmware/ats-mini-os/src/weather/WeatherService.cpp/.h` übernommen und an ATS Mini Dev angepasst.
+- Datenfluss: deutsche PLZ über OpenPLZ auflösen, Open-Meteo ausschließlich zur Orts-Geokodierung verwenden, aktuelle Bedingungen und Fünf-Tage-Vorhersage über Bright Sky / DWD beziehen. Im Wetterbildschirm wird die Datenquelle genannt.
+- WLAN-Weboberfläche `/config`: neues optionales PLZ-Feld (fünf Ziffern); Einstellung wird persistent in der separaten Preferences-Namespace `weather` gespeichert. Das Speichern startet keinen Dienst.
+- Menü `Programme → Wetterbericht`; zwei Ansichten: `Heute` und `Nächste Tage`. Encoder drehen oder drücken wechselt die Ansicht; langer Tastendruck beendet den Wetterbericht.
+- RAM-Lifecycle: Worker startet ausschließlich beim Öffnen der Wetteransicht; kein dauerhaft laufender Wetter-Worker. Beim Verlassen wird Stop angefordert, der Worker beendet sich kooperativ, signalisiert sein Ende über ein Semaphore und gibt den Task-Stack nach Task-Löschung frei. HTTP-Timeout auf 3 Sekunden begrenzt die Wartezeit beim Verlassen während eines Abrufs. WLAN bleibt unangetastet.
+- JSON-Antworten, HTTP-Clients und temporäre Strings/JSON-Dokumente sind lokale Abrufressourcen; sie werden nach dem Abruf freigegeben. Im globalen Dienst verbleibt nur der kleine, feste Snapshot; beim Verlassen wird er geleert.
+- Sprachvarianten für Deutsch, Englisch und Italienisch ergänzt.
+- Geänderte Bestandsdateien: `ats-mini/Menu.h`, `Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`, `Network.cpp`, `PageConfig.h`, `Draw.cpp`, `ats-mini.ino`, `Makefile`; neue Dateien unter `ats-mini/src/weather/`.
+- **Verifikation:** GitHub-Dateien und Einbindungen nach dem Commit erneut abrufen und prüfen. Kein Actions-Run, Firmware-Build, Flash oder Hardwaretest durch diesen Arbeitsschritt gestartet. Nutzer startet den Build selbst; bis dahin nicht als compiler-verifiziert oder stabil einstufen. `main` bleibt unangetastet.

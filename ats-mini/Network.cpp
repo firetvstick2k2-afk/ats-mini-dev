@@ -18,6 +18,8 @@
 #include "PagePatches.h"
 #include "AllBandWebScanner.h"
 #include "MorseRemote.h"
+#include <Preferences.h>
+#include "src/weather/WeatherService.h"
 #include "PageMorseRemote.h"
 #include <new>
 
@@ -947,6 +949,17 @@ void webSetConfig(AsyncWebServerRequest *request)
   uint32_t prefsSave = 0;
   uint32_t epoch;
   bool setClock = false;
+  const bool updateWeatherPostal = request->hasParam("weatherpostal", true);
+  String weatherPostalCode;
+  if(updateWeatherPostal) {
+    weatherPostalCode = request->getParam("weatherpostal", true)->value();
+    weatherPostalCode.trim();
+    if(weatherPostalCode.length() != 0 && weatherPostalCode.length() != 5)
+      return request->send(400, "text/plain", "Weather postal code must contain five digits or be empty.");
+    for(size_t i=0;i<weatherPostalCode.length();++i)
+      if(weatherPostalCode[i]<'0'||weatherPostalCode[i]>'9')
+        return request->send(400, "text/plain", "Weather postal code must contain digits only.");
+  }
 
   if(request->hasParam("datetime", true))
   {
@@ -1059,8 +1072,13 @@ void webSetConfig(AsyncWebServerRequest *request)
   setEncoderHalfStep(request->hasParam("encoderhalfstep", true));
   prefsSave |= SAVE_SETTINGS;
 
-  // Done with the preferences
+  // Done with the network preferences.
   prefs.end();
+
+  // Saving a postcode never starts the weather worker. It is loaded when the
+  // weather screen is opened; an active request keeps its current stable copy.
+  if(updateWeatherPostal && !weatherService.setPostalCode(weatherPostalCode.c_str()))
+    return request->send(500, "text/plain", "Could not save weather postal code.");
 
   // Save preferences immediately
   prefsRequestSave(prefsSave, true);
@@ -1355,12 +1373,20 @@ const String webConfigPage()
   bool scanHidden = prefs.getBool("wifiscanhidden", false);
   prefs.end();
 
+  String weatherPostalCode;
+  Preferences weatherPrefs;
+  if(weatherPrefs.begin("weather", true, STORAGE_PARTITION)) {
+    weatherPostalCode = weatherPrefs.getString("postal", "");
+    weatherPrefs.end();
+  }
+
   String splashResolution = String(spr.width()) + "x" + String(spr.height());
 
   return webPage(pageConfig, pageConfigTitle, {
     {"title", pageConfigTitle},
     {"ssid1", ssid1}, {"pass1", pass1}, {"ssid2", ssid2}, {"pass2", pass2},
     {"ssid3", ssid3}, {"pass3", pass3}, {"username", loginUsername}, {"password", loginPassword},
+    {"weather_postal", weatherPostalCode},
     {"scan_hidden", scanHidden? "CHECKED" : ""},
     {"scroll", scrollDirection<0? "CHECKED" : ""},
     {"half_step", encoderHalfStep? "CHECKED" : ""}, {"zoom", zoomMenu? "CHECKED" : ""},

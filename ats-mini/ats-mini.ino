@@ -35,6 +35,8 @@
 #include "src/radio/FmDxController.h"
 #include "src/radio/FmDxUi.h"
 #include "src/radio/BandOpeningService.h"
+#include "src/weather/WeatherUi.h"
+#include "src/weather/WeatherService.h"
 #include "StationLogoClient.h"
 #include "RfMonitor.h"
 #include "MorseRemote.h"
@@ -757,6 +759,15 @@ void loop()
     elapsedSleep = elapsedCommand = currentTime = millis();
   }
 
+  if(currentCmd == CMD_WEATHER && pb1st.isLongPressed && !decoderMenuLongPressHandled)
+  {
+    decoderMenuLongPressHandled = true;
+    pb1st.wasClicked = pb1st.wasShortPressed = false;
+    weatherUiExit();
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime = millis();
+  }
+
   // Handle FM DX screen exit immediately after sampling the physical button.
   if(currentCmd == CMD_FM_DX && pb1st.isLongPressed && !decoderMenuLongPressHandled)
   {
@@ -922,6 +933,8 @@ void loop()
 
   if(currentCmd == CMD_BAND_OPENING)
     bandOpeningService.update(getWiFiStatus() == 2);
+  if(currentCmd == CMD_WEATHER)
+    weatherService.update(getWiFiStatus() == 2);
 
   if(currentCmd == CMD_RF_MONITOR && rfMonitorTick(currentTime))
     needRedraw = true;
@@ -945,6 +958,14 @@ void loop()
   if(currentCmd == CMD_BAND_OPENING && encCount)
   {
     bandOpeningUiRotate(encCount);
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime;
+    encCount = encCountAccel = 0;
+  }
+
+  if(currentCmd == CMD_WEATHER && encCount)
+  {
+    weatherUiRotate(encCount);
     needRedraw = true;
     elapsedSleep = elapsedCommand = currentTime;
     encCount = encCountAccel = 0;
@@ -1205,6 +1226,13 @@ void loop()
       elapsedSleep = elapsedCommand = currentTime = millis();
       pb1st.wasClicked = pb1st.wasShortPressed = false;
     }
+    else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_WEATHER)
+    {
+      weatherUiClick();
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+    }
     // The native Spectrum keypad handles its own encoder clicks below.
     // Do not let the generic click handler clear CMD_SPECTRUM_INPUT first.
     else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_FM_DX)
@@ -1399,7 +1427,7 @@ void loop()
 
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_NAVTEX_DECODER && currentCmd != CMD_EIBI_ON_AIR && currentCmd != CMD_WEFAX_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_NAVTEX_DECODER && currentCmd != CMD_EIBI_ON_AIR && currentCmd != CMD_WEFAX_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_WEATHER && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
     {
       currentCmd = CMD_NONE;
       needRedraw = true;

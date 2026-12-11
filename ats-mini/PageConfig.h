@@ -21,6 +21,8 @@ static const char pageConfig[] PROGMEM = R"HTML(<H1>{{title}}</H1>
     <TR><TH COLSPAN="2" CLASS="HEADING">This Web UI Login Credentials</TH></TR>
     <TR><TD CLASS="LABEL">Username</TD><TD><INPUT TYPE="TEXT" NAME="username" VALUE="{{username}}"></TD></TR>
     <TR><TD CLASS="LABEL">Password</TD><TD><INPUT TYPE="PASSWORD" NAME="password" VALUE="{{password}}"></TD></TR>
+    <TR><TH COLSPAN="2" CLASS="HEADING">Weather report</TH></TR>
+    <TR><TD CLASS="LABEL">German postal code</TD><TD><INPUT TYPE="TEXT" NAME="weatherpostal" VALUE="{{weather_postal}}" INPUTMODE="numeric" MAXLENGTH="5" PATTERN="[0-9]{5}"><SMALL>Optional; enter five digits to enable the weather report.</SMALL></TD></TR>
     <TR><TH COLSPAN="2" CLASS="HEADING">Settings</TH></TR>
     <TR><TD CLASS="LABEL">Scan Hidden SSIDs</TD><TD><INPUT TYPE="CHECKBOX" NAME="wifiscanhidden" VALUE="on" {{scan_hidden}}></TD></TR>
     <TR><TD CLASS="LABEL">Use Browser Date/Time</TD><TD><INPUT TYPE="CHECKBOX" ID="browserdatetime" ONCHANGE="browserDateTime()"></TD></TR>

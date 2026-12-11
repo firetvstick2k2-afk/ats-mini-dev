@@ -24,10 +24,42 @@
 #include "src/radio/FmDxUi.h"
 #include "MorseRemote.h"
 #include "src/radio/BandOpeningService.h"
+#include "src/weather/WeatherUi.h"
 #include "RfMonitor.h"
 #include "Storage.h"
 
 #include <time.h>
+
+const char* weatherUiText(uint8_t id) {
+  static const char* const labels[WEATHER_UI_COUNT] = {
+    "METEO",
+    "OGGI",
+    "PROSSIMI GIORNI",
+    "Ruota/premi: pagina | tieni: indietro",
+    "Inserisci il CAP nella pagina Wi-Fi",
+    "Interfaccia Wi-Fi: /config",
+    "Salva un CAP di cinque cifre.",
+    "In attesa della connessione Wi-Fi",
+    "Caricamento dati meteo",
+    "Dati meteo non disponibili",
+    "Aggiornato",
+    "Fonte: Bright Sky / DWD",
+    "Umidità",
+    "Vento",
+    "Pressione",
+    "Pioggia",
+    "Max/Min",
+    "Sereno",
+    "Nuvoloso",
+    "Nebbia",
+    "Pioviggine",
+    "Pioggia",
+    "Neve",
+    "Rovesci",
+    "Temporale"
+  };
+  return id < WEATHER_UI_COUNT ? labels[id] : labels[WEATHER_UI_TITLE];
+}
 
 int bandIdx = 0;
 
@@ -139,7 +171,7 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "EiBi IN ONDA", "INDIETRO" };
+static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "EiBi IN ONDA", "METEO", "INDIETRO" };
 static uint8_t rfMonitorMenuIdx = 0;
 static const char *rfMonitorMenu[] = { "RF-WATERFALL", "SIGNALHISTORIE", "BANDMONITOR", "INDIETRO" };
 static const char *decoderCategoryLabels[] = {
@@ -1089,6 +1121,7 @@ static void clickProgrammesMenu(int idx)
     case 3: bandOpeningUiOpen(); break;
     case 4: fmDxUiOpen(); break;
     case 5: if(eibiOnAirUiOpen()) currentCmd = CMD_EIBI_ON_AIR; break;
+    case 6: if(weatherUiOpen()) currentCmd = CMD_WEATHER; break;
     default: currentCmd = CMD_MENU; break;
   }
 }
@@ -1204,6 +1237,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
       break;
     case CMD_DECODER_MENU: clickDecoderMenu(decoderMenuIdx); break;
     case CMD_DECODER_FREQUENCIES: decoderFrequencyClick(); break;
+    case CMD_WEATHER: weatherUiClick(); break;
     case CMD_FTX_DECODER: ftxUiExit(); break;
     case CMD_AMBERWAVE_FTX: amberwaveFtxUiExit(); break;
     case CMD_SPECTRUM_MENU:

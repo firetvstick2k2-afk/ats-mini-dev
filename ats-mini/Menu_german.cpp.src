@@ -196,6 +196,49 @@ static void restoreDecoderFrequencyPreviewAudio()
 }
 static uint32_t decoderSelectionChangedAt = 0;
 static int16_t decoderLastTunedPreset = -1;
+static VfoState decoderPreviewOriginalVfo{};
+static int16_t decoderPreviewOriginalBfo = 0;
+static bool decoderPreviewOriginalValid = false;
+static bool decoderPreviewTuneActive = false;
+static Band decoderPreviewTargetBandOriginal{};
+static int decoderPreviewTargetBandIndex = -1;
+static bool decoderPreviewTargetBandSnapshotValid = false;
+static void restoreDecoderFrequencyPreviewTargetBand()
+{
+  if(decoderPreviewTargetBandSnapshotValid && decoderPreviewTargetBandIndex >= 0 &&
+     decoderPreviewTargetBandIndex < getTotalBands())
+    bands[decoderPreviewTargetBandIndex] = decoderPreviewTargetBandOriginal;
+  decoderPreviewTargetBandIndex = -1;
+  decoderPreviewTargetBandSnapshotValid = false;
+}
+static void restoreDecoderFrequencyPreviewTune()
+{
+  if(decoderPreviewOriginalValid && decoderPreviewTuneActive) {
+    restoreDecoderFrequencyPreviewTargetBand();
+    Band &savedBand = bands[decoderPreviewOriginalVfo.band];
+    savedBand.currentFreq = decoderPreviewOriginalVfo.freq;
+    savedBand.bandMode = decoderPreviewOriginalVfo.mode;
+    savedBand.currentStepIdx = decoderPreviewOriginalVfo.stepIdx;
+    savedBand.bandwidthIdx = decoderPreviewOriginalVfo.bandwidthIdx;
+    selectBand(decoderPreviewOriginalVfo.band, false);
+    if(currentBFO != decoderPreviewOriginalBfo)
+      updateBFO(decoderPreviewOriginalBfo, true);
+  }
+  decoderPreviewOriginalValid = false;
+  decoderPreviewTuneActive = false;
+  restoreDecoderFrequencyPreviewTargetBand();
+  restoreDecoderFrequencyPreviewAudio();
+}
+static void commitDecoderFrequencyPreview()
+{
+  decoderPreviewOriginalValid = false;
+  decoderPreviewTuneActive = false;
+  decoderPreviewTargetBandIndex = -1;
+  decoderPreviewTargetBandSnapshotValid = false;
+  restoreDecoderFrequencyPreviewAudio();
+  prefsRequestSave(SAVE_CUR_BAND | SAVE_BANDS);
+}
+
 int8_t spectrumMenuIdx = 0;
 static const char *spectrumMenu[] = { "VHF SPEKTRUM", "Gesamtes Bandspektrum" };
 
@@ -2263,7 +2306,7 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx)
 }
 
 
-static bool tuneDecoderFrequencyPreset(uint8_t presetIndex)
+static bool tuneDecoderFrequencyPreset(uint8_t presetIndex, bool preview = false)
 {
   if(presetIndex >= kDecoderFrequencyPresetCount) return false;
   const DecoderFrequencyPreset &preset = kDecoderFrequencyPresets[presetIndex];
@@ -2279,6 +2322,11 @@ static bool tuneDecoderFrequencyPreset(uint8_t presetIndex)
   }
   if(bestBand < 0) return false;
   Band &target = bands[bestBand];
+  if(preview) {
+    decoderPreviewTargetBandIndex = bestBand;
+    decoderPreviewTargetBandOriginal = target;
+    decoderPreviewTargetBandSnapshotValid = true;
+  }
   target.bandMode = preset.modulation;
   target.currentFreq = static_cast<uint16_t>(preset.frequencyKHz);
   target.bandwidthIdx = preset.bandwidthChoice <= getLastBandwidth(preset.modulation)
@@ -2289,7 +2337,6 @@ static bool tuneDecoderFrequencyPreset(uint8_t presetIndex)
     updateBFO(preset.recommendedBfoHz, true);
   clearStationInfo();
   identifyFrequency(currentFrequency + currentBFO / 1000);
-  prefsRequestSave(SAVE_CUR_BAND | SAVE_BANDS);
   return true;
 }
 
@@ -2320,7 +2367,7 @@ bool tuneEiBiFrequency(uint16_t frequencyKHz)
 
 void decoderFrequencyOpen()
 {
-  restoreDecoderFrequencyPreviewAudio();
+  restoreDecoderFrequencyPreviewTune();
   decoderCategoryIndex = 0;
   decoderPresetIndex = 0;
   decoderPresetView = false;
@@ -2359,14 +2406,16 @@ bool decoderFrequencyClick()
   const uint8_t presetIndex = kDecoderFrequencyCategories[decoderCategoryIndex].firstPreset + decoderPresetIndex;
   if(decoderLastTunedPreset != decoderPresetIndex)
   {
-    if(!tuneDecoderFrequencyPreset(presetIndex))
+    restoreDecoderFrequencyPreviewTargetBand();
+    if(!tuneDecoderFrequencyPreset(presetIndex, false))
     {
+      restoreDecoderFrequencyPreviewTune();
       statusShow("Preset cannot be tuned", "No matching receiver band");
       return true;
     }
     decoderLastTunedPreset = decoderPresetIndex;
   }
-  restoreDecoderFrequencyPreviewAudio();
+  commitDecoderFrequencyPreview();
   const DecoderKind decoder = kDecoderFrequencyPresets[presetIndex].decoder;
   if(decoder == DecoderKind::CW)
   {
@@ -2400,7 +2449,7 @@ bool decoderFrequencyClick()
 
 bool decoderFrequencyBack()
 {
-  restoreDecoderFrequencyPreviewAudio();
+  restoreDecoderFrequencyPreviewTune();
   if(decoderPresetView)
   {
     decoderPresetView = false;
@@ -2414,13 +2463,20 @@ bool decoderFrequencyTick(uint32_t now)
 {
   if(!decoderPresetView || decoderLastTunedPreset == decoderPresetIndex ||
      static_cast<uint32_t>(now - decoderSelectionChangedAt) < 2000) return false;
+  if(!decoderPreviewOriginalValid) {
+    decoderPreviewOriginalVfo = captureVfo();
+    decoderPreviewOriginalBfo = currentBFO;
+    decoderPreviewOriginalValid = true;
+  }
+  restoreDecoderFrequencyPreviewTargetBand();
+  decoderPreviewTuneActive = true;
   const uint8_t presetIndex = kDecoderFrequencyCategories[decoderCategoryIndex].firstPreset + decoderPresetIndex;
-  const bool tuned = tuneDecoderFrequencyPreset(presetIndex);
+  const bool tuned = tuneDecoderFrequencyPreset(presetIndex, true);
   if(tuned) {
     decoderLastTunedPreset = decoderPresetIndex;
     enableDecoderFrequencyPreviewAudio();
   } else {
-    if(decoderPreviewSpeakerForced) enableDecoderFrequencyPreviewAudio();
+    restoreDecoderFrequencyPreviewTune();
     statusShow("Preset cannot be tuned", "No matching receiver band");
   }
   return tuned;

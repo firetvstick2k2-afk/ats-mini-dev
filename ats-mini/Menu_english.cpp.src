@@ -17,6 +17,7 @@
 #include "src/ftx/AmberwaveFtxUi.h"
 #include "src/rtty/RttyUi.h"
 #include "src/navtex/NavtexUi.h"
+#include "src/wefax/WefaxUi.h"
 #include "src/radio/EibiOnAirUi.h"
 #include "src/cw/CwUi.h"
 #include "src/radio/FmDxController.h"

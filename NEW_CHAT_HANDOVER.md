@@ -1064,3 +1064,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Ergänzender Listen-Audit: Die 16 WEFAX-Einträge in Programme → Decoder → Decoder-Frequenzen werden beim Übernehmen jetzt an `wefaxUiOpen()` / `CMD_WEFAX_DECODER` weitergereicht. `tuneDecoderFrequencyPreset()` übernimmt zusätzlich je Preset den empfohlenen BFO-Offset (`recommendedBfoHz`), insbesondere die exakten WEFAX-Dialkorrekturen.
 
 - User-facing documentation updated in `docs/source/manual.md`; Towncrier fragment added at `changelog/+decoder-preset-audio-preview.changed.md`.
+
+
+## Decoder-Preset-Audio-Vorschau – vollständiger Umfang und VFO-Rückstellung (2026-12-11)
+- Zielumfang: Amberwave-Laut/klare Hörprobe für FT8 Original, Amberwave, CW, RTTY, NAVTEX, WEFAX und die komplette Liste Programme → Decoder → Decoder-Frequenzen.
+- Bereits vorhanden und im Quellcode geprüft: 2-Sekunden-Hörvorschau in den einzelnen Decoder-Preset-Untermenüs von CW, RTTY, FT8 Original, Amberwave, NAVTEX und WEFAX sowie Audiofreigabe in der gemeinsamen Decoder-Frequenzliste.
+- Nachgebessert wurde die gemeinsame Frequenzliste: Vorschau speichert jetzt ursprünglichen VFO/BFO und den Zielband-Speicher. Abbrechen/Zurück stellt diese Werte wieder her; Scrollen mutet nur die Hörprobe und wartet weiterhin 2 Sekunden, bevor die nächste Frequenz abgestimmt wird. Beim Bestätigen wird das ausgewählte Preset behalten und erst dann gespeichert.
+- Commit: `4553db4023cf8ca864b27025e5a63f24d6d4dd33` auf `development`. Geändert: die drei `Menu_*.cpp.src` Sprachquellen. `main` unverändert.
+- Kein Firmware-Build, Actions-Run oder Hardwaretest durchgeführt. Nutzer-Build und Gerätetest stehen aus; keine grüne CI behaupten.

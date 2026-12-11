@@ -2216,3 +2216,15 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Ergänzender Listen-Audit: Die 16 WEFAX-Einträge in Programme → Decoder → Decoder-Frequenzen werden beim Übernehmen jetzt an `wefaxUiOpen()` / `CMD_WEFAX_DECODER` weitergereicht. `tuneDecoderFrequencyPreset()` übernimmt zusätzlich je Preset den empfohlenen BFO-Offset (`recommendedBfoHz`), insbesondere die exakten WEFAX-Dialkorrekturen.
 
 - User-facing documentation updated in `docs/source/manual.md`; Towncrier fragment added at `changelog/+decoder-preset-audio-preview.changed.md`.
+
+
+## 2026-12-11 – Decoder-Frequenzvorschau: Rückstellung der gemeinsamen Preset-Liste abgesichert
+- Nutzerumfang bestätigt: laute/klare Amberwave-Hörprobe für sämtliche Decoder-Preset-Wege: FT8 Original, Amberwave/FT8 Waterfall, CW, RTTY, NAVTEX, WEFAX sowie Programme → Decoder → Decoder-Frequenzen mit allen Kategorien und Einträgen.
+- Quell-Audit auf `development`: CW, RTTY, FT8 Original, Amberwave, NAVTEX und WEFAX besitzen bereits eine verzögerte 2-Sekunden-Vorschau mit Lautsprecher-/Verstärkerfreigabe. Die gemeinsame Decoder-Frequenzliste in Deutsch/Englisch/Italienisch hatte ebenfalls die 2-Sekunden-Vorschau und Audiofreigabe.
+- Dabei wurde eine Lücke in der gemeinsamen Liste gefunden: Beim Abbrechen/Zurückgehen wurde die temporär abgestimmte Frequenz nicht vollständig auf den ursprünglichen VFO/BFO und den vorherigen Band-Speicher zurückgesetzt. Außerdem wurden Band-/Frequenzspeicher schon während jeder Hörprobe persistiert.
+- Korrektur in allen drei Sprachquellen: ursprünglichen VFO/BFO sichern, temporären Zielband-Speicher je Vorschau sichern und beim Abbrechen bzw. Zurückgehen vollständig wiederherstellen. Beim Scrollen bleibt die Vorschau stumm und die Abstimmung erfolgt erst nach 2 Sekunden Encoder-Ruhe; vorherige Zielband-Snapshots werden vor der nächsten Vorschau zurückgesetzt. Beim Bestätigen bleibt das ausgewählte Preset erhalten und wird erst dann gespeichert.
+- Unverändert: Preset-Definitionen, Routing, empfohlene BFO-/Baud-Werte, Decoder-DSP, Decoder-Services, AudioCaptureService, GPIO11/ADC-Capture und Amberwave-Audiopfad. Die Amberwave-Scrollkorrektur bleibt enthalten; keine Änderung an Amberwave vorgenommen.
+- Code-Commit auf `development`: `4553db4023cf8ca864b27025e5a63f24d6d4dd33` – [GitHub-Commit](https://github.com/firetvstick2k2-afk/ats-mini-dev/commit/4553db4023cf8ca864b27025e5a63f24d6d4dd33).
+- Geänderte Dateien: `ats-mini/Menu_german.cpp.src`, `ats-mini/Menu_english.cpp.src`, `ats-mini/Menu_italian.cpp.src`.
+- Verifikation: Quelltextänderungen und Ersetzungsstellen statisch geprüft; kein Firmware-Build, kein Actions-Run, kein Flash und kein Hardwaretest ausgeführt. Die Vorschau und Wiederherstellung müssen nach dem Nutzer-Build am Gerät getestet werden. Insbesondere Abbrechen, mehrfaches Scrollen, direktes Bestätigen vor Ablauf der 2 Sekunden, CW/RTTY/FT8/NAVTEX/WEFAX-Routing und Rückkehr zur vorherigen Frequenz prüfen.
+- `main` blieb unangetastet.

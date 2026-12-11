@@ -108,6 +108,10 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
   {"HF DATA HUNT 10.150", 10150, USB, 4},
   {"HF DATA HUNT 14.070", 14070, USB, 4},
   {"HF DATA HUNT 21.070", 21070, USB, 4},
+  {"THE PIP DAY 5448", 5448, USB, 3},
+  {"THE PIP NIGHT 3756", 3756, USB, 3},
+  {"SQUEAKY DAY 5367", 5367, USB, 3},
+  {"SQUEAKY NIGHT 3364", 3364, USB, 3},
 
   // CB
   {"CB KANAL 24", 27235, AM, 4},
@@ -156,10 +160,10 @@ static constexpr DecoderFrequencyCategory kDecoderFrequencyCategories[] = {
   {"Time Signals", "Zeitzeichen", 46, 6},
   {"Shortwave Broadcast", "Kurzwellen-Rundfunk", 52, 8},
   {"SSB QSO", "SSB-QSO", 60, 7},
-  {"Signal / Data", "Signal / Datenfunk", 67, 6},
-  {"CB", "CB-Funk", 73, 2},
-  {"WEFAX", "WEFAX", 75, 16},
-  {"NAVTEX", "NAVTEX", 91, 3},
+  {"Signal / Data", "Signal / Datenfunk", 67, 10},
+  {"CB", "CB-Funk", 77, 2},
+  {"WEFAX", "WEFAX", 79, 16},
+  {"NAVTEX", "NAVTEX", 95, 3},
 };
 static constexpr uint8_t kDecoderFrequencyCategoryCount =
   sizeof(kDecoderFrequencyCategories) / sizeof(kDecoderFrequencyCategories[0]);

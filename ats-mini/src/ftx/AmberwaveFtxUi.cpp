@@ -85,11 +85,17 @@ void restorePreviewSpeaker() {
   setSpeaker(previewSpeakerWasEnabled);
 }
 
+void restorePresetTargetBand() {
+  if (previewTargetBandSnapshotValid && previewTargetBandIndex >= 0 &&
+      previewTargetBandIndex < getTotalBands())
+    bands[previewTargetBandIndex] = previewTargetBandOriginal;
+  previewTargetBandIndex = -1;
+  previewTargetBandSnapshotValid = false;
+}
+
 void restorePresetPreview(bool clearSnapshot = true) {
   if (previewActive) {
-    if (previewTargetBandSnapshotValid && previewTargetBandIndex >= 0 &&
-        previewTargetBandIndex < getTotalBands())
-      bands[previewTargetBandIndex] = previewTargetBandOriginal;
+    restorePresetTargetBand();
     bands[previewOriginalVfo.band].currentFreq = previewOriginalVfo.freq;
     bands[previewOriginalVfo.band].bandMode = previewOriginalVfo.mode;
     bands[previewOriginalVfo.band].currentStepIdx = previewOriginalVfo.stepIdx;
@@ -100,8 +106,7 @@ void restorePresetPreview(bool clearSnapshot = true) {
   previewPending = false;
   previewActive = false;
   previewStartedAt = 0;
-  previewTargetBandIndex = -1;
-  previewTargetBandSnapshotValid = false;
+  restorePresetTargetBand();
   if (clearSnapshot) restorePreviewSpeaker();
 }
 
@@ -140,15 +145,15 @@ void schedulePresetPreview(uint32_t now) {
 }
 
 void startPresetPreview() {
+  restorePresetTargetBand();
   const DecoderFrequencyPreset* preset = presetAt(presetSelection);
   if (!preset) { previewPending = false; return; }
   previewActive = true;
   if (!applyPreset(*preset)) {
-    restorePresetPreview(false);
+    restorePresetPreview(true);
     return;
   }
   previewPending = false;
-  // Briefly open the speaker so the selected frequency can be auditioned.
   setSpeaker(true);
 }
 
@@ -287,9 +292,7 @@ void amberwaveFtxUiRotate(int delta) {
   }
   if (presetMenuOpen) {
     const int count = presetCount();
-    if (previewActive) {
-      restorePresetPreview(false);
-    }
+    if (previewActive) setSpeaker(false);
     int next = static_cast<int>(presetSelection) + (delta > 0 ? 1 : -1);
     if (next < 0) next = count - 1;
     if (next >= count) next = 0;
@@ -316,7 +319,12 @@ void amberwaveFtxUiClick() {
   if (presetMenuOpen) {
     const DecoderFrequencyPreset* preset = presetAt(presetSelection);
     bool applied = previewActive && !previewPending;
-    if (!applied && preset) applied = applyPreset(*preset);
+    if (!applied && preset) {
+      restorePresetTargetBand();
+      previewActive = true;
+      applied = applyPreset(*preset);
+      if (applied) setSpeaker(true);
+    }
     if (applied) commitPresetPreview();
     else restorePresetPreview();
     presetMenuOpen = false;

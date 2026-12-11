@@ -12,6 +12,7 @@
 #include <Preferences.h>
 
 #include "FtxDecoderService.h"
+#include "FtxDiagnostics.h"
 #include "../audio/AudioCaptureService.h"
 #include "Common.h"
 #include "../../MultiSpectrumCapture.h"
@@ -1392,10 +1393,24 @@ void ftxUiClick()
         break;
       }
       case 3: // Speaker
+      {
+        const bool speakerBefore = ftxSpeakerEnabled;
         ftxSpeakerEnabled = !ftxSpeakerEnabled;
         // Mute only the L/R speaker output; leave AMP_EN and GPIO11 capture live.
         digitalWrite(AUDIO_MUTE, ftxSpeakerEnabled ? LOW : HIGH);
+        BootDiagnostics::printf(
+          "[FTX][SPEAKER][TOGGLE] from=%s to=%s mute_gpio=%d amp_gpio=%d capture_running=%u audio_level=%u received=%u dropped=%u gaps=%u chunks=%u last_delta_us=%lld",
+          speakerBefore ? "ON" : "OFF", ftxSpeakerEnabled ? "ON" : "OFF",
+          digitalRead(AUDIO_MUTE), PIN_AMP_EN >= 0 ? digitalRead(PIN_AMP_EN) : -1,
+          sharedAudioCapture().running() ? 1U : 0U,
+          static_cast<unsigned>(decoderService.audioLevel()),
+          static_cast<unsigned>(decoderService.receivedBlocks()),
+          static_cast<unsigned>(decoderService.droppedBlocks()),
+          static_cast<unsigned>(decoderService.timestampGaps()),
+          static_cast<unsigned>(decoderService.chunksProcessed()),
+          static_cast<long long>(decoderService.lastChunkDeltaUs()));
         break;
+      }
       case 4: // Adjust receiver volume for this decoder session
         ftxVolumeAdjusting = true;
         break;
@@ -1420,9 +1435,23 @@ void ftxUiClick()
   } else {
     switch(ftxMenuSelection) {
       case 0: // Speaker
+      {
+        const bool speakerBefore = ftxSpeakerEnabled;
         ftxSpeakerEnabled = !ftxSpeakerEnabled;
         digitalWrite(AUDIO_MUTE, ftxSpeakerEnabled ? LOW : HIGH);
+        BootDiagnostics::printf(
+          "[FTX][SPEAKER][TOGGLE] from=%s to=%s mute_gpio=%d amp_gpio=%d capture_running=%u audio_level=%u received=%u dropped=%u gaps=%u chunks=%u last_delta_us=%lld",
+          speakerBefore ? "ON" : "OFF", ftxSpeakerEnabled ? "ON" : "OFF",
+          digitalRead(AUDIO_MUTE), PIN_AMP_EN >= 0 ? digitalRead(PIN_AMP_EN) : -1,
+          sharedAudioCapture().running() ? 1U : 0U,
+          static_cast<unsigned>(decoderService.audioLevel()),
+          static_cast<unsigned>(decoderService.receivedBlocks()),
+          static_cast<unsigned>(decoderService.droppedBlocks()),
+          static_cast<unsigned>(decoderService.timestampGaps()),
+          static_cast<unsigned>(decoderService.chunksProcessed()),
+          static_cast<long long>(decoderService.lastChunkDeltaUs()));
         break;
+      }
       case 1: ftxAutoScroll = !ftxAutoScroll; break;
       case 2:
         memset(recentMessages, 0, sizeof(recentMessages));

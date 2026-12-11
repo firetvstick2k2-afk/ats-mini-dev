@@ -103,8 +103,8 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
 
   // Well-known voice / marker stations and signal-hunting spots
   {"UVB-76 / BUZZER", 4625, USB, 4},
-  {"V32 NUMBERS", 7910, USB, 4},
-  {"V32 ALTERNATE", 7842, USB, 4},
+  {"IRAN V32 NUMBERS", 7910, USB, 4},
+  {"IRAN V32 ALTERNATE", 7842, USB, 4},
   {"HF DATA HUNT 10.150", 10150, USB, 4},
   {"HF DATA HUNT 14.070", 14070, USB, 4},
   {"HF DATA HUNT 21.070", 21070, USB, 4},

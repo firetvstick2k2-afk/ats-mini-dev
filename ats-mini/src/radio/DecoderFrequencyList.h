@@ -57,30 +57,30 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
   {"RTTY 10m", 28080, USB, 4, DecoderKind::RTTY, 45.45f},
 
   // DWD Pinneberg: RTTY/weather data and weather fax
-  {"PINNEBERG DDH 47", 147, AM, 4}, // Receiver-only preset; below supported RTTY tuning range.
-  {"PINNEBERG DDK 2", 4583, USB, 4, DecoderKind::RTTY, 50.0f},
-  {"PINNEBERG DDH 7", 7646, USB, 4, DecoderKind::RTTY, 50.0f},
-  {"PINNEBERG DDK 9", 10101, USB, 4, DecoderKind::RTTY, 50.0f},
-  {"PINNEBERG DDH 9", 11039, USB, 4, DecoderKind::RTTY, 50.0f},
-  {"PINNEBERG DDH 8", 14467, USB, 4, DecoderKind::RTTY, 50.0f},
-  {"DWD FAX 7.880", 7880, USB, 4},
-  {"DWD FAX 13.882", 13883, USB, 4},
-  {"DWD FAX 3.855", 3855, USB, 4},
+  {"GERMANY PINNEBERG DDH 47", 147, AM, 4}, // Receiver-only preset; below supported RTTY tuning range.
+  {"GERMANY PINNEBERG DDK 2", 4583, USB, 4, DecoderKind::RTTY, 50.0f},
+  {"GERMANY PINNEBERG DDH 7", 7646, USB, 4, DecoderKind::RTTY, 50.0f},
+  {"GERMANY PINNEBERG DDK 9", 10101, USB, 4, DecoderKind::RTTY, 50.0f},
+  {"GERMANY PINNEBERG DDH 9", 11039, USB, 4, DecoderKind::RTTY, 50.0f},
+  {"GERMANY PINNEBERG DDH 8", 14467, USB, 4, DecoderKind::RTTY, 50.0f},
+  {"GERMANY DWD FAX 7.880", 7880, USB, 4},
+  {"GERMANY DWD FAX 13.882", 13883, USB, 4},
+  {"GERMANY DWD FAX 3.855", 3855, USB, 4},
 
   // NCDXF / IARU international propagation beacons
-  {"NCDXF BEACON 20m", 14100, USB, 4},
-  {"NCDXF BEACON 17m", 18110, USB, 4},
-  {"NCDXF BEACON 15m", 21150, USB, 4},
-  {"NCDXF BEACON 12m", 24930, USB, 4},
-  {"NCDXF BEACON 10m", 28200, USB, 4},
+  {"WORLD NCDXF BEACON 20m", 14100, USB, 4},
+  {"WORLD NCDXF BEACON 17m", 18110, USB, 4},
+  {"WORLD NCDXF BEACON 15m", 21150, USB, 4},
+  {"WORLD NCDXF BEACON 12m", 24930, USB, 4},
+  {"WORLD NCDXF BEACON 10m", 28200, USB, 4},
 
   // Time and frequency standards
-  {"WWV / WWVH 2.5 MHz", 2500, AM, 4},
-  {"WWV / WWVH 5 MHz", 5000, AM, 4},
-  {"WWV / WWVH 10 MHz", 10000, AM, 4},
-  {"WWV / WWVH 15 MHz", 15000, AM, 4},
-  {"WWV 20 MHz", 20000, AM, 4},
-  {"WWV TEST 25 MHz", 25000, AM, 4},
+  {"USA WWV / WWVH 2.5 MHz", 2500, AM, 4},
+  {"USA WWV / WWVH 5 MHz", 5000, AM, 4},
+  {"USA WWV / WWVH 10 MHz", 10000, AM, 4},
+  {"USA WWV / WWVH 15 MHz", 15000, AM, 4},
+  {"USA WWV 20 MHz", 20000, AM, 4},
+  {"USA WWV TEST 25 MHz", 25000, AM, 4},
 
   // Shortwave broadcast / utility listening points
   {"KURZWELLE 3.950", 3950, AM, 4},
@@ -102,16 +102,16 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
   {"10m SSB QSO", 28400, USB, 4},
 
   // Well-known voice / marker stations and signal-hunting spots
-  {"UVB-76 / BUZZER", 4625, USB, 4},
-  {"IRAN V32 NUMBERS", 7910, USB, 4},
-  {"IRAN V32 ALTERNATE", 7842, USB, 4},
+  {"RUSSIA UVB-76 / BUZZER", 4625, USB, 4},
+  {"V32 IRAN (DE) NUMBERS", 7910, USB, 4},
+  {"V32 IRAN (DE) ALTERNATE", 7842, USB, 4},
   {"HF DATA HUNT 10.150", 10150, USB, 4},
   {"HF DATA HUNT 14.070", 14070, USB, 4},
   {"HF DATA HUNT 21.070", 21070, USB, 4},
-  {"THE PIP DAY 5448", 5448, USB, 3},
-  {"THE PIP NIGHT 3756", 3756, USB, 3},
-  {"SQUEAKY DAY 5367", 5367, USB, 3},
-  {"SQUEAKY NIGHT 3364", 3364, USB, 3},
+  {"RUSSIA PIP D 5448", 5448, USB, 3},
+  {"RUSSIA PIP N 3756", 3756, USB, 3},
+  {"RUSSIA SQUEAKY D 5367", 5367, USB, 3},
+  {"RUSSIA SQUEAKY N 3364", 3364, USB, 3},
 
   // CB
   {"CB KANAL 24", 27235, AM, 4},
@@ -119,22 +119,22 @@ static constexpr DecoderFrequencyPreset kDecoderFrequencyPresets[] = {
 
   // WEFAX: USB dial frequencies from Amberwave 2.41-beta.4.
   // Whole-kHz receiver tuning is combined with the exact residual BFO offset.
-  {"JMH Tokyo 3620.6", 3621, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
-  {"XSQ Guangzhou 4197.85", 4198, USB, 4, DecoderKind::WEFAX, 45.45f, -150},
-  {"HLL2 Seoul 5855.6", 5856, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
-  {"HSW64 Bangkok 7393.1", 7393, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"HLL2 Seoul 7431.6", 7432, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
-  {"JMH Tokyo 7793.1", 7793, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"DDK3 Hamburg 7878.1", 7878, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"XSQ Guangzhou 8410.6", 8411, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
-  {"NMC Pt Reyes 8680.1", 8680, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"HLL2 Seoul 9163.1", 9163, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"KVM70 Honolulu 9980.6", 9981, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
-  {"VMC Australia 11028.1", 11028, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"XSQ Guangzhou 12627.35", 12627, USB, 4, DecoderKind::WEFAX, 45.45f, 350},
-  {"NMC Pt Reyes 12784.1", 12784, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"VMC Australia 13918.1", 13918, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
-  {"JMH Tokyo 13986.6", 13987, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"JAPAN JMH Tokyo 3620.6", 3621, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"CHINA XSQ Guangzhou 4197.85", 4198, USB, 4, DecoderKind::WEFAX, 45.45f, -150},
+  {"SOUTH KOREA HLL2 Seoul 5855.6", 5856, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"THAILAND HSW64 Bangkok 7393.1", 7393, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"SOUTH KOREA HLL2 Seoul 7431.6", 7432, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"JAPAN JMH Tokyo 7793.1", 7793, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"GERMANY DDK3 Hamburg 7878.1", 7878, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"CHINA XSQ Guangzhou 8410.6", 8411, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"USA NMC Pt Reyes 8680.1", 8680, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"SOUTH KOREA HLL2 Seoul 9163.1", 9163, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"USA KVM70 Honolulu 9980.6", 9981, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
+  {"AUSTRALIA VMC 11028.1", 11028, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"CHINA XSQ Guangzhou 12627.35", 12627, USB, 4, DecoderKind::WEFAX, 45.45f, 350},
+  {"USA NMC Pt Reyes 12784.1", 12784, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"AUSTRALIA VMC 13918.1", 13918, USB, 4, DecoderKind::WEFAX, 45.45f, 100},
+  {"JAPAN JMH Tokyo 13986.6", 13987, USB, 4, DecoderKind::WEFAX, 45.45f, -400},
 
   // NAVTEX: USB dial frequencies from Amberwave 2.41-beta.4 Coast presets.
   {"NAVTEX 518 kHz International", 517, USB, 4, DecoderKind::NAVTEX},

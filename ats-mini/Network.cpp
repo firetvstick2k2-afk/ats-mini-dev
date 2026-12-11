@@ -36,6 +36,7 @@
 #define CONNECT_TIME  3000  // Time of inactivity to start connecting WiFi
 #define WIFI_MULTI_TOTAL_TIMEOUT  30000
 #define SPLASH_MAX_FILE_SIZE (512U * 1024U)
+static const char *WEB_DIAG_PATH = "/web-diagnostics.log";
 
 #ifndef WIFI_POWER_LEVEL
 #define WIFI_POWER_LEVEL WIFI_POWER_17dBm

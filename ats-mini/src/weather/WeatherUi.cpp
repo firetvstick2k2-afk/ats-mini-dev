@@ -39,11 +39,11 @@ void drawWeatherPage() {
   spr.setFont(&lgfx::fonts::Font2);spr.setTextColor(cyan,bg);snprintf(line,sizeof(line),"%d C",state.temperatureC);spr.drawString(line,12,62);
   spr.setFont(&lgfx::fonts::Font0);spr.setTextColor(white,bg);spr.drawString(weatherCondition(state.weatherCode),145,70);
   snprintf(line,sizeof(line),"%s: %d / %d C",weatherUiText(WEATHER_UI_HIGH_LOW),state.days[0].maximumC,state.days[0].minimumC);spr.drawString(line,12,103);
-  snprintf(line,sizeof(line),"%s: %u%%   %s: %u km/h",weatherUiText(WEATHER_UI_HUMIDITY),state.humidity,weatherUiText(WEATHER_UI_WIND),state.windKmh);spr.drawString(line,12,119);
-  snprintf(line,sizeof(line),"%s: %u hPa   %s: %u%%",weatherUiText(WEATHER_UI_PRESSURE),state.pressureHpa,weatherUiText(WEATHER_UI_RAIN),state.precipitation);spr.drawString(line,12,135);
+  snprintf(line,sizeof(line),"%s: %u%%   %s: %u km/h",weatherUiText(WEATHER_UI_HUMIDITY),static_cast<unsigned>(state.humidity),weatherUiText(WEATHER_UI_WIND),static_cast<unsigned>(state.windKmh));spr.drawString(line,12,119);
+  snprintf(line,sizeof(line),"%s: %u hPa   %s: %u%%",weatherUiText(WEATHER_UI_PRESSURE),static_cast<unsigned>(state.pressureHpa),weatherUiText(WEATHER_UI_RAIN),static_cast<unsigned>(state.precipitation));spr.drawString(line,12,135);
   snprintf(line,sizeof(line),"%s %lu min",weatherUiText(WEATHER_UI_UPDATED),static_cast<unsigned long>((millis()-state.updatedAtMs)/60000UL));spr.setTextColor(grey,bg);spr.drawString(line,12,147);
  }else{
-  char line[72];for(uint8_t i=0;i<WeatherService::FORECAST_DAYS;++i){const int y=49+i*19;spr.setTextColor(cyan,bg);spr.drawString(state.weekdays[i],12,y);snprintf(line,sizeof(line),"%d / %d C",state.days[i].maximumC,state.days[i].minimumC);spr.setTextColor(white,bg);spr.drawString(line,82,y);snprintf(line,sizeof(line),"%s %u%%",weatherCondition(state.days[i].weatherCode),state.days[i].precipitationChance);spr.setTextColor(grey,bg);spr.drawRightString(line,spr.width()-12,y);}
+  char line[72];for(uint8_t i=0;i<WeatherService::FORECAST_DAYS;++i){const int y=49+i*19;spr.setTextColor(cyan,bg);spr.drawString(state.weekdays[i],12,y);snprintf(line,sizeof(line),"%d / %d C",state.days[i].maximumC,state.days[i].minimumC);spr.setTextColor(white,bg);spr.drawString(line,82,y);snprintf(line,sizeof(line),"%s %u%%",weatherCondition(state.days[i].weatherCode),static_cast<unsigned>(state.days[i].precipitationChance));spr.setTextColor(grey,bg);spr.drawRightString(line,spr.width()-12,y);}
  }
  spr.setTextDatum(TL_DATUM);spr.setFont(&lgfx::fonts::Font0);spr.setTextColor(grey,bg);
  spr.drawString(weatherUiText(WEATHER_UI_SOURCE),10,155);

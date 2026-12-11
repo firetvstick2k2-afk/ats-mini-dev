@@ -2214,3 +2214,5 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Verifikation: Quelltext-/Ablaufprüfung und statische Prüfung der 2-Sekunden-Timer-/Menüpfade; kein Firmware-Build, kein GitHub Actions Run und kein Hardwaretest durch diesen Arbeitsschritt gestartet. GPIO-/Lautstärkeverhalten muss nach dem Nutzer-Build auf Hardware bestätigt werden.
 
 - Ergänzender Listen-Audit: Die 16 WEFAX-Einträge in Programme → Decoder → Decoder-Frequenzen werden beim Übernehmen jetzt an `wefaxUiOpen()` / `CMD_WEFAX_DECODER` weitergereicht. `tuneDecoderFrequencyPreset()` übernimmt zusätzlich je Preset den empfohlenen BFO-Offset (`recommendedBfoHz`), insbesondere die exakten WEFAX-Dialkorrekturen.
+
+- User-facing documentation updated in `docs/source/manual.md`; Towncrier fragment added at `changelog/+decoder-preset-audio-preview.changed.md`.

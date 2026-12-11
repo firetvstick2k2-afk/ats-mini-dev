@@ -2228,3 +2228,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Geänderte Dateien: `ats-mini/Menu_german.cpp.src`, `ats-mini/Menu_english.cpp.src`, `ats-mini/Menu_italian.cpp.src`.
 - Verifikation: Quelltextänderungen und Ersetzungsstellen statisch geprüft; kein Firmware-Build, kein Actions-Run, kein Flash und kein Hardwaretest ausgeführt. Die Vorschau und Wiederherstellung müssen nach dem Nutzer-Build am Gerät getestet werden. Insbesondere Abbrechen, mehrfaches Scrollen, direktes Bestätigen vor Ablauf der 2 Sekunden, CW/RTTY/FT8/NAVTEX/WEFAX-Routing und Rückkehr zur vorherigen Frequenz prüfen.
 - `main` blieb unangetastet.
+
+
+## 2026-12-11 – OSPI-DE Build #160: FT8-Menü Syntaxfehler korrigiert
+- Run #160: https://github.com/firetvstick2k2-afk/ats-mini-dev/actions/runs/48708422784, conclusion failure, gebauter HEAD `54c71c62f4a9eda06af01e9012501a13c5674708`.
+- Im Job `build ospi-de`, Schritt `Compile OSPI-DE firmware`, meldet GCC `ats-mini/src/ftx/FtxUi.cpp:1460:52: error: expected ';' before 'case'`.
+- Gezielter Fix: `case 0: ftxAutoScroll = !ftxAutoScroll; break` in `FtxUi.cpp` zu `... break;` korrigiert. Keine Änderung an Decoder-DSP, Hörproben, VFO-Rückstellung oder Menüstruktur.
+- Vorherige Blob-SHA `FtxUi.cpp`: `0d3eb9f2343c2583e2a2af1e14382e44860c1e36`.
+- Kein neuer Build gestartet; nach Commit OSPI-DE-Workflow manuell auf `development` ausführen und Ergebnis verifizieren. `main` unverändert.

@@ -1072,3 +1072,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Nachgebessert wurde die gemeinsame Frequenzliste: Vorschau speichert jetzt ursprünglichen VFO/BFO und den Zielband-Speicher. Abbrechen/Zurück stellt diese Werte wieder her; Scrollen mutet nur die Hörprobe und wartet weiterhin 2 Sekunden, bevor die nächste Frequenz abgestimmt wird. Beim Bestätigen wird das ausgewählte Preset behalten und erst dann gespeichert.
 - Commit: `4553db4023cf8ca864b27025e5a63f24d6d4dd33` auf `development`. Geändert: die drei `Menu_*.cpp.src` Sprachquellen. `main` unverändert.
 - Kein Firmware-Build, Actions-Run oder Hardwaretest durchgeführt. Nutzer-Build und Gerätetest stehen aus; keine grüne CI behaupten.
+
+
+## 2026-12-11 – OSPI-DE Build #160: FT8-Menü Syntaxfehler korrigiert
+- Run #160: https://github.com/firetvstick2k2-afk/ats-mini-dev/actions/runs/48708422784, conclusion failure, gebauter HEAD `54c71c62f4a9eda06af01e9012501a13c5674708`.
+- Im Job `build ospi-de`, Schritt `Compile OSPI-DE firmware`, meldet GCC `ats-mini/src/ftx/FtxUi.cpp:1460:52: error: expected ';' before 'case'`.
+- Gezielter Fix: `case 0: ftxAutoScroll = !ftxAutoScroll; break` in `FtxUi.cpp` zu `... break;` korrigiert. Keine Änderung an Decoder-DSP, Hörproben, VFO-Rückstellung oder Menüstruktur.
+- Vorherige Blob-SHA `FtxUi.cpp`: `0d3eb9f2343c2583e2a2af1e14382e44860c1e36`.
+- Kein neuer Build gestartet; nach Commit OSPI-DE-Workflow manuell auf `development` ausführen und Ergebnis verifizieren. `main` unverändert.

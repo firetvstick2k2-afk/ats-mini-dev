@@ -1457,7 +1457,7 @@ void ftxUiClick()
         break;
       }
 #endif
-      case 0: ftxAutoScroll = !ftxAutoScroll; break
+      case 0: ftxAutoScroll = !ftxAutoScroll; break;
       case 1:
         memset(recentMessages, 0, sizeof(recentMessages));
         decodedMessageCount = 0;

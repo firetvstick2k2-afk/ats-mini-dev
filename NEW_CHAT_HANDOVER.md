@@ -1090,3 +1090,16 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Keine Änderung an CW-DSP/Decoder-Service, AudioCaptureService, ADC/GPIO11, Verstärkung oder Lautstärkeregelung. Die Korrektur betrifft ausschließlich die Preset-Bandbreite.
 - Verifikation bisher: Quelltextänderung und Anzahl der neun CW-Einträge geprüft. Firmware-Build, Actions-Run, Flash und erneuter CW-Empfangstest stehen noch aus; nicht als erfolgreich getestet einstufen. Nach dem Build CW-Signale mit Morseinhalt testen; auf einer leeren Frequenz ist Rauschen normal.
 - `main` blieb unangetastet.
+
+
+## 2026-12-11 – Interessante Kurzwellen-Signalpunkte ergänzt
+- Nutzerwunsch: Das Menü Programme → Decoder → Decoder-Frequenzen um weitere interessante, tatsächlich belegte Kurzwellen-Beobachtungspunkte erweitern.
+- Vorhandene Liste geprüft: UVB-76 / The Buzzer (4625 kHz USB), V32 Numbers (7910 kHz USB) und V32 Alternate (7842 kHz USB) waren bereits enthalten. V32 ist der persischsprachige Zahlensender, der am 28.02.2026 im Zusammenhang mit dem Iran-Krieg erstmals beobachtet wurde.
+- Ergänzt in der vorhandenen Kategorie „Signal / Datenfunk“:
+  - The Pip tagsüber 5448 kHz USB und nachts 3756 kHz USB.
+  - The Squeaky Wheel tagsüber 5367 kHz USB und nachts 3363,5 kHz; wegen der ganzzahligen kHz-Abstimmung des Empfängers ist der Presetwert 3364 kHz.
+- Für die Sprach-/Markerbeobachtung wurde Bandbreitenwahl 3 (breites USB-Fenster) verwendet; die Frequenzen sind keine CW-Decoder-Presets.
+- Quelle für die aktuelle Einordnung/Frequenzen: Priyom-Stationseinträge The Pip und The Squeaky Wheel, Stand 11.12.2026. Frequenzwechsel zwischen Tag und Nacht sind saisonabhängig; die Einträge sind feste Beobachtungspunkte und keine automatische Zeitsteuerung.
+- Die vier neuen Einträge erweitern die Kategorie von 6 auf 10 Presets. Nachfolgende Kategorie-Startindizes wurden angepasst: CB 77, WEFAX 79, NAVTEX 95.
+- The Goose wurde bewusst nicht aufgenommen, da Priyom die Station als inaktiv führt. Rotierende Zahlensender-Frequenzen wie E11/V13 wurden ebenfalls nicht als vermeintlich feste Kanäle eingetragen.
+- Keine Änderung an Decoder-DSP, Empfangspfad, AudioCaptureService, GPIO/ADC oder Decoder-Services. Kein Build/Actions-Run gestartet; Nutzer startet den Build selbst. main bleibt unangetastet.

@@ -2259,3 +2259,10 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die vier neuen Einträge erweitern die Kategorie von 6 auf 10 Presets. Nachfolgende Kategorie-Startindizes wurden angepasst: CB 77, WEFAX 79, NAVTEX 95.
 - The Goose wurde bewusst nicht aufgenommen, da Priyom die Station als inaktiv führt. Rotierende Zahlensender-Frequenzen wie E11/V13 wurden ebenfalls nicht als vermeintlich feste Kanäle eingetragen.
 - Keine Änderung an Decoder-DSP, Empfangspfad, AudioCaptureService, GPIO/ADC oder Decoder-Services. Kein Build/Actions-Run gestartet; Nutzer startet den Build selbst. main bleibt unangetastet.
+
+
+## 2026-12-11 – V32-Zahlensender im Menü als Iran gekennzeichnet
+- Nutzerwunsch: Die Iran-bezogenen Frequenz-Presets sollen im Frequenzmenü ausdrücklich mit „IRAN“ gekennzeichnet sein.
+- `V32 NUMBERS` (7910 kHz USB) und `V32 ALTERNATE` (7842 kHz USB) wurden in `IRAN V32 NUMBERS` und `IRAN V32 ALTERNATE` umbenannt.
+- Frequenzen, Modulation, Bandbreite und Preset-Reihenfolge bleiben unverändert. Keine Änderung an Empfangs- oder Decoderlogik.
+- Änderung ausschließlich auf development; main bleibt unangetastet. Kein Build gestartet; Nutzer startet Actions selbst.

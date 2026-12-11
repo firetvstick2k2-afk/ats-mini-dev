@@ -22,7 +22,25 @@ uint8_t presetSelection = 0;
 int viewOffset = 0;
 uint8_t restoreNetworkMode = NET_OFF;
 uint32_t lastRefresh = 0;
+constexpr uint32_t kWefaxPresetPreviewDelayMs = 2000;
 constexpr uint8_t kMenuCount = 6;
+VfoState presetOriginalVfo{};
+int16_t presetOriginalBfo = 0;
+bool presetOriginalValid = false;
+Band presetTargetBandOriginal{};
+int presetTargetBandIndex = -1;
+bool presetTargetBandSnapshotValid = false;
+bool presetPreviewPending = false;
+bool presetPreviewActive = false;
+uint32_t presetPreviewStartedAt = 0;
+bool presetPreviewSpeakerWasEnabled = true;
+bool presetPreviewSpeakerForced = false;
+bool presetPreviewSelectionMuted = false;
+bool presetPreviewAmpWasEnabled = true;
+bool presetPreviewAmpForced = false;
+bool wefaxAudioMuteBefore = true;
+bool wefaxAmpBefore = true;
+bool wefaxAudioStateSaved = false;
 constexpr uint16_t kImageWidth = 280;
 constexpr uint16_t kImageHeight = 104;
 
@@ -42,6 +60,84 @@ const DecoderFrequencyPreset* presetAt(uint8_t wanted) {
   return nullptr;
 }
 
+bool applyPreset(const DecoderFrequencyPreset& preset);
+void restoreWefaxPresetPreviewAudio() {
+  if (presetPreviewSpeakerForced || presetPreviewSelectionMuted) {
+    digitalWrite(AUDIO_MUTE, presetPreviewSpeakerWasEnabled ? LOW : HIGH);
+    presetPreviewSpeakerForced = false;
+    presetPreviewSelectionMuted = false;
+  }
+  if (presetPreviewAmpForced) {
+    if (PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, presetPreviewAmpWasEnabled ? HIGH : LOW);
+    presetPreviewAmpForced = false;
+  }
+}
+void enableWefaxPresetPreviewAudio() {
+  if (digitalRead(AUDIO_MUTE) != LOW && !presetPreviewSelectionMuted && !presetPreviewSpeakerForced) {
+    presetPreviewSpeakerWasEnabled = false;
+    presetPreviewSpeakerForced = true;
+  }
+  if (PIN_AMP_EN >= 0 && digitalRead(PIN_AMP_EN) != HIGH && !presetPreviewAmpForced) {
+    presetPreviewAmpWasEnabled = false;
+    presetPreviewAmpForced = true;
+  }
+  if (PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
+  presetPreviewSelectionMuted = false;
+  digitalWrite(AUDIO_MUTE, LOW);
+}
+void restoreWefaxPresetTargetBand() {
+  if (presetTargetBandSnapshotValid && presetTargetBandIndex >= 0 &&
+      presetTargetBandIndex < getTotalBands())
+    bands[presetTargetBandIndex] = presetTargetBandOriginal;
+  presetTargetBandIndex = -1;
+  presetTargetBandSnapshotValid = false;
+}
+void restoreWefaxPresetPreview() {
+  if (presetOriginalValid && presetPreviewActive) {
+    restoreWefaxPresetTargetBand();
+    Band& saved = bands[presetOriginalVfo.band];
+    saved.currentFreq = presetOriginalVfo.freq;
+    saved.bandMode = presetOriginalVfo.mode;
+    saved.currentStepIdx = presetOriginalVfo.stepIdx;
+    saved.bandwidthIdx = presetOriginalVfo.bandwidthIdx;
+    selectBand(presetOriginalVfo.band, false);
+    if (currentBFO != presetOriginalBfo) updateBFO(presetOriginalBfo, true);
+  }
+  presetOriginalValid = false;
+  presetPreviewPending = false;
+  presetPreviewActive = false;
+  presetPreviewStartedAt = 0;
+  restoreWefaxPresetTargetBand();
+  restoreWefaxPresetPreviewAudio();
+}
+void scheduleWefaxPresetPreview(uint32_t now) {
+  if (!presetOriginalValid) {
+    presetOriginalVfo = captureVfo();
+    presetOriginalBfo = currentBFO;
+    presetOriginalValid = true;
+  }
+  presetPreviewPending = true;
+  presetPreviewStartedAt = now;
+}
+void startWefaxPresetPreview() {
+  restoreWefaxPresetTargetBand();
+  const DecoderFrequencyPreset* preset = presetAt(presetSelection);
+  if (!preset || !presetOriginalValid) { presetPreviewPending = false; return; }
+  presetPreviewActive = true;
+  if (!applyPreset(*preset)) { restoreWefaxPresetPreview(); return; }
+  presetPreviewPending = false;
+  enableWefaxPresetPreviewAudio();
+}
+void commitWefaxPresetPreview() {
+  presetOriginalValid = false;
+  presetTargetBandIndex = -1;
+  presetTargetBandSnapshotValid = false;
+  presetPreviewPending = false;
+  presetPreviewActive = false;
+  presetPreviewStartedAt = 0;
+  restoreWefaxPresetPreviewAudio();
+}
+
 bool applyPreset(const DecoderFrequencyPreset& preset) {
   int bestBand = -1;
   uint16_t bestSpan = UINT16_MAX;
@@ -53,6 +149,9 @@ bool applyPreset(const DecoderFrequencyPreset& preset) {
     if (span < bestSpan) { bestSpan = span; bestBand = i; }
   }
   if (bestBand < 0) return false;
+  presetTargetBandIndex = bestBand;
+  presetTargetBandOriginal = bands[bestBand];
+  presetTargetBandSnapshotValid = true;
   bands[bestBand].currentFreq = static_cast<uint16_t>(preset.frequencyKHz);
   bands[bestBand].bandMode = preset.modulation;
   bands[bestBand].bandwidthIdx = preset.bandwidthChoice;
@@ -142,9 +241,10 @@ void drawPresetMenu() {
     rows[row] = labels[row];
   }
   spr.fillSprite(0x0000);
+  const char* previewStatus = presetPreviewPending ? "TUNING..." : presetPreviewActive ? "TUNED" : "READY";
   DecoderMenuUi::draw("WEFAX FREQUENCIES", rows, nullptr, visible,
                       static_cast<uint8_t>(presetSelection - first),
-                      "TURN: FREQUENCY", "CLICK: TUNE");
+                      "TURN: FREQUENCY", "CLICK: APPLY", previewStatus);
   char counter[24];
   snprintf(counter, sizeof(counter), "%u / %u",
            static_cast<unsigned>(presetSelection + 1), static_cast<unsigned>(count));
@@ -162,14 +262,27 @@ bool wefaxUiOpen() {
   }
   restoreNetworkMode = wifiModeIdx;
   netStop();
+  wefaxAudioMuteBefore = digitalRead(AUDIO_MUTE) == HIGH;
+  wefaxAmpBefore = PIN_AMP_EN < 0 || digitalRead(PIN_AMP_EN) == HIGH;
   if (getWiFiStatus() != 0 || !service.enter()) {
     service.exit();
     netInit(restoreNetworkMode);
     statusShow("WEFAX decoder start failed", "Check audio input and Wi-Fi");
     return false;
   }
+  wefaxAudioStateSaved = true;
+  if (PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
+  digitalWrite(AUDIO_MUTE, LOW);
+  presetPreviewSpeakerWasEnabled = true;
+  presetPreviewAmpWasEnabled = true;
   currentFrequency = rx.getFrequency();
   bands[bandIdx].currentFreq = currentFrequency;
+  presetOriginalValid = false;
+  presetTargetBandIndex = -1;
+  presetTargetBandSnapshotValid = false;
+  presetPreviewPending = presetPreviewActive = false;
+  presetPreviewSpeakerForced = presetPreviewSelectionMuted = false;
+  presetPreviewAmpForced = false;
   pageActive = true;
   menuOpen = false;
   menuEditing = false;
@@ -183,8 +296,14 @@ bool wefaxUiOpen() {
 
 void wefaxUiExit() {
   if (!pageActive) return;
+  restoreWefaxPresetPreview();
   pageActive = false;
   service.exit();
+  if (wefaxAudioStateSaved) {
+    digitalWrite(AUDIO_MUTE, wefaxAudioMuteBefore ? HIGH : LOW);
+    if (PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, wefaxAmpBefore ? HIGH : LOW);
+    wefaxAudioStateSaved = false;
+  }
   currentFrequency = rx.getFrequency();
   bands[bandIdx].currentFreq = currentFrequency;
   menuOpen = menuEditing = presetMenuOpen = false;
@@ -196,11 +315,16 @@ void wefaxUiRotate(int16_t delta) {
   if (!pageActive || !delta) return;
   if (menuOpen) {
     if (presetMenuOpen) {
+      if (presetPreviewActive) {
+        digitalWrite(AUDIO_MUTE, HIGH);
+        presetPreviewSelectionMuted = true;
+      }
       const int count = presetCount();
       int next = static_cast<int>(presetSelection) + (delta > 0 ? 1 : -1);
       if (next < 0) next = count - 1;
       if (next >= count) next = 0;
       presetSelection = static_cast<uint8_t>(next);
+      scheduleWefaxPresetPreview(millis());
       return;
     }
     if (menuEditing && menuIndex == 4) {
@@ -228,17 +352,32 @@ void wefaxUiClick() {
   if (!menuOpen) { menuOpen = true; menuIndex = 0; return; }
   if (presetMenuOpen) {
     const auto* preset = presetAt(presetSelection);
-    if (preset && applyPreset(*preset)) {
+    bool applied = presetPreviewActive && !presetPreviewPending;
+    if (!applied && preset) {
+      restoreWefaxPresetTargetBand();
+      presetPreviewActive = true;
+      applied = applyPreset(*preset);
+      if (applied) enableWefaxPresetPreviewAudio();
+    }
+    if (applied) {
+      commitWefaxPresetPreview();
       service.clear();
       viewOffset = 0;
       presetMenuOpen = false;
       menuOpen = false;
-    } else statusShow("WEFAX preset failed", "No matching receiver band");
+    } else {
+      restoreWefaxPresetPreview();
+      statusShow("WEFAX preset failed", "No matching receiver band");
+    }
     return;
   }
   if (menuEditing) { menuEditing = false; return; }
   switch (menuIndex) {
-    case 0: presetMenuOpen = true; presetSelection = 0; break;
+    case 0:
+      presetMenuOpen = true;
+      presetSelection = 0;
+      scheduleWefaxPresetPreview(millis());
+      break;
     case 1: service.start(); menuOpen = false; break;
     case 2: service.stop(); menuOpen = false; break;
     case 3: service.clear(); viewOffset = 0; menuOpen = false; break;
@@ -248,7 +387,14 @@ void wefaxUiClick() {
 }
 
 bool wefaxUiTick(uint32_t now) {
-  if (!pageActive || static_cast<uint32_t>(now - lastRefresh) < 150) return false;
+  if (!pageActive) return false;
+  bool changed = false;
+  if (presetMenuOpen && presetPreviewPending &&
+      static_cast<uint32_t>(now - presetPreviewStartedAt) >= kWefaxPresetPreviewDelayMs) {
+    startWefaxPresetPreview();
+    changed = true;
+  }
+  if (static_cast<uint32_t>(now - lastRefresh) < 150) return changed;
   lastRefresh = now;
   return true;
 }

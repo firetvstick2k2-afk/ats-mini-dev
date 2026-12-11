@@ -162,11 +162,36 @@ static uint8_t decoderPresetIndex = 0;
 static bool decoderPresetView = false;
 static bool decoderPreviewSpeakerWasEnabled = true;
 static bool decoderPreviewSpeakerForced = false;
+static bool decoderPreviewAmpWasEnabled = true;
+static bool decoderPreviewAmpForced = false;
+static void enableDecoderFrequencyPreviewAudio()
+{
+  if(!decoderPreviewSpeakerForced) {
+    decoderPreviewSpeakerWasEnabled = digitalRead(AUDIO_MUTE) == LOW;
+    decoderPreviewSpeakerForced = true;
+  }
+  if(PIN_AMP_EN >= 0 && !decoderPreviewAmpForced) {
+    decoderPreviewAmpWasEnabled = digitalRead(PIN_AMP_EN) == HIGH;
+    decoderPreviewAmpForced = true;
+  }
+  if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
+  digitalWrite(AUDIO_MUTE, LOW);
+}
+static void muteDecoderFrequencyPreviewAudio()
+{
+  if(decoderPreviewSpeakerForced) digitalWrite(AUDIO_MUTE, HIGH);
+}
 static void restoreDecoderFrequencyPreviewAudio()
 {
-  if(!decoderPreviewSpeakerForced) return;
-  digitalWrite(AUDIO_MUTE, decoderPreviewSpeakerWasEnabled ? LOW : HIGH);
-  decoderPreviewSpeakerForced = false;
+  if(decoderPreviewSpeakerForced) {
+    digitalWrite(AUDIO_MUTE, decoderPreviewSpeakerWasEnabled ? LOW : HIGH);
+    decoderPreviewSpeakerForced = false;
+  }
+  if(decoderPreviewAmpForced) {
+    if(PIN_AMP_EN >= 0)
+      digitalWrite(PIN_AMP_EN, decoderPreviewAmpWasEnabled ? HIGH : LOW);
+    decoderPreviewAmpForced = false;
+  }
 }
 static uint32_t decoderSelectionChangedAt = 0;
 static int16_t decoderLastTunedPreset = -1;
@@ -2306,11 +2331,8 @@ bool decoderFrequencyRotate(int16_t enc)
   if(!enc) return false;
   if(decoderPresetView)
   {
-    if(decoderLastTunedPreset >= 0 && !decoderPreviewSpeakerForced) {
-      decoderPreviewSpeakerWasEnabled = digitalRead(AUDIO_MUTE) == LOW;
-      digitalWrite(AUDIO_MUTE, HIGH);
-      decoderPreviewSpeakerForced = true;
-    }
+    if(decoderPreviewSpeakerForced)
+      muteDecoderFrequencyPreviewAudio();
     const auto &category = kDecoderFrequencyCategories[decoderCategoryIndex];
     decoderPresetIndex = wrap_range(decoderPresetIndex, enc, 0, category.presetCount - 1);
     decoderLastTunedPreset = -1;
@@ -2386,9 +2408,13 @@ bool decoderFrequencyTick(uint32_t now)
      static_cast<uint32_t>(now - decoderSelectionChangedAt) < 2000) return false;
   const uint8_t presetIndex = kDecoderFrequencyCategories[decoderCategoryIndex].firstPreset + decoderPresetIndex;
   const bool tuned = tuneDecoderFrequencyPreset(presetIndex);
-  if(tuned) decoderLastTunedPreset = decoderPresetIndex;
-  restoreDecoderFrequencyPreviewAudio();
-  if(!tuned) statusShow("Preset cannot be tuned", "No matching receiver band");
+  if(tuned) {
+    decoderLastTunedPreset = decoderPresetIndex;
+    enableDecoderFrequencyPreviewAudio();
+  } else {
+    if(decoderPreviewSpeakerForced) enableDecoderFrequencyPreviewAudio();
+    statusShow("Preset cannot be tuned", "No matching receiver band");
+  }
   return tuned;
 }
 

@@ -1174,3 +1174,72 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Firmware-Build und Hardware-/Container-Test stehen nach Commit aus; kein grüner Build wird vor tatsächlichem CI-/Gerätenachweis behauptet.
 - Testfolge ohne Empfang: Original öffnen/schließen, mehrfach wiederholen; Amberwave öffnen/schließen, mehrfach wiederholen; zwischen beiden wechseln; Logs auf WORKER START/STOPPED und zurückkehrende Heap-Werte prüfen.
 - Danach mit echtem Signal die FT8-Decodierung separat testen.
+
+
+## 2026-12-11 – FT8 Original: Lautsprecher-Mute / Empfangspfad-Diagnose und Web-Logging
+
+### Ausgangsproblem und Nutzerbeobachtung
+- Im **Original-FT8/FT4-Decoder** wurde beobachtet: Bei Speaker ON sind SNR-Werte normal und schwankend (ungefähr 40–70, zeitweise über 100), deutliche weiße Signalspuren im Waterfall sichtbar und FT8-Nachrichten werden decodiert.
+- Bei Speaker OFF fällt SNR auf ungefähr 0/1; neue Decodes bleiben aus und die stärkeren weißen Signalspuren verschwinden. Der blaue Waterfall-Hintergrund läuft weiter. Nach erneutem Speaker ON kehren Signalspuren und Decodierung zurück.
+- Der Nutzer bestätigte, dass dies bereits vor den jüngsten Änderungen an AudioCaptureService und Decoder-Worker-Lifecycle auftrat. Die am 21.11.2026 eingeführte Voreinstellung „FT8/FT4 startet stumm“ war zunächst funktionsfähig und ist nicht ohne Beleg als Ursache zu behandeln.
+- Das Verhalten ist bislang **nicht erklärt**. Insbesondere ist noch offen, ob GPIO3/AUDIO_MUTE auf dem konkreten Gerät entgegen der beabsichtigten Trennung den ADC-/Decoder-Audiopfad beeinflusst oder ob ein anderer Teil des Pfads ausfällt.
+
+### Historischer Audio-/Mute-Aufbau (wichtig für die Diagnose)
+- Die frühere Korrektur vom 21.11.2026 trennte Lautsprecher-Mute und Decoder-Abgriff: AMP_EN bleibt für den GPIO11-Decoder-Tap eingeschaltet; die aktive HIGH-Mute-Leitung AUDIO_MUTE (GPIO3) soll nur den L/R-Lautsprecherausgang stummschalten.
+- Commit der damaligen Trennung: `3d00b9b7a6019ab0556763d97b95467d14e4b819`.
+- Commit für „Original FT8/FT4 startet standardmäßig stumm“: `503e90864a44dd3241403f4b98357e33e578d95d`. Der Nutzer bestätigte, dass diese Konfiguration nach der Änderung zunächst funktionierte.
+- Separater Lautstärke-Boost-Commit: `4e6d9c8caf325e336cf32ef56e36b484dc442c48`; dieser temporäre Receiver-Volume-Boost ist bislang nicht als Ursache belegt.
+- Der frühere FT8-Stack-Canary-/Worker-Stack-Fehler aus November ist eine separate historische Fehlerklasse. Nicht ohne Beleg mit dem aktuellen Speaker-OFF-/Signalverlustproblem gleichsetzen.
+
+### Diagnoseinstrumentierung – Audio-Eingang
+- Datei: `ats-mini/src/ftx/FtxDecoderService.cpp`.
+- Commit: `60c27c1f1be61fb2594041e5637cd37b18184dad`.
+- Blob SHA: `ed1ab162eee3b5f9add395433918ea8caf068851`.
+- `onAudioSamples()` protokolliert ungefähr einmal pro Sekunde die ADC-Samplewerte vor dem Queueing. Format:
+  `[FTX][AUDIO][1S] mean=... rms=... min=... max=... samples=... blocks=... queue=... dropped=... drop_delta=...`
+- Damit werden Signalpegel, Sample-Spanne, Anzahl Samples/Blöcke, Queue-Füllstand und verworfene Blöcke erfasst, ohne die Samples für den Decoder zu verändern.
+- Zweck: feststellen, ob das Eingangssignal bereits am ADC-/Capture-Eingang bei Speaker OFF verschwindet oder ob es erst nach dem Capture im Decoderpfad verloren geht.
+
+### Diagnoseinstrumentierung – Speaker-Schalter
+- Datei: `ats-mini/src/ftx/FtxUi.cpp`.
+- Commit: `8f6f12efb9ddf6e0293e037af713145c5420fa40`.
+- Blob SHA: `02cacd51c5ed50993dc8eba58493d2597ceb64ef`.
+- Beide Speaker-Menü-Togglepfade protokollieren den Zustandswechsel und die Hardware-/Capture-Messwerte:
+  `[FTX][SPEAKER][TOGGLE] from=... to=... mute_gpio=... amp_gpio=... capture_running=... audio_level=... received=... dropped=... gaps=... chunks=... last_delta_us=...`
+- Es wurde durch diese Diagnoseänderung kein Speaker-Verhalten umgestellt; die Logs dienen nur der Beobachtung.
+
+### Web-Logging auf LittleFS deaktiviert
+- Nutzerpräzisierung: Gemeint war ausdrücklich das **Webseiten-/Web-Control-Diagnose-Logging**, nicht das FTX-/FT8-Nachrichtenlogging.
+- Datei: `ats-mini/Network.cpp`.
+- Commit: `406f2a23eea3079247fdb4c1452e015a625ecb04`.
+- Blob SHA: `b1c7f5038dc2377ac4a74fb8151186e95bda657b`.
+- `webDiagLog(const char *event)` ist jetzt ein No-op. Die bisherigen HTTP-/Web-Control-Aufrufstellen bleiben vorhanden, schreiben aber keine Ereignisse mehr in `/web-diagnostics.log` auf LittleFS.
+- Das separate Browser-`/log`-Verhalten bleibt browserlokal. FTX-/FT8-Nachrichtenlogs und Decoderdiagnostik wurden nicht abgeschaltet oder verändert.
+- Eine bereits vorhandene Datei `/web-diagnostics.log` auf LittleFS wird durch diesen Commit **nicht gelöscht**; lediglich neue Schreibvorgänge sind deaktiviert.
+
+### Original-Decoder startet jetzt mit Speaker ON
+- Nutzerwunsch: Der Original-Decoder soll beim Eintritt automatisch Speaker ON setzen, unabhängig vom zuvor gespeicherten/aktuellen Mute-Zustand; nach dem Verlassen soll der vorherige Hardwarezustand wiederhergestellt werden.
+- Datei: `ats-mini/src/ftx/FtxUi.cpp`.
+- Commit: `f84e9e5bd213f83ac8710e6be57c0c4deb1444dc`.
+- Blob SHA: `125c8a028f4923a76858146f689ad2897ebe75a8`.
+- Beim erfolgreichen Eintritt in den Original-FTX-Decoder werden AMP_EN eingeschaltet gehalten, `ftxSpeakerEnabled=true` gesetzt und AUDIO_MUTE (GPIO3, active HIGH) auf LOW gesetzt.
+- Vorheriger AMP_EN- und AUDIO_MUTE-Hardwarezustand wird vor der Umstellung gespeichert und beim Verlassen wiederhergestellt. Der Nutzer kann Speaker nach dem Start weiterhin manuell OFF schalten.
+- Diese Änderung betrifft die Original-FTX-UI; Amberwave wurde nicht umgestellt.
+
+### Aktueller Teststatus / nächste Schritte
+- Die drei Diagnose-/Verhaltensänderungen sind auf `development` committed und die betroffenen Dateien/Blob-SHAs sowie der Branch-Stand wurden nach den Commits erneut abgerufen und geprüft.
+- Der Nutzer hat angekündigt, jetzt selbst den Firmware-Build zu starten und anschließend FT8 mit Speaker ON/OFF/ON im Serial-Log zu testen. **Zum Zeitpunkt dieses Handoff-Eintrags liegt noch kein Build-Ergebnis und noch kein neues Geräte-/Empfangstestergebnis vor.** Keinen grünen Build oder behobenen Fehler behaupten.
+- Geplante Messfolge auf derselben Frequenz: Speaker ON ca. 20–30 s, Speaker OFF ca. 20–30 s, wieder Speaker ON ca. 20–30 s; vollständiges Serial-Log bereitstellen.
+- Auswertung:
+  - Bleiben `[FTX][AUDIO][1S]` RMS/min/max und Sample-/Blockzahlen bei OFF ähnlich, kommt das Signal am Capture-Eingang weiter an; dann Queue-/Decoder-/Slot-Timing und weitere Decoderdiagnostik prüfen.
+  - Brechen RMS/Min/Max oder die Sample-/Blockaktivität bei OFF ein, ist der Verlust bereits am Capture-/analogen Eingang sichtbar; dann GPIO3-/Hardwarekopplung bzw. Audio-Routing untersuchen.
+  - Steigen `dropped`, Queue-Füllstand oder Timing-Gaps, ist zusätzlich ein Queue-/Task-/Timingproblem zu prüfen.
+  - Bleiben Audiopegel und Capture-Zähler stabil, aber Decodes aus, Decoder-Slot-Verarbeitung und UTC-/Slot-Timing anhand der Logs untersuchen.
+- Vor neuen Codeänderungen zuerst die betroffenen aktuellen Dateien und Blob-SHAs direkt von `development` abrufen. Bis die Logs vorliegen, keine vorschnelle Änderung an ADC-Konfiguration, AudioCaptureService, DSP oder Decoder-Samplepfad vornehmen.
+- Der Nutzer startet Builds/Actions/Flash selbst, sofern nicht ausdrücklich anders beauftragt. Build-Minuten sparen; keinen Build eigenständig auslösen.
+
+### Aktuelle relevante Commits in Reihenfolge
+1. Audio-Eingangsdiagnostik: `60c27c1f1be61fb2594041e5637cd37b18184dad`.
+2. Speaker-Toggle-Diagnostik: `8f6f12efb9ddf6e0293e037af713145c5420fa40`.
+3. Web-Diagnose-Logging auf LittleFS deaktiviert: `406f2a23eea3079247fdb4c1452e015a625ecb04`.
+4. Original-FTX startet mit Speaker ON: `f84e9e5bd213f83ac8710e6be57c0c4deb1444dc`.

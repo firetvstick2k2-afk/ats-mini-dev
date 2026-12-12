@@ -1171,3 +1171,14 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Speichern wird in der Editoransicht hervorgehoben und auch im Datum-/Uhrzeit-Popup angezeigt. Die Popup-Indexierung ist gegen das zusätzliche Feld abgesichert.
 - Sprachdateien: `ats-mini/Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`.
 - Umsetzung ausschließlich auf `development`; `main` blieb unangetastet. Kein Firmware-Build, kein GitHub Actions Run, kein Flash und kein Hardwaretest gestartet. Nutzer startet Builds manuell.
+
+
+## SEEK / SCAN – Layout-Verhalten (12.12.2026)
+- Beim tatsächlichen SEEK-Aufruf wird `uiLayoutIdx` auf `UI_DEFAULT` (Layout 0 / Original) gesetzt.
+- Beim Start von SCAN wird ebenfalls vor dem ersten `drawScreen()` auf `UI_DEFAULT` umgeschaltet.
+- Nach SEEK oder SCAN bleibt das Radio im Default-Layout; es wird kein vorheriges Layout gespeichert oder automatisch wiederhergestellt.
+- Ein anderes Layout kann jederzeit manuell ausgewählt werden.
+- Die SCAN-Grafik bleibt auf dem Default-Layout; andere Layouts werden nicht überlagert.
+- Die Anpassung wurde in der gemeinsamen Firmware-Logik und in den DE/EN/IT-Menüvorlagen berücksichtigt.
+- SEEK-Funktionsprüfung nach Max-Arnold-Vorbild (AM/FM-Suchlauf, SSB-Schrittverhalten, Schedule-Seek und Abbruch/Frequenzabgleich) sowie SCAN-Hardwareprüfung stehen weiterhin aus.
+- Keine Builds, GitHub Actions oder Hardwaretests gestartet.

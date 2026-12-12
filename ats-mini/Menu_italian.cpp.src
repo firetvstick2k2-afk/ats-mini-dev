@@ -397,7 +397,7 @@ int getTotalUTCOffsets() { return(ITEM_COUNT(utcOffsets)); }
 enum DateTimeField
 {
   DATETIME_YEAR, DATETIME_MONTH, DATETIME_DAY,
-  DATETIME_HOUR, DATETIME_MINUTE, DATETIME_SECOND,
+  DATETIME_HOUR, DATETIME_MINUTE, DATETIME_SAVE,
   DATETIME_FIELD_COUNT,
 };
 
@@ -605,7 +605,7 @@ static void doDateTime(int16_t enc)
     case DATETIME_DAY:    dateTimeDay    = wrap_range(dateTimeDay,    enc, 1, dateTimeDaysInMonth(dateTimeYear, dateTimeMonth)); break;
     case DATETIME_HOUR:   dateTimeHour   = wrap_range(dateTimeHour,   enc, 0, 23); break;
     case DATETIME_MINUTE: dateTimeMinute = wrap_range(dateTimeMinute, enc, 0, 59); break;
-    case DATETIME_SECOND: dateTimeSecond = wrap_range(dateTimeSecond, enc, 0, 59); break;
+    case DATETIME_SAVE: break;
   }
 
   if(dateTimeField <= DATETIME_MONTH)
@@ -619,6 +619,7 @@ static void clickDateTime(bool shortPress)
     dateTimeField = (dateTimeField + 1) % DATETIME_FIELD_COUNT;
     return;
   }
+  if(dateTimeField != DATETIME_SAVE) return;
   uint32_t epoch;
   if(clockUTCDateTimeToEpoch(dateTimeYear, dateTimeMonth, dateTimeDay,
                             dateTimeHour, dateTimeMinute, dateTimeSecond, &epoch))
@@ -1636,8 +1637,8 @@ static void drawDateTimeHighlight(const char *text, uint8_t start, uint8_t lengt
 
 static void drawDateTime(int x, int y, int sx)
 {
-  static const uint8_t starts[] = { 0, 5, 8, 0, 3, 6 };
-  static const uint8_t lengths[] = { 4, 2, 2, 2, 2, 2 };
+  static const uint8_t starts[] = { 0, 5, 8, 0, 3 };
+  static const uint8_t lengths[] = { 4, 2, 2, 2, 2 };
   char date[16]; char time[16];
   snprintf(date, sizeof(date), "%04u-%02u-%02u", (unsigned)dateTimeYear, (unsigned)dateTimeMonth, (unsigned)dateTimeDay);
   snprintf(time, sizeof(time), "%02u:%02u:%02u", (unsigned)dateTimeHour, (unsigned)dateTimeMinute, (unsigned)dateTimeSecond);
@@ -1648,8 +1649,15 @@ static void drawDateTime(int x, int y, int sx)
   spr.setTextColor(TH.menu_item);
   spr.drawString(date, center, 41 + y, FONT_SMALL);
   spr.drawString(time, center, 64 + y, FONT_SMALL);
-  spr.drawString("(UTC)", center, 91 + y, FONT_SMALL);
-  drawDateTimeHighlight(dateTimeField <= DATETIME_DAY ? date : time, starts[dateTimeField], lengths[dateTimeField], center, (dateTimeField <= DATETIME_DAY ? 41 : 64) + y);
+  if(dateTimeField == DATETIME_SAVE) {
+    spr.setTextColor(TH.menu_hl_text, TH.menu_hl_bg);
+    spr.drawString("SALVA", center, 91 + y, FONT_SMALL);
+  } else {
+    spr.drawString("(UTC)", center, 91 + y, FONT_SMALL);
+    drawDateTimeHighlight(dateTimeField <= DATETIME_DAY ? date : time,
+      starts[dateTimeField], lengths[dateTimeField], center,
+      (dateTimeField <= DATETIME_DAY ? 41 : 64) + y);
+  }
 }
 
 static void drawMemory(int x, int y, int sx)
@@ -2272,17 +2280,20 @@ void drawSettingsPopup(uint16_t cmd)
   drawXXLTextCentered(label,160,60,0xBDF7,FONT_SMALL);
   if(cmd == CMD_DATETIME)
   {
-    static const uint8_t starts[] = { 0, 5, 8, 0, 3, 6 };
-    static const uint8_t lengths[] = { 4, 2, 2, 2, 2, 2 };
+    static const uint8_t starts[] = { 0, 5, 8, 0, 3 };
+    static const uint8_t lengths[] = { 4, 2, 2, 2, 2 };
     char date[16], time[16];
     snprintf(date,sizeof(date),"%04u-%02u-%02u",
       (unsigned)dateTimeYear,(unsigned)dateTimeMonth,(unsigned)dateTimeDay);
     snprintf(time,sizeof(time),"%02u:%02u:%02u",
       (unsigned)dateTimeHour,(unsigned)dateTimeMinute,(unsigned)dateTimeSecond);
-    drawDateTimePopupLine(date,starts[dateTimeField],lengths[dateTimeField],
+    drawDateTimePopupLine(date,starts[dateTimeField <= DATETIME_DAY ? dateTimeField : DATETIME_YEAR],
+      lengths[dateTimeField <= DATETIME_DAY ? dateTimeField : DATETIME_YEAR],
       160,88,dateTimeField <= DATETIME_DAY,white,cyan);
-    drawDateTimePopupLine(time,starts[dateTimeField],lengths[dateTimeField],
-      160,112,dateTimeField >= DATETIME_HOUR,white,cyan);
+    drawDateTimePopupLine(time,starts[dateTimeField >= DATETIME_HOUR && dateTimeField <= DATETIME_MINUTE ? dateTimeField : 3],
+      lengths[dateTimeField >= DATETIME_HOUR && dateTimeField <= DATETIME_MINUTE ? dateTimeField : 3],
+      160,112,dateTimeField >= DATETIME_HOUR && dateTimeField <= DATETIME_MINUTE,white,cyan);
+    drawXXLTextCentered("SALVA",160,130,dateTimeField == DATETIME_SAVE ? cyan : 0x7BEF,FONT_SMALL);
   }
   else
   {

@@ -2338,3 +2338,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - The shared firmware logic and DE/EN/IT menu templates were updated consistently.
 - SEEK behavior against Max Arnold's reference (AM/FM hardware seek, SSB step behavior, schedule seek, abort/frequency reconciliation) and SCAN hardware verification remain outstanding.
 - No builds, GitHub Actions, or hardware tests were started.
+
+
+### SEEK – AM/FM hardware station seek (2026-12-12)
+- `doSeek()` now routes normal AM/FM SEEK to a dedicated `seekStation(bool up)` routine; SSB remains incremental BFO tuning.
+- A stale `seekStop` request is cleared before the sweep, and newly pending user input is checked before starting the hardware seek.
+- Progress display and frequency values intentionally remain in this target firmware's receiver-native units (AM/SSB kHz, FM 10-kHz units); upstream's Hz conversion is not copied blindly.
+- After the sweep, the final hardware frequency is read via `rx.getCurrentFrequency()` and reconciled through `updateFrequency()` to synchronize software and band state.
+- SSB BFO stepping and schedule seek remain separate paths.
+- Code was saved to `development` and fetched again for verification. No builds, Actions, or hardware tests.

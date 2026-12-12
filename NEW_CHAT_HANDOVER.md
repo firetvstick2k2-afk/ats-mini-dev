@@ -1182,3 +1182,12 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Die Anpassung wurde in der gemeinsamen Firmware-Logik und in den DE/EN/IT-Menüvorlagen berücksichtigt.
 - SEEK-Funktionsprüfung nach Max-Arnold-Vorbild (AM/FM-Suchlauf, SSB-Schrittverhalten, Schedule-Seek und Abbruch/Frequenzabgleich) sowie SCAN-Hardwareprüfung stehen weiterhin aus.
 - Keine Builds, GitHub Actions oder Hardwaretests gestartet.
+
+
+### SEEK – AM/FM-Hardware-Suchlauf (12.12.2026)
+- `doSeek()` leitet den normalen SEEK-Modus für AM/FM jetzt an eine eigene `seekStation(bool up)`-Routine weiter; SSB bleibt beim schrittweisen BFO-Tuning.
+- Vor dem Suchlauf wird ein alter `seekStop`-Wunsch zurückgesetzt. Ein neu anstehender Abbruch wird geprüft, bevor der Hardware-Suchlauf startet.
+- Während des Suchlaufs bleiben Anzeige-Callback und Frequenzwerte in den lokalen Receiver-Einheiten des Ziel-Firmwarestands (AM/SSB kHz, FM 10-kHz-Einheiten); die upstream-Hz-Konvertierung wird bewusst nicht ungeprüft übernommen.
+- Nach dem Suchlauf wird die finale Hardwarefrequenz über `rx.getCurrentFrequency()` gelesen und mit `updateFrequency()` wieder mit Softwarezustand/Band synchronisiert.
+- SSB bleibt auf BFO-Schrittverstellung; Schedule-Seek bleibt separat.
+- Code wurde auf `development` gespeichert und anschließend erneut abgerufen. Keine Builds, Actions oder Hardwaretests.

@@ -2347,3 +2347,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - After the sweep, the final hardware frequency is read via `rx.getCurrentFrequency()` and reconciled through `updateFrequency()` to synchronize software and band state.
 - SSB BFO stepping and schedule seek remain separate paths.
 - Code was saved to `development` and fetched again for verification. No builds, Actions, or hardware tests.
+
+
+### SCAN – neutralize SSB BFO during measurement sweep (2026-12-12)
+- Comparison with Max Arnold's reference exposed a missing SSB-specific step: the local SCAN previously retained the active BFO/band-calibration offset while measuring sweep points.
+- Fixed in `ats-mini/Scan.cpp`: for SSB, the hardware BFO is temporarily set to 0 before the sweep so measurements correspond to the actual dial frequency.
+- After the sweep, the saved VFO frequency is retuned and the original BFO, including USB/LSB band calibration, is restored through `updateBFO(savedBFO, true)`. The software value `currentBFO` remains unchanged during the sweep.
+- AM/FM behavior, scan step size, measurement collection, web-spectrum interface, and layout remain unchanged.
+- Static flow review confirms the SSB offset is neutralized before the sweep and restored after frequency restoration, before unmuting. No firmware build, Actions run, flash, or hardware test was started.

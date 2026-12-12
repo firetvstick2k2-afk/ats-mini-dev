@@ -2363,3 +2363,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - An abort exits the sweep through the common cleanup path. The saved frequency and, for SSB, the original BFO plus band calibration are restored before unmuting.
 - Fully measured points remain available as a partial result. An abort before the first measurement leaves the valid point count at 0.
 - Static flow review and a fresh source fetch completed. No build, Actions run, flash, or hardware test.
+
+
+### SCAN graph – frequency scaling reviewed (2026-12-12)
+- Compared `drawScanGraphs()` in `ats-mini/Draw.cpp` with Max Arnold's upstream implementation.
+- The local renderer uses receiver-native units rather than Hz: kHz for AM/SSB and 10-kHz units for FM. Its division by 10, 10-unit tick spacing, and sample lookups are mathematically equivalent to upstream's 10-kHz ticks for AM/SSB and 100-kHz ticks for FM.
+- The center-marker offset accounts for the frequency remainder and places the current frequency at the center. The 41 graph columns cover 20 ticks on either side; the wider scan sweep supplies the data points.
+- Band edges are respected while drawing. RSSI/SNR getters read completed SCAN data only and return 0 when data is unavailable.
+- Result: no change to `Draw.cpp` is required; the current scaling is consistent with the local step-10 scan. The graph remains restricted to the Default layout while `CMD_SCAN` is active.
+- Static review, upstream comparison, and fresh source fetch completed. No build, Actions run, flash, or hardware test.

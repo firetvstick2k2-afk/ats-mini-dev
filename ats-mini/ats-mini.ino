@@ -547,31 +547,57 @@ bool consumeAbortPending()
 
 void showFrequencySeek(uint16_t freq)
 {
+  // The target firmware keeps currentFrequency in receiver units
+  // (kHz for AM/SSB, 10 kHz units for FM), unlike upstream's Hz model.
   currentFrequency = freq;
   drawScreen();
+}
+
+// Hardware station seek for AM/FM. Keep the receiver's native frequency
+// units here; updateFrequency() performs the final hardware/software sync.
+static bool seekStation(bool up)
+{
+  if(currentMode != FM && currentMode != AM) return false;
+
+  muteOn(MUTE_TEMP, true);
+  clearStationInfo();
+  rssi = snr = 0;
+
+  // Clear a stale stop request, but do not discard a new pending user input.
+  seekStop = false;
+  if(!consumeAbortPending())
+  {
+    const uint16_t savedFrequency = currentFrequency;
+    rx.seekStationProgress(showFrequencySeek, consumeAbortPending, up ? 1 : 0);
+
+    // Reconcile the final hardware frequency even when the progress callback
+    // was interrupted before it could report the receiver's final position.
+    const uint16_t targetFrequency = rx.getCurrentFrequency();
+    currentFrequency = savedFrequency;
+    updateFrequency(targetFrequency, true);
+  }
+
+  clearStationInfo();
+  identifyFrequency(currentFrequency + currentBFO / 1000);
+  muteOn(MUTE_TEMP, false);
+  return true;
 }
 
 bool doSeek(int16_t enc, int16_t enca)
 {
   // SEEK uses the stock radio layout; remain there after the operation.
   uiLayoutIdx = UI_DEFAULT;
+
+  const bool scheduleSeek = seekMode() == SEEK_SCHEDULE;
+  if(!scheduleSeek && !isSSB())
+    return seekStation(enc > 0);
+
   muteOn(MUTE_TEMP, true);
-  if(seekMode() == SEEK_DEFAULT)
+  if(!scheduleSeek)
   {
-    if(isSSB())
-    {
-      updateBFO(currentBFO + enca * getCurrentStep()->step, true);
-    }
-    else
-    {
-      clearStationInfo();
-      rssi = snr = 0;
-      consumeAbortPending();
-      rx.seekStationProgress(showFrequencySeek, consumeAbortPending, enc>0? 1 : 0);
-      updateFrequency(rx.getFrequency(), true);
-    }
+    updateBFO(currentBFO + enca * getCurrentStep()->step, true);
   }
-  else if(seekMode() == SEEK_SCHEDULE && enc)
+  else if(enc)
   {
     uint8_t hour, minute;
     clockGetHM(&hour, &minute);
@@ -587,7 +613,7 @@ bool doSeek(int16_t enc, int16_t enca)
   clearStationInfo();
   identifyFrequency(currentFrequency + currentBFO / 1000);
   muteOn(MUTE_TEMP, false);
-  return(true);
+  return true;
 }
 
 bool doTune(int16_t enc)

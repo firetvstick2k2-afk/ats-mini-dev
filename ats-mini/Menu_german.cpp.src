@@ -662,6 +662,8 @@ static void clickScan(bool shortPress)
 {
   if(shortPress)
   {
+    // SCAN graph is supported by the Default layout; stay there afterward.
+    uiLayoutIdx = UI_DEFAULT;
     clearStationInfo();
     rssi = snr = 0;
     drawScreen();

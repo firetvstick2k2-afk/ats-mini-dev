@@ -1191,3 +1191,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Nach dem Suchlauf wird die finale Hardwarefrequenz über `rx.getCurrentFrequency()` gelesen und mit `updateFrequency()` wieder mit Softwarezustand/Band synchronisiert.
 - SSB bleibt auf BFO-Schrittverstellung; Schedule-Seek bleibt separat.
 - Code wurde auf `development` gespeichert und anschließend erneut abgerufen. Keine Builds, Actions oder Hardwaretests.
+
+
+### SCAN – SSB-BFO während Messlauf neutralisieren (12.12.2026)
+- Vergleich mit Max Arnolds Referenz ergab eine fehlende SSB-Sonderbehandlung: Der bisherige lokale SCAN ließ den aktiven BFO-/Kalibrieroffset während der Messpunkte bestehen.
+- Korrektur in `ats-mini/Scan.cpp`: Bei SSB wird vor dem Sweep der Hardware-BFO vorübergehend auf 0 gesetzt, damit die Messpunkte die tatsächliche Dial-Frequenz abbilden.
+- Nach dem Sweep wird die gespeicherte VFO-Frequenz wieder abgestimmt und der ursprüngliche BFO inklusive USB-/LSB-Bandkalibrierung über `updateBFO(savedBFO, true)` wiederhergestellt. Softwarewert `currentBFO` bleibt während des Sweeps unverändert.
+- AM/FM-Verhalten, Scan-Schrittweite, Messwerterfassung, Web-Spektrum-Schnittstelle und Layout bleiben unverändert.
+- Statische Ablaufprüfung: SSB-Offset wird vor dem Sweep neutralisiert und nach Frequenzrückstellung vor dem Entstummen wiederhergestellt. Kein Firmware-Build, kein Actions-Run, kein Flash und kein Hardwaretest gestartet.

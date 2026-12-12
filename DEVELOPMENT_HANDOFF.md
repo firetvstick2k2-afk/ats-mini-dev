@@ -2372,3 +2372,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Band edges are respected while drawing. RSSI/SNR getters read completed SCAN data only and return 0 when data is unavailable.
 - Result: no change to `Draw.cpp` is required; the current scaling is consistent with the local step-10 scan. The graph remains restricted to the Default layout while `CMD_SCAN` is active.
 - Static review, upstream comparison, and fresh source fetch completed. No build, Actions run, flash, or hardware test.
+
+### SEEK / SCAN screen-flow correction (2026-12-13)
+
+- SEEK: the active search now leaves `CMD_SEEK` before drawing the Default radio layout. Previously `drawScreen()` treated the command as a full-screen popup and returned before the layout renderer.
+- SCAN: `clickScan()` leaves the menu state before showing progress, draws the clean Default radio screen, and performs a full redraw after the synchronous scan completes.
+- SCAN renderer: `CMD_SCAN` is excluded from the generic radio-menu popup branch in `Draw.cpp`. This makes the `Layout-Default.cpp` spectrum graph branch reachable; previously the early popup return prevented it from drawing.
+- Changed files: `ats-mini/ats-mini.ino`, German/English/Italian menu source templates, and `Draw.cpp`.
+- No build, GitHub Actions run, flash, or hardware test was performed. Manual user build remains pending.

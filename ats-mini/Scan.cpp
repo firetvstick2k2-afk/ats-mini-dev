@@ -95,6 +95,14 @@ static bool scanTickTime()
   // Scan must be on
   if((scanStatus!=SCAN_RUN) || (scanCount>=SCAN_POINTS)) return(false);
 
+  // Check abort requests on every polling pass, including while the receiver
+  // is still tuning. This keeps encoder/button/BLE/serial abort latency short.
+  if(consumeAbortPending())
+  {
+    scanStatus = SCAN_DONE;
+    return(false);
+  }
+
   // Wait for the right time
   if(millis() - scanTime < SCAN_POLL_TIME) return(true);
 

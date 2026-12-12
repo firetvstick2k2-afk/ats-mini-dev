@@ -662,13 +662,23 @@ static void clickScan(bool shortPress)
 {
   if(shortPress)
   {
-    // SCAN graph is supported by the Default layout; stay there afterward.
+    // Leave the SCAN menu before drawing the radio screen. Keeping CMD_SCAN
+    // active here would retain the menu command while the old popup is painted.
+    currentCmd = CMD_NONE;
     uiLayoutIdx = UI_DEFAULT;
     clearStationInfo();
     rssi = snr = 0;
+
+    // Show a clean Default radio screen, then the temporary progress message.
     drawScreen();
     drawMessage("Scanning...");
+
     scanRun(currentFrequency, 10);
+
+    // CMD_SCAN enables the spectrum graph in Layout-Default. Redraw the full
+    // sprite so the temporary "Scanning..." overlay cannot remain on screen.
+    currentCmd = CMD_SCAN;
+    drawScreen();
   }
   else currentCmd = CMD_NONE;
 }

@@ -2327,3 +2327,14 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Speichern wird in der Editoransicht hervorgehoben und auch im Datum-/Uhrzeit-Popup angezeigt. Die Popup-Indexierung ist gegen das zusätzliche Feld abgesichert.
 - Sprachdateien: `ats-mini/Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`.
 - Umsetzung ausschließlich auf `development`; `main` blieb unangetastet. Kein Firmware-Build, kein GitHub Actions Run, kein Flash und kein Hardwaretest gestartet. Nutzer startet Builds manuell.
+
+
+## SEEK / SCAN – Layout behavior (2026-12-12)
+- On the actual SEEK operation, `uiLayoutIdx` is set to `UI_DEFAULT` (layout 0 / Original).
+- At SCAN start, the layout is also switched to `UI_DEFAULT` before the first `drawScreen()` call.
+- After SEEK or SCAN, the radio remains on Default; the previous layout is neither saved nor automatically restored.
+- The user can select another layout manually at any time.
+- The SCAN graph remains on the Default layout; other layouts are not overlaid.
+- The shared firmware logic and DE/EN/IT menu templates were updated consistently.
+- SEEK behavior against Max Arnold's reference (AM/FM hardware seek, SSB step behavior, schedule seek, abort/frequency reconciliation) and SCAN hardware verification remain outstanding.
+- No builds, GitHub Actions, or hardware tests were started.

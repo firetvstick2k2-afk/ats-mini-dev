@@ -906,7 +906,7 @@ void drawScreen()
   }
 
   // Radio controls share one full-screen value/slider popup.
-  if((currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH) || currentCmd == CMD_BFO)
+  if((currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH && currentCmd != CMD_SCAN) || currentCmd == CMD_BFO)
   {
     drawRadioMenuPopup(currentCmd);
     spr.pushSprite(0, 0);

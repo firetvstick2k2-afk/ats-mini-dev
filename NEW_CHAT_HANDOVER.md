@@ -1216,3 +1216,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Bandgrenzen werden beim Zeichnen berücksichtigt. RSSI/SNR werden nur aus abgeschlossenen SCAN-Daten gelesen; bei fehlenden Daten liefern die Getter 0.
 - Ergebnis: Keine Änderung an `Draw.cpp` erforderlich; die bestehende Skalierung ist für den lokalen Schritt 10 konsistent. Die Grafik wird weiterhin ausschließlich im Default-Layout bei `CMD_SCAN` gezeichnet.
 - Statische Prüfung, Vergleich mit upstream und frischer Abruf der relevanten Quelldateien. Kein Build, Actions-Run, Flash oder Hardwaretest.
+
+### SEEK / SCAN – Bildschirmablauf korrigiert (13.12.2026)
+
+- SEEK: `doSeek()` setzt beim tatsächlichen Encoder-Suchlauf `currentCmd = CMD_NONE`, bevor das Default-Layout gezeichnet wird. Grund: `drawScreen()` behandelte `CMD_SEEK` weiterhin als Vollbild-Popup und kehrte vor dem Layout-Renderer zurück.
+- SCAN: `clickScan()` verlässt vor der Fortschrittsanzeige den Menü-Zustand, zeigt das saubere Default-Radiolayout und zeichnet nach dem synchronen Scan erneut vollständig.
+- SCAN-Renderer: `Draw.cpp` nimmt `CMD_SCAN` ausdrücklich von der allgemeinen Radio-Menü-Popup-Behandlung aus. Damit kann `Layout-Default.cpp` den Graphen tatsächlich zeichnen; zuvor war dieser Pfad durch den frühen Popup-Return unerreichbar.
+- Betroffene Dateien: `ats-mini/ats-mini.ino`, `Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`, `Draw.cpp`.
+- Noch nicht gebaut und nicht auf Hardware getestet. Nutzer startet den Build manuell; Ergebnis steht aus.

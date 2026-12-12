@@ -1199,3 +1199,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Nach dem Sweep wird die gespeicherte VFO-Frequenz wieder abgestimmt und der ursprüngliche BFO inklusive USB-/LSB-Bandkalibrierung über `updateBFO(savedBFO, true)` wiederhergestellt. Softwarewert `currentBFO` bleibt während des Sweeps unverändert.
 - AM/FM-Verhalten, Scan-Schrittweite, Messwerterfassung, Web-Spektrum-Schnittstelle und Layout bleiben unverändert.
 - Statische Ablaufprüfung: SSB-Offset wird vor dem Sweep neutralisiert und nach Frequenzrückstellung vor dem Entstummen wiederhergestellt. Kein Firmware-Build, kein Actions-Run, kein Flash und kein Hardwaretest gestartet.
+
+
+### SCAN – Abbruch während des Abstimmens (12.12.2026)
+- Die Abbruchprüfung wurde in den SCAN-Polling-Zyklus verlegt und erfolgt nun bei jedem Durchlauf, auch solange der Empfänger noch auf die nächste Frequenz abstimmt.
+- Damit werden Encoderbewegung sowie bereits vorhandene Button-/BLE-/Serial-/TCP-Abbruchanforderungen nicht erst nach einer vollständigen RSSI/SNR-Messung erkannt.
+- Bei Abbruch endet der Messlauf kontrolliert; die gemeinsame Aufräumsequenz stellt anschließend die gespeicherte Frequenz und bei SSB den ursprünglichen BFO samt Bandkalibrierung wieder her, bevor entstummt wird.
+- Bereits vollständig gemessene Punkte bleiben als Teilergebnis verfügbar. Bei Abbruch vor dem ersten Messpunkt bleibt die Anzahl der gültigen Punkte 0.
+- Statische Ablaufprüfung und erneutes Abrufen der Quelldatei durchgeführt. Kein Build, Actions-Run, Flash oder Hardwaretest.

@@ -553,6 +553,8 @@ void showFrequencySeek(uint16_t freq)
 
 bool doSeek(int16_t enc, int16_t enca)
 {
+  // SEEK uses the stock radio layout; remain there after the operation.
+  uiLayoutIdx = UI_DEFAULT;
   muteOn(MUTE_TEMP, true);
   if(seekMode() == SEEK_DEFAULT)
   {

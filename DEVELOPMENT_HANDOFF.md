@@ -2318,3 +2318,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Sprachvarianten für Deutsch, Englisch und Italienisch ergänzt.
 - Geänderte Bestandsdateien: `ats-mini/Menu.h`, `Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`, `Network.cpp`, `PageConfig.h`, `Draw.cpp`, `ats-mini.ino`, `Makefile`; neue Dateien unter `ats-mini/src/weather/`.
 - **Verifikation:** GitHub-Dateien und Einbindungen nach dem Commit erneut abrufen und prüfen. Kein Actions-Run, Firmware-Build, Flash oder Hardwaretest durch diesen Arbeitsschritt gestartet. Nutzer startet den Build selbst; bis dahin nicht als compiler-verifiziert oder stabil einstufen. `main` bleibt unangetastet.
+
+
+## 2026-12-12 – Datum/Uhrzeit: separates Speichern-Feld
+- Nutzerwunsch umgesetzt: Im Datum-/Uhrzeit-Editor folgt auf Jahr, Monat, Tag, Stunde und Minute ein eigenes Feld „Speichern“ (EN: SAVE, IT: SALVA).
+- Langer Encoderdruck wechselt die Auswahl bis zum Speichern-Feld. Ein kurzer Druck auf Jahr/Monat/Tag/Stunde/Minute löst keinen vorzeitigen Abschluss mehr aus; kurzer Druck auf Speichern übernimmt Datum und Uhrzeit und beendet den Editor.
+- Sekunden bleiben in der Uhrzeitanzeige und werden beim Setzen der Uhrzeit mitgeführt, sind aber kein auswählbares/bearbeitbares Feld mehr.
+- Speichern wird in der Editoransicht hervorgehoben und auch im Datum-/Uhrzeit-Popup angezeigt. Die Popup-Indexierung ist gegen das zusätzliche Feld abgesichert.
+- Sprachdateien: `ats-mini/Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`.
+- Umsetzung ausschließlich auf `development`; `main` blieb unangetastet. Kein Firmware-Build, kein GitHub Actions Run, kein Flash und kein Hardwaretest gestartet. Nutzer startet Builds manuell.

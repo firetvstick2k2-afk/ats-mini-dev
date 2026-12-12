@@ -189,6 +189,14 @@ static void scanRunRangeInternal(uint16_t startFreq, uint16_t endFreq, uint16_t 
   // blocking SI4735 getFrequency() read before the sweep. This scan is
   // executed in the main loop and must not hang the whole radio here.
   uint16_t curFreq = currentFrequency;
+  const bool ssbScan = isSSB();
+  const int16_t savedBFO = currentBFO;
+
+  // A scan measures the dial frequency itself, not the SSB audio offset.
+  // Temporarily remove both the user BFO and band calibration offset;
+  // updateBFO() restores the complete configured SSB offset afterward.
+  if(ssbScan) rx.setSSBBfo(0);
+
   for(scanInitRange(startFreq, endFreq, step); scanTickTime(););
   {
     char diag[112];
@@ -198,6 +206,7 @@ static void scanRunRangeInternal(uint16_t startFreq, uint16_t endFreq, uint16_t 
     webDiagLog(diag);
   }
   rx.setFrequency(curFreq);
+  if(ssbScan) updateBFO(savedBFO, true);
   muteOn(MUTE_TEMP, false);
   rx.setMaxDelaySetFrequency(TUNE_DELAY_DEFAULT);
 }

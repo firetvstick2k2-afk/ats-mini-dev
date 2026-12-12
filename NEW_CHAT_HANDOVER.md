@@ -1207,3 +1207,12 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Bei Abbruch endet der Messlauf kontrolliert; die gemeinsame Aufräumsequenz stellt anschließend die gespeicherte Frequenz und bei SSB den ursprünglichen BFO samt Bandkalibrierung wieder her, bevor entstummt wird.
 - Bereits vollständig gemessene Punkte bleiben als Teilergebnis verfügbar. Bei Abbruch vor dem ersten Messpunkt bleibt die Anzahl der gültigen Punkte 0.
 - Statische Ablaufprüfung und erneutes Abrufen der Quelldatei durchgeführt. Kein Build, Actions-Run, Flash oder Hardwaretest.
+
+
+### SCAN-Grafik – Frequenzskalierung geprüft (12.12.2026)
+- `drawScanGraphs()` in `ats-mini/Draw.cpp` wurde mit Max Arnolds Original verglichen.
+- Die lokale Darstellung rechnet mit den receiver-nativen Einheiten statt Hz: AM/SSB in kHz und FM in 10-kHz-Einheiten. Die lokale Division durch 10, der 10-Einheiten-Tickabstand und die Abfrage der Messpunkte entsprechen rechnerisch dem upstream-Modell mit 10-kHz-Ticks für AM/SSB bzw. 100-kHz-Ticks für FM.
+- Der Mittelpunkt-/Marker-Offset berücksichtigt den Frequenzrest und positioniert die aktuelle Frequenz in der Mitte. Die 41 Grafikspalten decken den sichtbaren Bereich von 20 Ticks links bis 20 Ticks rechts ab; der breitere Messlauf liefert dafür Datenpunkte.
+- Bandgrenzen werden beim Zeichnen berücksichtigt. RSSI/SNR werden nur aus abgeschlossenen SCAN-Daten gelesen; bei fehlenden Daten liefern die Getter 0.
+- Ergebnis: Keine Änderung an `Draw.cpp` erforderlich; die bestehende Skalierung ist für den lokalen Schritt 10 konsistent. Die Grafik wird weiterhin ausschließlich im Default-Layout bei `CMD_SCAN` gezeichnet.
+- Statische Prüfung, Vergleich mit upstream und frischer Abruf der relevanten Quelldateien. Kein Build, Actions-Run, Flash oder Hardwaretest.

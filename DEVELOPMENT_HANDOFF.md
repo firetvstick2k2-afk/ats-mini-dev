@@ -2355,3 +2355,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - After the sweep, the saved VFO frequency is retuned and the original BFO, including USB/LSB band calibration, is restored through `updateBFO(savedBFO, true)`. The software value `currentBFO` remains unchanged during the sweep.
 - AM/FM behavior, scan step size, measurement collection, web-spectrum interface, and layout remain unchanged.
 - Static flow review confirms the SSB offset is neutralized before the sweep and restored after frequency restoration, before unmuting. No firmware build, Actions run, flash, or hardware test was started.
+
+
+### SCAN – responsive abort during receiver tuning (2026-12-12)
+- Abort requests are now checked on every SCAN polling pass, including while the receiver is still tuning to the next frequency.
+- Encoder movement and pending button/BLE/serial/TCP abort requests are therefore no longer deferred until after a complete RSSI/SNR measurement.
+- An abort exits the sweep through the common cleanup path. The saved frequency and, for SSB, the original BFO plus band calibration are restored before unmuting.
+- Fully measured points remain available as a partial result. An abort before the first measurement leaves the valid point count at 0.
+- Static flow review and a fresh source fetch completed. No build, Actions run, flash, or hardware test.

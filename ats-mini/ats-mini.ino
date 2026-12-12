@@ -585,7 +585,10 @@ static bool seekStation(bool up)
 
 bool doSeek(int16_t enc, int16_t enca)
 {
-  // SEEK uses the stock radio layout; remain there after the operation.
+  // Leave the SEEK value popup before drawing or running the actual search.
+  // Otherwise drawScreen() returns through its CMD_SEEK popup handler and
+  // never reaches the selected radio layout.
+  currentCmd = CMD_NONE;
   uiLayoutIdx = UI_DEFAULT;
 
   const bool scheduleSeek = seekMode() == SEEK_SCHEDULE;

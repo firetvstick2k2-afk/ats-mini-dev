@@ -2328,7 +2328,9 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx)
     case CMD_SETTINGS:   drawSettings(x, y, sx);   break;
     case CMD_MODE:       drawMode(x, y, sx);       break;
     case CMD_STEP:       drawStep(x, y, sx);       break;
-    // SEEK stays active for encoder routing, but its sidebar graphic would\n    // cover the radio layout with the obsolete "SEEK - STANDARD" panel.\n    case CMD_SEEK:       break;
+    // SEEK stays active for encoder routing, but its sidebar graphic would
+    // cover the radio layout with the obsolete "SEEK - STANDARD" panel.
+    case CMD_SEEK:       break;
     case CMD_SCAN:       drawScan(x, y, sx);       break;
     case CMD_BAND:       drawBand(x, y, sx);       break;
     case CMD_BANDWIDTH:  drawBandwidth(x, y, sx);  break;

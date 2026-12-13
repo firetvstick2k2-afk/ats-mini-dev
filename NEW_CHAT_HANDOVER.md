@@ -1219,8 +1219,16 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 
 ### SEEK / SCAN – Bildschirmablauf korrigiert (13.12.2026)
 
-- SEEK: `doSeek()` setzt beim tatsächlichen Encoder-Suchlauf `currentCmd = CMD_NONE`, bevor das Default-Layout gezeichnet wird. Grund: `drawScreen()` behandelte `CMD_SEEK` weiterhin als Vollbild-Popup und kehrte vor dem Layout-Renderer zurück.
+- SEEK (vorheriger Versuch): `doSeek()` setzte `currentCmd = CMD_NONE`, um das SEEK-Popup zu verlassen. Dadurch wurde jedoch auch der SEEK-Modus beendet; weitere ungedrückte Encoderbewegungen liefen anschließend über `doTune()` statt erneut über `doSeek()`. Diese Zeile wird im Korrekturschritt entfernt.
 - SCAN: `clickScan()` verlässt vor der Fortschrittsanzeige den Menü-Zustand, zeigt das saubere Default-Radiolayout und zeichnet nach dem synchronen Scan erneut vollständig.
 - SCAN-Renderer: `Draw.cpp` nimmt `CMD_SCAN` ausdrücklich von der allgemeinen Radio-Menü-Popup-Behandlung aus. Damit kann `Layout-Default.cpp` den Graphen tatsächlich zeichnen; zuvor war dieser Pfad durch den frühen Popup-Return unerreichbar.
 - Betroffene Dateien: `ats-mini/ats-mini.ino`, `Menu_german.cpp.src`, `Menu_english.cpp.src`, `Menu_italian.cpp.src`, `Draw.cpp`.
 - Noch nicht gebaut und nicht auf Hardware getestet. Nutzer startet den Build manuell; Ergebnis steht aus.
+
+
+### SEEK – Korrektur: SEEK-Modus aktiv halten (13.12.2026)
+- Ursache des gemeldeten Fehlers: Die lokale Zeile `currentCmd = CMD_NONE` in `doSeek()` beendete den SEEK-Befehl bereits bei der ersten Encoderbewegung. Der nächste Drehimpuls wurde dadurch als normales Tuning (`doTune()`) verarbeitet.
+- Korrektur auf `development`: Nur diese lokale Zeile samt Popup-Kommentar entfernt. `currentCmd` bleibt während SEEK aktiv; die Hauptschleife kann ungedrückte Encoderbewegungen weiterhin an `doSeek()` leiten. `uiLayoutIdx = UI_DEFAULT`, AM/FM-Hardware-Suchlauf, SSB-BFO-Schritte, Schedule-Seek und Abbruch-/Frequenzabgleich bleiben unverändert.
+- Wichtige Referenzklärung: Max Arnolds Original v2.42 beendet `CMD_SEEK` in `doSeek()` nicht. Das SEEK-Popup bleibt Teil des Stock-UI. Ein unsichtbarer Suchlauf bei gleichzeitig aktivem SEEK ist daher eine separate UI-Aufgabe und wird nicht durch globales Löschen von `currentCmd` gelöst.
+- SCAN-Dateien und SCAN-Logik wurden in diesem Korrekturschritt nicht geändert.
+- Kein Build, kein GitHub Actions-Run, kein Flash und kein Hardwaretest gestartet. Nutzer startet den Build manuell; Gerätetest steht aus.

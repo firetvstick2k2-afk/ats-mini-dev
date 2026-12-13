@@ -2405,3 +2405,12 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - SCAN: eigenes kompaktes Fortschrittsfenster im dunklen Design mit blauer Kontur ergänzt; `clickScan()` nutzt dieses Fenster anstelle des alten vergrößerten Text-Overlays. Scan-Engine, Messwerte, Frequenzschritte und Diagramm bleiben unverändert.
 - Geänderte Dateien: `ats-mini/Draw.cpp`, `ats-mini/Draw.h`, `ats-mini/Menu_german.cpp.src`.
 - Noch kein Build, kein Actions-Run und kein Hardwaretest nach dieser UI-Änderung. Nutzer startet den Build manuell; `main` bleibt unangetastet.
+
+
+## SEEK / SCAN – aktueller Quellcheck und Header-Korrektur (13.12.2026)
+- Prüfung des aktuellen Branches `development`: Die SEEK-Darstellung ist bereits aus dem generischen Radio-Popup-Zweig ausgeschlossen. `CMD_SEEK` bleibt aktiv; `doSeek()` und die Encoder-Routing-Logik wurden nicht verändert.
+- SCAN besitzt bereits die separate Funktion `drawScanningPopup()` (kompaktes dunkles Fenster mit blauer Kontur). `clickScan()` verwendet sie; der generische Popup-Zweig schließt `CMD_SCAN` aus. Scan-Engine, Messwerte, Frequenzschritte und Diagramm wurden nicht verändert.
+- Bei der Prüfung wurde in `ats-mini/Draw.h` eine versehentlich wörtlich gespeicherte Zeichenfolge `\\n` zwischen den Deklarationen von `drawMessage()` und `drawScanningPopup()` gefunden. Die Deklarationen wurden in zwei reguläre Quelltextzeilen getrennt.
+- Geprüfte aktuelle Blob-SHAs: `Draw.cpp` d951e66f030c9872aad2065b45b33708b2fe9019; `Draw.h` 9fb90ac4a7ad2974a957e9bb0de1fba42212fcf3; `Menu_german.cpp.src` 44d8aa293023d4ff054328b01dd66dde9564e680.
+- Header-Korrektur auf `development` committed: `60534254c6d93ad63398254e2c7f9bea2502aa4b`. Datei anschließend erneut von GitHub abgerufen und die getrennten Deklarationen bestätigt.
+- Keine Empfangs-, SEEK- oder SCAN-Engine-Änderung. Kein Build, kein GitHub-Actions-Run, kein Flash und kein Hardwaretest durch ChatGPT gestartet. Build und Gerätetest bleiben beim Nutzer. `main` blieb unangetastet.

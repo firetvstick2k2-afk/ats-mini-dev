@@ -585,10 +585,8 @@ static bool seekStation(bool up)
 
 bool doSeek(int16_t enc, int16_t enca)
 {
-  // Leave the SEEK value popup before drawing or running the actual search.
-  // Otherwise drawScreen() returns through its CMD_SEEK popup handler and
-  // never reaches the selected radio layout.
-  currentCmd = CMD_NONE;
+  // Keep CMD_SEEK active while seeking. The main encoder loop must continue
+  // routing unpressed encoder turns here instead of falling back to doTune().
   uiLayoutIdx = UI_DEFAULT;
 
   const bool scheduleSeek = seekMode() == SEEK_SCHEDULE;

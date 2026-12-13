@@ -2399,18 +2399,29 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Begriffsabgrenzung:** „Decoder-Waterfall“ (FT8/FT4-Decoderansicht) und der geplante Audio-FFT-Testprototyp sind zwei verschiedene Themen. Die Aussage, dass ein Decoder-Waterfall noch nicht implementiert ist, wird durch den Audio-FFT-Prototyp nicht aufgehoben.
 
 
-### SEEK – Anzeige korrigiert / SCAN-Fortschrittsfenster (2026-12-13)
-- Nutzer bestätigt am Gerät: Die Sendersuche funktioniert bereits; die vermeintliche Fehlfunktion entstand dadurch, dass das große Fenster „SUCHE – STANDARD“ den Radio-Bildschirm vollständig verdeckte. Keine Änderung an der eigentlichen SEEK-/Empfangslogik erforderlich.
-- `Draw.cpp`: `CMD_SEEK` wird aus dem generischen Radio-Menü-Popup ausgeschlossen. `CMD_SEEK` bleibt aktiv, sodass der bestehende Hardware-Suchlauf und die Encodersteuerung unverändert weiterlaufen, während das normale Radio-Layout sichtbar bleibt.
-- SCAN: eigenes kompaktes Fortschrittsfenster im dunklen Design mit blauer Kontur ergänzt; `clickScan()` nutzt dieses Fenster anstelle des alten vergrößerten Text-Overlays. Scan-Engine, Messwerte, Frequenzschritte und Diagramm bleiben unverändert.
-- Geänderte Dateien: `ats-mini/Draw.cpp`, `ats-mini/Draw.h`, `ats-mini/Menu_german.cpp.src`.
-- Noch kein Build, kein Actions-Run und kein Hardwaretest nach dieser UI-Änderung. Nutzer startet den Build manuell; `main` bleibt unangetastet.
+## SEEK / SCAN – tatsächliche UI-Korrektur (13.12.2026)
 
+**Korrektur der vorherigen Handoff-Einträge:** Die frühere Aussage, beide optischen Aufgaben seien bereits umgesetzt gewesen, war falsch. Der Ausschluss von `CMD_SEEK` in `drawScreen()` allein reichte nicht aus: Das aktive Radio-Layout ruft weiterhin `drawSideBar()` auf, und dort wurde noch `drawSeek()` mit dem großen „SUCHE – STANDARD“-Fenster gezeichnet. Die frühere kompakte SCAN-Funktion war vorhanden, entsprach optisch aber noch nicht der gewünschten Gestaltung.
 
-## SEEK / SCAN – aktueller Quellcheck und Header-Korrektur (13.12.2026)
-- Prüfung des aktuellen Branches `development`: Die SEEK-Darstellung ist bereits aus dem generischen Radio-Popup-Zweig ausgeschlossen. `CMD_SEEK` bleibt aktiv; `doSeek()` und die Encoder-Routing-Logik wurden nicht verändert.
-- SCAN besitzt bereits die separate Funktion `drawScanningPopup()` (kompaktes dunkles Fenster mit blauer Kontur). `clickScan()` verwendet sie; der generische Popup-Zweig schließt `CMD_SCAN` aus. Scan-Engine, Messwerte, Frequenzschritte und Diagramm wurden nicht verändert.
-- Bei der Prüfung wurde in `ats-mini/Draw.h` eine versehentlich wörtlich gespeicherte Zeichenfolge `\\n` zwischen den Deklarationen von `drawMessage()` und `drawScanningPopup()` gefunden. Die Deklarationen wurden in zwei reguläre Quelltextzeilen getrennt.
-- Geprüfte aktuelle Blob-SHAs: `Draw.cpp` d951e66f030c9872aad2065b45b33708b2fe9019; `Draw.h` 9fb90ac4a7ad2974a957e9bb0de1fba42212fcf3; `Menu_german.cpp.src` 44d8aa293023d4ff054328b01dd66dde9564e680.
-- Header-Korrektur auf `development` committed: `60534254c6d93ad63398254e2c7f9bea2502aa4b`. Datei anschließend erneut von GitHub abgerufen und die getrennten Deklarationen bestätigt.
-- Keine Empfangs-, SEEK- oder SCAN-Engine-Änderung. Kein Build, kein GitHub-Actions-Run, kein Flash und kein Hardwaretest durch ChatGPT gestartet. Build und Gerätetest bleiben beim Nutzer. `main` blieb unangetastet.
+### SEEK – Seitenleisten-Grafik ausblenden
+- In `drawSideBar()` der drei Sprachvorlagen DE/EN/IT wird für `CMD_SEEK` keine Seitenleisten-Grafik mehr gezeichnet.
+- `CMD_SEEK` bleibt vollständig aktiv. `doSeek()`, die Encoder-Zuordnung, der Hardware-Suchlauf, SSB-/Schedule-Verhalten und die Abbruchlogik wurden nicht verändert.
+- Das Radio-Layout bleibt dadurch sichtbar, während SEEK weiterhin über den Encoder bedient wird.
+
+### SCAN – Fortschrittsfenster an Lautstärke-Design angeglichen
+- `drawScanningPopup()` in `ats-mini/Draw.cpp` wurde optisch überarbeitet: kompaktes Overlay mit schwarzem/dunklem Hintergrund, cyanfarbener Außenkontur und Akzentleiste, blauer Innenkontur/Trennlinie sowie dunkler Innenfläche für „SCANNING… / PLEASE WAIT“.
+- Das Fenster wird direkt über das bestehende Radio-Layout gezeichnet; es ersetzt nicht den gesamten Bildschirm.
+- `clickScan()`, Scan-Engine, Messwerterfassung, RSSI/SNR, Frequenzschritte und Diagramm wurden nicht geändert.
+
+### Geänderte Dateien und Commits
+- `ats-mini/Draw.cpp` – SCAN-Overlay: Commit `b279cf3c8c90b7e7217b0f9cd5d170ba34fb4591`.
+- `ats-mini/Menu_german.cpp.src` – SEEK-Seitenleiste: Commit `f61db6e2fd73aeb28151e7442178ab1ca29c8b89`; anschließende Kommentarformat-Korrektur: `4a31068ddaac14d378170df2914507f383013be7`.
+- `ats-mini/Menu_english.cpp.src` – SEEK-Seitenleiste: Commit `52ebde28a2667a97eaaeb6d5e7cd654998b9f345`; anschließende Kommentarformat-Korrektur: `238fbe43fe780c5fbfab4a115afe131ab17f361d`.
+- `ats-mini/Menu_italian.cpp.src` – SEEK-Seitenleiste: Commit `4ffe215987ac8c71c9542fd45950e7663e0f7dca`; anschließende Kommentarformat-Korrektur: `cf1c54c132943ba77dcf4a33e58013f34f07877c`.
+- Die frühere reine Deklarations-/Formatkorrektur in `ats-mini/Draw.h` bleibt separat dokumentiert: Commit `60534254c6d93ad63398254e2c7f9bea2502aa4b`. `Draw.h` war für die jetzige UI-Korrektur nicht zu ändern.
+
+### Verifikation und offener Test
+- Alle vier geänderten Quellvorlagen/-dateien wurden nach den Commits erneut von `development` abgerufen. Die SEEK-Seitenleisten-Aufrufe sind in DE/EN/IT entfernt; die neue SCAN-Zeichenfunktion ist im aktuellen `Draw.cpp` vorhanden.
+- Statische Quellprüfung בלבד; kein Firmware-Build, kein GitHub-Actions-Run, kein Flash und kein Gerätetest durch ChatGPT gestartet.
+- **Nächster Schritt:** Nutzer baut manuell und prüft am ATS Mini V4: (1) SEEK: Radio-Layout bleibt sichtbar und Suchlauf/Encoder funktionieren weiter; (2) SCAN: kompaktes Fortschrittsfenster ist gut lesbar und das Layout bleibt erkennbar.
+- Ausschließlich Branch `development`; `main` blieb unangetastet.

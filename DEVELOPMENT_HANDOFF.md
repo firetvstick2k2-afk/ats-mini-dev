@@ -2375,8 +2375,16 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 
 ### SEEK / SCAN screen-flow correction (2026-12-13)
 
-- SEEK: the active search now leaves `CMD_SEEK` before drawing the Default radio layout. Previously `drawScreen()` treated the command as a full-screen popup and returned before the layout renderer.
+- SEEK (previous attempt): `doSeek()` cleared `currentCmd` to leave the SEEK popup. This also ended SEEK mode, so subsequent unpressed encoder turns fell through to `doTune()` instead of invoking `doSeek()` again. The corrective change removes that line.
 - SCAN: `clickScan()` leaves the menu state before showing progress, draws the clean Default radio screen, and performs a full redraw after the synchronous scan completes.
 - SCAN renderer: `CMD_SCAN` is excluded from the generic radio-menu popup branch in `Draw.cpp`. This makes the `Layout-Default.cpp` spectrum graph branch reachable; previously the early popup return prevented it from drawing.
 - Changed files: `ats-mini/ats-mini.ino`, German/English/Italian menu source templates, and `Draw.cpp`.
 - No build, GitHub Actions run, flash, or hardware test was performed. Manual user build remains pending.
+
+
+### SEEK – correction: keep SEEK mode active (2026-12-13)
+- Cause of the reported behavior: the local `currentCmd = CMD_NONE` line in `doSeek()` ended the SEEK command on the first encoder movement. The next rotation was therefore handled as normal tuning through `doTune()`.
+- Corrected on `development`: removed only that local line and its popup comment. `currentCmd` now remains `CMD_SEEK`, allowing the main loop to route subsequent unpressed encoder turns back through `doSeek()`. `uiLayoutIdx = UI_DEFAULT`, AM/FM hardware seek, SSB BFO stepping, schedule seek, and abort/frequency reconciliation remain unchanged.
+- Reference clarification: Max Arnold's original v2.42 does not clear `CMD_SEEK` in `doSeek()`. The SEEK popup remains part of the stock UI. A hidden search screen while preserving active SEEK is a separate UI task; it is not achieved by clearing `currentCmd` globally.
+- SCAN files and SCAN logic were not changed in this correction.
+- No build, GitHub Actions run, flash, or hardware test was started. The user starts builds manually; device testing remains pending.

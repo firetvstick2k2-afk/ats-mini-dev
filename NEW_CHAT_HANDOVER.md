@@ -1241,3 +1241,11 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - **Separates Audio-FFT-Testlayout / spezieller Wasserfall:** Diese ältere, eigenständige Idee ist weiterhin ein späterer Prototyp und nicht mit Multi Spectrum gleichzusetzen. Gewünscht war eine Darstellung mit schmalen weißen Peaks, sehr schneller Reaktion und weichem Abfall; zusätzlich sollte demoduliertes FM-Audio untersucht werden. Vor Umsetzung den realen vorhandenen Audio-Datenpfad prüfen und vorhandene Samples verwenden; ausdrücklich keinen zweiten ADC-Capture starten und keine Decoderpfade verändern.
 - **Videoanalyse:** Frühere ATS-Mini-Gerätevideos wurden gemeinsam zur Beurteilung und Verfeinerung des Multi-Spectrum-Layouts herangezogen; die daraus entstandenen späteren Designentscheidungen sind in diesem Handoff unter „Multi Spectrum implementation update“ festgehalten. Ein konkreter Videodateiname bzw. eine separate Videoablage ist in der aktuellen Dokumentation nicht verzeichnet.
 - **Begriffsabgrenzung:** „Decoder-Waterfall“ (FT8/FT4-Decoderansicht) und der geplante Audio-FFT-Testprototyp sind zwei verschiedene Themen. Die Aussage, dass ein Decoder-Waterfall noch nicht implementiert ist, wird durch den Audio-FFT-Prototyp nicht aufgehoben.
+
+
+### SEEK – Anzeige korrigiert / SCAN-Fortschrittsfenster (2026-12-13)
+- Nutzer bestätigt am Gerät: Die Sendersuche funktioniert bereits; die vermeintliche Fehlfunktion entstand dadurch, dass das große Fenster „SUCHE – STANDARD“ den Radio-Bildschirm vollständig verdeckte. Keine Änderung an der eigentlichen SEEK-/Empfangslogik erforderlich.
+- `Draw.cpp`: `CMD_SEEK` wird aus dem generischen Radio-Menü-Popup ausgeschlossen. `CMD_SEEK` bleibt aktiv, sodass der bestehende Hardware-Suchlauf und die Encodersteuerung unverändert weiterlaufen, während das normale Radio-Layout sichtbar bleibt.
+- SCAN: eigenes kompaktes Fortschrittsfenster im dunklen Design mit blauer Kontur ergänzt; `clickScan()` nutzt dieses Fenster anstelle des alten vergrößerten Text-Overlays. Scan-Engine, Messwerte, Frequenzschritte und Diagramm bleiben unverändert.
+- Geänderte Dateien: `ats-mini/Draw.cpp`, `ats-mini/Draw.h`, `ats-mini/Menu_german.cpp.src`.
+- Noch kein Build, kein Actions-Run und kein Hardwaretest nach dieser UI-Änderung. Nutzer startet den Build manuell; `main` bleibt unangetastet.

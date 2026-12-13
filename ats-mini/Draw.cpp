@@ -309,23 +309,33 @@ void drawZoomedMenu(const char *text, bool force)
   spr.drawRoundRect(RDS_OFFSET_X - 72, RDS_OFFSET_Y - 3, 154, 28, 4, TH.menu_border);
 }
 
-// Compact progress popup for the synchronous SCAN operation.
+// Compact SCAN progress overlay, styled like the volume popup without
+// replacing the radio screen underneath it.
 void drawScanningPopup()
 {
   if(sleepOn()) return;
 
-  const int w = 190, h = 52;
+  const uint16_t bg = 0x0000, panel = 0x0821, blue = 0x001F, cyan = 0x07FF;
+  const int w = 208, h = 64;
   const int x = (DISPLAY_WIDTH - w) / 2;
   const int y = (DISPLAY_HEIGHT - h) / 2;
 
-  spr.fillSmoothRoundRect(x, y, w, h, 7, 0x0841);
-  spr.drawRoundRect(x, y, w, h, 7, 0x07FF);
-  spr.drawRoundRect(x + 1, y + 1, w - 2, h - 2, 6, 0x001F);
+  spr.fillSmoothRoundRect(x, y, w, h, 7, bg);
+  spr.drawRoundRect(x, y, w, h, 7, cyan);
+  spr.drawRoundRect(x + 1, y + 1, w - 2, h - 2, 6, blue);
+  spr.fillRect(x + 9, y + 8, 3, 14, cyan);
+
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(cyan);
+  spr.drawString("SCAN", x + 19, y + 7, FONT_SMALL);
+  spr.drawFastHLine(x + 9, y + 25, w - 18, blue);
+
+  spr.fillRoundRect(x + 10, y + 31, w - 20, 24, 5, panel);
   spr.setTextDatum(MC_DATUM);
-  spr.setTextColor(0x07FF, 0x0841);
-  spr.drawString("SCANNING...", DISPLAY_WIDTH / 2, y + 17, FONT_DEFAULT);
-  spr.setTextColor(0xFFFF, 0x0841);
-  spr.drawString("PLEASE WAIT", DISPLAY_WIDTH / 2, y + 34, FONT_SMALL);
+  spr.setTextColor(0xFFFF, panel);
+  spr.drawString("SCANNING...", DISPLAY_WIDTH / 2, y + 35, FONT_DEFAULT);
+  spr.setTextColor(cyan, panel);
+  spr.drawString("PLEASE WAIT", DISPLAY_WIDTH / 2, y + 48, FONT_SMALL);
   spr.pushSprite(0, 0);
 }
 

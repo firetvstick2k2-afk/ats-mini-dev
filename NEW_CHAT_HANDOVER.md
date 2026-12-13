@@ -1266,6 +1266,6 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 
 ### Verifikation und offener Test
 - Alle vier geänderten Quellvorlagen/-dateien wurden nach den Commits erneut von `development` abgerufen. Die SEEK-Seitenleisten-Aufrufe sind in DE/EN/IT entfernt; die neue SCAN-Zeichenfunktion ist im aktuellen `Draw.cpp` vorhanden.
-- Statische Quellprüfung בלבד; kein Firmware-Build, kein GitHub-Actions-Run, kein Flash und kein Gerätetest durch ChatGPT gestartet.
+- Statische Quellprüfung durchgeführt; kein Firmware-Build, kein GitHub-Actions-Run, kein Flash und kein Gerätetest durch ChatGPT gestartet.
 - **Nächster Schritt:** Nutzer baut manuell und prüft am ATS Mini V4: (1) SEEK: Radio-Layout bleibt sichtbar und Suchlauf/Encoder funktionieren weiter; (2) SCAN: kompaktes Fortschrittsfenster ist gut lesbar und das Layout bleibt erkennbar.
 - Ausschließlich Branch `development`; `main` blieb unangetastet.

@@ -32,7 +32,8 @@
 #define BLE_OFFSET_X   104    // BLE x offset
 #define BLE_OFFSET_Y     0    // BLE y offset
 
-void drawMessage(const char *msg);\nvoid drawScanningPopup();
+void drawMessage(const char *msg);
+void drawScanningPopup();
 void drawZoomedMenu(const char *text, bool force = false);
 void drawScanGraphs(uint32_t freq);
 void drawScreen();

@@ -671,7 +671,7 @@ static void clickScan(bool shortPress)
 
     // Show a clean Default radio screen, then the temporary progress message.
     drawScreen();
-    drawMessage("Scanning...");
+    drawScanningPopup();
 
     scanRun(currentFrequency, 10);
 

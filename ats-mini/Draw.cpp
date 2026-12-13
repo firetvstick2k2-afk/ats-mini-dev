@@ -309,6 +309,26 @@ void drawZoomedMenu(const char *text, bool force)
   spr.drawRoundRect(RDS_OFFSET_X - 72, RDS_OFFSET_Y - 3, 154, 28, 4, TH.menu_border);
 }
 
+// Compact progress popup for the synchronous SCAN operation.
+void drawScanningPopup()
+{
+  if(sleepOn()) return;
+
+  const int w = 190, h = 52;
+  const int x = (DISPLAY_WIDTH - w) / 2;
+  const int y = (DISPLAY_HEIGHT - h) / 2;
+
+  spr.fillSmoothRoundRect(x, y, w, h, 7, 0x0841);
+  spr.drawRoundRect(x, y, w, h, 7, 0x07FF);
+  spr.drawRoundRect(x + 1, y + 1, w - 2, h - 2, 6, 0x001F);
+  spr.setTextDatum(MC_DATUM);
+  spr.setTextColor(0x07FF, 0x0841);
+  spr.drawString("SCANNING...", DISPLAY_WIDTH / 2, y + 17, FONT_DEFAULT);
+  spr.setTextColor(0xFFFF, 0x0841);
+  spr.drawString("PLEASE WAIT", DISPLAY_WIDTH / 2, y + 34, FONT_SMALL);
+  spr.pushSprite(0, 0);
+}
+
 //
 // Show overlay message in large letters
 //
@@ -906,7 +926,7 @@ void drawScreen()
   }
 
   // Radio controls share one full-screen value/slider popup.
-  if((currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH && currentCmd != CMD_SCAN) || currentCmd == CMD_BFO)
+  if((currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH && currentCmd != CMD_SCAN && currentCmd != CMD_SEEK) || currentCmd == CMD_BFO)
   {
     drawRadioMenuPopup(currentCmd);
     spr.pushSprite(0, 0);

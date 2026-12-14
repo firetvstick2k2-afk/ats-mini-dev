@@ -15,6 +15,7 @@
 #include "src/radio/FmDxUi.h"
 #include "src/radio/BandOpeningService.h"
 #include "src/weather/WeatherUi.h"
+#include "src/moon/MoonUi.h"
 #include "FreqKeypad.h" // <--- Eingebundenes Keypad-Modul
 #include "SpectrumScanner.h"
 #include "AllBandSpectrum.h"
@@ -997,6 +998,13 @@ void drawScreen()
   if(currentCmd == CMD_WEATHER)
   {
     drawWeatherPage();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  if(currentCmd == CMD_MOON_CALENDAR)
+  {
+    drawMoonCalendarPage();
     spr.pushSprite(0, 0);
     return;
   }

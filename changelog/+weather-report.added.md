@@ -1,1 +1,3 @@
 Added a two-page weather report (Today / Next Days), with German postal-code configuration in the WLAN web interface. Weather requests use OpenPLZ for postal lookup, Open-Meteo for geocoding, and Bright Sky / DWD for current conditions and the five-day forecast. The weather worker is started only while the weather screen is open and is stopped cooperatively when leaving the screen. Firmware build and hardware validation are pending.
+
+Lifecycle review (2026-12-14): the worker remains on-demand, uses cooperative stop with completion synchronization, and releases request-local buffers after the task exits. No firmware build or hardware validation has been performed.

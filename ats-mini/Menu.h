@@ -72,6 +72,7 @@
 #define CMD_NAVTEX_DECODER 0x5200 // Amberwave NAVTEX SITOR-B receiver
 #define CMD_EIBI_ON_AIR 0x5300 // EiBi scheduled on-air station browser
 #define CMD_WEATHER 0x5400 // On-demand weather report screen
+#define CMD_MOON_CALENDAR 0x5500 // On-demand Moon phase and next-event calendar
 bool tuneEiBiFrequency(uint16_t frequencyKHz);
 enum EiBiUiTextId : uint8_t {
   EIBI_UI_TUNE, EIBI_UI_BAND, EIBI_UI_LANGUAGE, EIBI_UI_REFRESH,

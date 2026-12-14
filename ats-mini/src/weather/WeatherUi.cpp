@@ -124,7 +124,12 @@ void weatherUiRotate(int16_t delta) {
 void weatherUiClick() { weatherPage = (weatherPage + 1) % 2; }
 
 bool weatherUiTick(uint32_t now) {
-  if (now - lastWeatherAnimationMs < 180) return false;
+  if (weatherPage != 0) return false;
+  const WeatherService::Snapshot state = weatherService.snapshot();
+  if (!state.valid) return false;
+  const uint8_t code = state.weatherCode;
+  const bool animated = (code >= 51 && code <= 86) || code >= 95;
+  if (!animated || now - lastWeatherAnimationMs < 180) return false;
   lastWeatherAnimationMs = now;
   ++weatherAnimationFrame;
   return true;

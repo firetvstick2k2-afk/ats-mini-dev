@@ -19,8 +19,9 @@ static uint8_t phaseTextId(float phase) {
 }
 
 static void formatMoonDate(time_t value, char* output, size_t outputSize) {
+  const time_t localTime = value + static_cast<time_t>(getCurrentUTCOffset()) * 15 * 60;
   struct tm local {};
-  if (!localtime_r(&value, &local) ||
+  if (!gmtime_r(&localTime, &local) ||
       strftime(output, outputSize, "%d.%m.%Y  %H:%M", &local) == 0) {
     snprintf(output, outputSize, "--");
   }

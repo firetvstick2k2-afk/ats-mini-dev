@@ -1,0 +1,1 @@
+Restored a visual weather presentation with locally drawn sun, clouds, rain, snow and lightning. Rain, snow and thunder effects animate only while the current-weather page is open. The Moon calendar now includes a phase illustration and star field. Weather and lunar calculations and network request behavior are unchanged. Firmware build and hardware validation are pending.

@@ -975,6 +975,10 @@ void loop()
   if(currentCmd == CMD_WEATHER)
     weatherService.update(getWiFiStatus() == 2);
 
+  // Keep the weather artwork animated only while its screen is visible.
+  if(currentCmd == CMD_WEATHER && weatherUiTick(currentTime))
+    needRedraw = true;
+
   if(currentCmd == CMD_RF_MONITOR && rfMonitorTick(currentTime))
     needRedraw = true;
 

@@ -11,7 +11,6 @@ static uint8_t weatherAnimationFrame = 0;
 static uint32_t lastWeatherAnimationMs = 0;
 
 namespace {
-constexpr uint16_t kNight = 0x0841;
 constexpr uint16_t kCloud = 0x7BEF;
 constexpr uint16_t kCloudShade = 0x4208;
 constexpr uint16_t kRain = 0x4D7F;

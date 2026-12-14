@@ -1,4 +1,5 @@
 #include "MoonCalendar.h"
+#include "../../Menu.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -24,9 +25,13 @@ const char* phaseName(double phase) {
 // Compare calendar dates in the configured local time zone. A phase event
 // occurring today is the current event, not a future event for the UI.
 bool sameLocalDate(time_t first, time_t second) {
+  const time_t offsetSeconds = static_cast<time_t>(getCurrentUTCOffset()) * 15 * 60;
+  const time_t firstLocalTime = first + offsetSeconds;
+  const time_t secondLocalTime = second + offsetSeconds;
   struct tm firstLocal {};
   struct tm secondLocal {};
-  if (!localtime_r(&first, &firstLocal) || !localtime_r(&second, &secondLocal))
+  if (!gmtime_r(&firstLocalTime, &firstLocal) ||
+      !gmtime_r(&secondLocalTime, &secondLocal))
     return false;
   return firstLocal.tm_year == secondLocal.tm_year &&
          firstLocal.tm_yday == secondLocal.tm_yday;

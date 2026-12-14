@@ -25,6 +25,7 @@
 #include "MorseRemote.h"
 #include "src/radio/BandOpeningService.h"
 #include "src/weather/WeatherUi.h"
+#include "src/moon/MoonUi.h"
 #include "RfMonitor.h"
 #include "Storage.h"
 
@@ -171,7 +172,7 @@ static int visibleBandIndexAtOffset(int offset)
 
 int8_t menuIdx = MENU_KEYPAD;
 static uint8_t programmesMenuIdx = 0;
-static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "EiBi ON AIR", "WEATHER REPORT", "BACK" };
+static const char *programmesMenu[] = { "DECODER", "RF-MONITOR", "CW TRAINER", "HF BANDMONITOR", "FM-DX", "EiBi ON AIR", "WEATHER REPORT", "MOON CALENDAR", "BACK" };
 static uint8_t rfMonitorMenuIdx = 0;
 static const char *rfMonitorMenu[] = { "RF-WATERFALL", "SIGNALHISTORIE", "BANDMONITOR", "BACK" };
 static const char *decoderCategoryLabels[] = {
@@ -1135,6 +1136,7 @@ static void clickProgrammesMenu(int idx)
     case 4: fmDxUiOpen(); break;
     case 5: if(eibiOnAirUiOpen()) currentCmd = CMD_EIBI_ON_AIR; break;
     case 6: if(weatherUiOpen()) currentCmd = CMD_WEATHER; break;
+    case 7: if(moonUiOpen()) currentCmd = CMD_MOON_CALENDAR; break;
     default: currentCmd = CMD_MENU; break;
   }
 }

@@ -2,10 +2,17 @@
 #include "MoonCalendar.h"
 #include "../../Common.h"
 #include "../../Menu.h"
+#include <math.h>
 #include <stdio.h>
 #include <time.h>
 
 static MoonCalendar::Snapshot moonSnapshot{};
+
+namespace {
+constexpr uint16_t kSpace = 0x0841;
+constexpr uint16_t kMoonLight = 0xFFDF;
+constexpr uint16_t kMoonShade = 0x4208;
+constexpr uint16_t kStar = 0xCE7F;
 
 static uint8_t phaseTextId(float phase) {
   if (phase < 0.03f || phase >= 0.97f) return MOON_UI_NEW_MOON;
@@ -16,6 +23,33 @@ static uint8_t phaseTextId(float phase) {
   if (phase < 0.72f) return MOON_UI_WANING_GIBBOUS;
   if (phase < 0.78f) return MOON_UI_LAST_QUARTER;
   return MOON_UI_WANING_CRESCENT;
+}
+
+void drawMoonDisc(float phase, int x, int y, int radius) {
+  spr.fillCircle(x, y, radius, kMoonLight);
+  spr.drawCircle(x, y, radius, 0xBDF7);
+
+  // A second disc creates a compact, antialiased-looking phase silhouette
+  // without a bitmap or floating-point work per pixel.
+  const float illumination = 1.0f - cosf(phase * 6.2831853f);
+  int offset = static_cast<int>(lroundf(illumination * radius));
+  if (phase < 0.5f) offset = -offset;
+  spr.fillCircle(x + offset, y, radius, kMoonShade);
+
+  if (phase < 0.025f || phase > 0.975f) {
+    spr.drawCircle(x, y, radius - 1, 0x7BEF);
+  }
+  spr.drawPixel(x - radius / 3, y - radius / 3, kStar);
+  spr.drawPixel(x + radius / 3, y + radius / 4, kStar);
+}
+
+void drawStarField() {
+  const int w = spr.width();
+  spr.drawPixel(w - 18, 42, kStar);
+  spr.drawPixel(w - 43, 62, kStar);
+  spr.drawPixel(w - 14, 111, kStar);
+  spr.drawPixel(w - 57, 127, kStar);
+}
 }
 
 static void formatMoonDate(time_t value, char* output, size_t outputSize) {
@@ -64,6 +98,9 @@ void drawMoonCalendarPage() {
   } else {
     char line[48];
     char dateText[32];
+
+    drawStarField();
+    drawMoonDisc(moonSnapshot.phase, spr.width() - 57, 82, 27);
 
     spr.setTextColor(grey, bg);
     spr.drawString(moonUiText(MOON_UI_CURRENT_PHASE), 12, 37);

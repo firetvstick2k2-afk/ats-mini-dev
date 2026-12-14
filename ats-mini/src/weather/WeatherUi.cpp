@@ -4,6 +4,7 @@
 #include "../../Menu.h"
 #include <WiFi.h>
 #include <stdio.h>
+#include <math.h>
 
 static uint8_t weatherPage = 0;
 static uint8_t weatherAnimationFrame = 0;
@@ -54,7 +55,6 @@ void drawCloud(int x, int y, bool dark) {
 }
 
 void drawWeatherIcon(uint8_t code, int x, int y, uint8_t frame, bool compact = false) {
-  const int scale = compact ? 1 : 2;
   const int radius = compact ? 7 : 13;
   if (code == 0) {
     drawSun(x, y, radius);

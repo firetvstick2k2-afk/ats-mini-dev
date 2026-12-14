@@ -2425,3 +2425,10 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Statische Quellprüfung durchgeführt; kein Firmware-Build, kein GitHub-Actions-Run, kein Flash und kein Gerätetest durch ChatGPT gestartet.
 - **Nächster Schritt:** Nutzer baut manuell und prüft am ATS Mini V4: (1) SEEK: Radio-Layout bleibt sichtbar und Suchlauf/Encoder funktionieren weiter; (2) SCAN: kompaktes Fortschrittsfenster ist gut lesbar und das Layout bleibt erkennbar.
 - Ausschließlich Branch `development`; `main` blieb unangetastet.
+
+
+## SEEK / SCAN – Gerätetest bestätigt (14.12.2026)
+- Der Nutzer hat den aktualisierten Firmwarestand auf dem ATS Mini V4 getestet und bestätigt: **„es funktioniert alles richtig gut“**.
+- Damit sind beide UI-Aufgaben – SEEK ohne störende Seitenleisten-Grafik bei weiterhin aktiver Encoder-/Suchfunktion sowie das kompakte SCAN-Fortschritts-Overlay – vom Nutzer auf dem Gerät erfolgreich bestätigt.
+- Status: **Implementierung und Gerätetest abgeschlossen.** Keine weiteren Änderungen an SEEK-/SCAN-Logik erforderlich, solange kein neuer Fehler gemeldet wird.
+- Kein zusätzlicher Build oder GitHub-Actions-Run durch ChatGPT gestartet. `main` blieb unangetastet.

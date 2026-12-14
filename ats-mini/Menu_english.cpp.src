@@ -62,6 +62,28 @@ const char* weatherUiText(uint8_t id) {
   return id < WEATHER_UI_COUNT ? labels[id] : labels[WEATHER_UI_TITLE];
 }
 
+const char* moonUiText(uint8_t id) {
+  static const char* const labels[MOON_UI_COUNT] = {
+    "MOON CALENDAR",
+    "Current phase",
+    "Moon age",
+    "Illumination",
+    "Next full moon",
+    "Next new moon",
+    "Time unavailable",
+    "Press: refresh | Hold: back",
+    "New moon",
+    "Waxing crescent",
+    "First quarter",
+    "Waxing gibbous",
+    "Full moon",
+    "Waning gibbous",
+    "Last quarter",
+    "Waning crescent"
+  };
+  return id < MOON_UI_COUNT ? labels[id] : labels[MOON_UI_TITLE];
+}
+
 int bandIdx = 0;
 
 Band bands[] =

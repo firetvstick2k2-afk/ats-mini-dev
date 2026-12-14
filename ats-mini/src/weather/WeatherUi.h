@@ -14,4 +14,5 @@ bool weatherUiOpen();
 void weatherUiExit();
 void weatherUiRotate(int16_t delta);
 void weatherUiClick();
+bool weatherUiTick(uint32_t now);
 void drawWeatherPage();

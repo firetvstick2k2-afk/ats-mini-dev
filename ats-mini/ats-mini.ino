@@ -37,6 +37,7 @@
 #include "src/radio/BandOpeningService.h"
 #include "src/weather/WeatherUi.h"
 #include "src/weather/WeatherService.h"
+#include "src/moon/MoonUi.h"
 #include "StationLogoClient.h"
 #include "RfMonitor.h"
 #include "MorseRemote.h"
@@ -797,6 +798,15 @@ void loop()
     elapsedSleep = elapsedCommand = currentTime = millis();
   }
 
+  if(currentCmd == CMD_MOON_CALENDAR && pb1st.isLongPressed && !decoderMenuLongPressHandled)
+  {
+    decoderMenuLongPressHandled = true;
+    pb1st.wasClicked = pb1st.wasShortPressed = false;
+    moonUiExit();
+    needRedraw = true;
+    elapsedSleep = elapsedCommand = currentTime = millis();
+  }
+
   // Handle FM DX screen exit immediately after sampling the physical button.
   if(currentCmd == CMD_FM_DX && pb1st.isLongPressed && !decoderMenuLongPressHandled)
   {
@@ -998,6 +1008,12 @@ void loop()
     needRedraw = true;
     elapsedSleep = elapsedCommand = currentTime;
     encCount = encCountAccel = 0;
+  }
+
+  if(currentCmd == CMD_MOON_CALENDAR && encCount)
+  {
+    encCount = encCountAccel = 0;
+    elapsedSleep = elapsedCommand = currentTime;
   }
 
   if(currentCmd == CMD_FM_DX && encCount)
@@ -1262,6 +1278,13 @@ void loop()
       elapsedSleep = elapsedCommand = currentTime = millis();
       pb1st.wasClicked = pb1st.wasShortPressed = false;
     }
+    else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_MOON_CALENDAR)
+    {
+      moonUiRefresh();
+      needRedraw = true;
+      elapsedSleep = elapsedCommand = currentTime = millis();
+      pb1st.wasClicked = pb1st.wasShortPressed = false;
+    }
     // The native Spectrum keypad handles its own encoder clicks below.
     // Do not let the generic click handler clear CMD_SPECTRUM_INPUT first.
     else if((pb1st.wasClicked || pb1st.wasShortPressed) && currentCmd == CMD_FM_DX)
@@ -1456,7 +1479,7 @@ void loop()
 
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_NAVTEX_DECODER && currentCmd != CMD_EIBI_ON_AIR && currentCmd != CMD_WEFAX_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_WEATHER && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_DUAL_RX && currentCmd != CMD_SPECTRUM && currentCmd != CMD_SPECTRUM_MENU && currentCmd != CMD_SPECTRUM_INPUT && currentCmd != CMD_ALL_SPECTRUM && currentCmd != CMD_ALL_SPECTRUM_INPUT && currentCmd != CMD_DECODER_FREQUENCIES && currentCmd != CMD_FTX_DECODER && currentCmd != CMD_AMBERWAVE_FTX && currentCmd != CMD_RTTY_DECODER && currentCmd != CMD_NAVTEX_DECODER && currentCmd != CMD_EIBI_ON_AIR && currentCmd != CMD_WEFAX_DECODER && currentCmd != CMD_CW_DECODER && currentCmd != CMD_WIFI_INFO && currentCmd != CMD_FM_DX && currentCmd != CMD_BAND_OPENING && currentCmd != CMD_WEATHER && currentCmd != CMD_MOON_CALENDAR && currentCmd != CMD_RF_MONITOR && currentCmd != CMD_MORSE_REMOTE)
     {
       currentCmd = CMD_NONE;
       needRedraw = true;

@@ -9,7 +9,6 @@
 static MoonCalendar::Snapshot moonSnapshot{};
 
 namespace {
-constexpr uint16_t kSpace = 0x0841;
 constexpr uint16_t kMoonLight = 0xFFDF;
 constexpr uint16_t kMoonShade = 0x4208;
 constexpr uint16_t kStar = 0xCE7F;

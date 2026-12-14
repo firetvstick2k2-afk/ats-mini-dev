@@ -1276,3 +1276,25 @@ Abgrenzung: Die Android-App Kurzwellenfreunde bleibt ein eigenständiger Empfang
 - Damit sind beide UI-Aufgaben – SEEK ohne störende Seitenleisten-Grafik bei weiterhin aktiver Encoder-/Suchfunktion sowie das kompakte SCAN-Fortschritts-Overlay – vom Nutzer auf dem Gerät erfolgreich bestätigt.
 - Status: **Implementierung und Gerätetest abgeschlossen.** Keine weiteren Änderungen an SEEK-/SCAN-Logik erforderlich, solange kein neuer Fehler gemeldet wird.
 - Kein zusätzlicher Build oder GitHub-Actions-Run durch ChatGPT gestartet. `main` blieb unangetastet.
+
+
+## Wetterbericht und Mondkalender – Portierung / Integration (14.12.2026)
+
+### Wetterbericht
+- Die bereits vorhandene Wetter-Portierung wurde erneut gegen den aktuellen Stand geprüft: Menüeintrag in DE/EN/IT, `CMD_WEATHER`-Routing, Anzeige, Makefile-Wildcards und PLZ-Konfiguration in der WLAN-Weboberfläche (`/config`) sind vorhanden.
+- Die PLZ wird über `weatherpostal` gespeichert und von `WeatherService` beim Öffnen geladen. Ohne gültige fünfstellige PLZ wird kein Netzwerk-Worker gestartet; die Anzeige erklärt den Konfigurationsweg.
+- Der Wetter-Worker startet bedarfsweise beim Öffnen der Wetterseite. Beim Verlassen fordert `stop()` den kooperativen Abbruch an und wartet auf das Worker-Ende. HTTP-Aufrufe haben 3-s-Timeouts; `http.end()` wird auf den geprüften Antwort-/Fehlerpfaden aufgerufen. Lokale Request-Strings und temporäre Objekte werden beim Verlassen des Worker-Scopes freigegeben.
+- Die Wettertexte sind in Deutsch, Englisch und Italienisch vorhanden. Die Wetterfunktion ist weiterhin **nicht auf dem ATS Mini V4 gebaut oder getestet**; Quellcode-Prüfung ersetzt keinen Gerätetest.
+
+### Mondkalender
+- Die Berechnung aus `firetvstick2k2-afk/Mini_OS`, Branch `dev/first-build-preparation`, `firmware/ats-mini-os/src/system/MoonCalendar.cpp/.h`, wurde in `ats-mini/src/moon/` übernommen.
+- Die originale synodische Monatsberechnung, Phasenklassifikation, Mondalter- und Beleuchtungsberechnung sowie die Ermittlung der nächsten Neu- und Vollmondtermine bleiben erhalten.
+- **Behobener Datumsfehler:** Ein Vollmond-/Neumondereignis, das auf den heutigen lokalen Kalendertag fällt, wird nicht als „nächster“ Termin angezeigt. Der Termin wird auf den darauffolgenden Mondzyklus verschoben. Das gilt auch, wenn das Ereignis heute erst später am Tag stattfindet. Die Tagesprüfung verwendet den in ATS Mini konfigurierten UTC-Offset (`getCurrentUTCOffset()`).
+- Anzeige: aktuelle Phase, Mondalter, Beleuchtung in Prozent, nächster Vollmond und nächster Neumond mit Datum/Uhrzeit. Übersetzungen sind in DE/EN/IT ergänzt.
+- Die Mondberechnung ist rein lokal und benötigt keinen Worker. Sie wird beim Öffnen bzw. manuellen Aktualisieren ausgeführt; beim Verlassen wird der Snapshot zurückgesetzt. Es bleibt kein Hintergrunddienst aktiv.
+- Der Eintrag „Mondkalender“ wurde im Menü PROGRAMME ergänzt; bestehende Einträge bleiben in ihrer Reihenfolge erhalten. Menüführung, Zeichnen, Long-Press-Exit und Makefile-Einbindung sind ergänzt.
+
+### Verifikation und nächster Schritt
+- Quelländerungen liegen ausschließlich auf `development`. `main` blieb unangetastet.
+- Statische Quellprüfung und erneutes Abrufen der geänderten Dateien durchgeführt. **Kein Build, kein GitHub-Actions-Run, kein Flash und kein Gerätetest durch ChatGPT gestartet** (Build-Minuten bleiben unberührt).
+- Nutzer baut manuell und testet am ATS Mini V4: Wetterseite öffnen/PLZ/WLAN prüfen, Wetterseite verlassen und Worker-Stopp kontrollieren; Mondphase und Termine prüfen, insbesondere den Fall, dass Vollmond oder Neumond auf den heutigen Kalendertag fällt.

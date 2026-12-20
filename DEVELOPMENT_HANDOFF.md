@@ -2469,3 +2469,15 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - **Mondkalender:** In den geprüften zugänglichen MiniOS-Dateien wurde bislang nur die Berechnungslogik, keine originale Mondkalender-Oberfläche bzw. Icon-Grafik gefunden. Die aktuelle Mondoberfläche wurde deshalb bewusst nicht verändert. Für eine echte 1:1-Wiederherstellung ist eine weitere historische Quelle oder ein Screenshot erforderlich.
 - **Verifikation:** Datei nach Commit erneut von `development` abgerufen und Blob-SHA bestätigt. Kein Firmware-Build, kein GitHub-Actions-Run, kein Flash und kein Hardwaretest gestartet. Der manuelle Nutzer-Build und ATS-Mini-Gerätetest stehen aus.
 - Branch-Regel: ausschließlich `development`; `main` blieb unangetastet.
+
+
+## Mondkalender – Wiederherstellung des historischen ATS-Mini-Original-Layouts (20.12.2026)
+
+- Historische Originalansicht gefunden: Repository `firetvstick2k2-afk/ats-mini-dev`, Datei `ats-mini/Draw.cpp`, Commit `8fc4067c5e94ff1996d562eed271a3f4627d82d8` (damaliger Blob-SHA `21a1e8a1d4eae5e8d1d3af49fef9ab2dead3767b`).
+- Ursprüngliche Gestaltung rekonstruiert: schwarzer Hintergrund, blauer Außenrahmen, goldener Mond links (Radius 34 px, Mittelpunkt x=54/y=77), Phasenname und Beleuchtung rechts, Vollmond-/Neumondtermine unten.
+- Die historische gekrümmte Terminator-Zeichnung wurde wiederhergestellt.
+- Umsetzung in die aktuelle modulare Datei `ats-mini/src/moon/MoonUi.cpp` übertragen; aktuelle `MoonCalendar::Snapshot`-Berechnung und Übersetzungsschlüssel bleiben erhalten.
+- Aktueller Datei-Blob-SHA nach Commit: `5b7ae691f7309a218819a4e09a786e4630f75fa1`.
+- Die Berechnungslogik `MoonCalendar.cpp` wurde nicht geändert. Insbesondere bleibt die Korrektur erhalten, dass ein heute stattfindendes Vollmond-/Neumondereignis nicht als nächstes zukünftiges Ereignis ausgegeben wird.
+- Kein Build, kein GitHub-Actions-Run, kein Flash und kein Hardwaretest gestartet. Nutzer-Build und Gerätetest stehen aus.
+- Ausschließlich Branch `development` bearbeitet; `main` blieb unangetastet.

@@ -2454,3 +2454,18 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Quelländerungen liegen ausschließlich auf `development`. `main` blieb unangetastet.
 - Statische Quellprüfung und erneutes Abrufen der geänderten Dateien durchgeführt. **Kein Build, kein GitHub-Actions-Run, kein Flash und kein Gerätetest durch ChatGPT gestartet** (Build-Minuten bleiben unberührt).
 - Nutzer baut manuell und testet am ATS Mini V4: Wetterseite öffnen/PLZ/WLAN prüfen, Wetterseite verlassen und Worker-Stopp kontrollieren; Mondphase und Termine prüfen, insbesondere den Fall, dass Vollmond oder Neumond auf den heutigen Kalendertag fällt.
+
+
+## Wetteroberfläche – Rückkehr zum MiniOS-Originalaufbau (20.12.2026)
+
+- Referenz: `firetvstick2k2-afk/Mini_OS`, Branch `dev/first-build-preparation`, `modules/weather/README.md` (Blob-SHA: `b275863752e72f3917a3817daa999f00ff76d27a`).
+- Die Referenz beschreibt den freigegebenen Aufbau für das ATS Mini V4-Display (320 × 170): schwarzer Hintergrund, blauer Außenrahmen RGB565 `0x001F`, weiße kontrastreiche Schrift, lokal gezeichnete Wettersymbole.
+- Seite „Heute“ neu angeordnet: Ort und Aktualitätsstatus im Kopfbereich, große Temperatur und Wettersymbol, kurze Wetterbeschreibung sowie vier kompakte Werte (Luftfeuchte, Wind, Niederschlag, Luftdruck) im unteren Bereich.
+- Seite „Nächste Tage“ auf fünf kompakte Tageskarten in einer horizontalen Reihe umgestellt; je Karte Wochentag, lokales Wettersymbol, Höchst-/Tiefsttemperatur und Niederschlagswahrscheinlichkeit.
+- Animierte Symbole und der dazugehörige periodische Redraw wurden aus der Wetteransicht entfernt; Symbole werden lokal und statisch gezeichnet.
+- Ausschließlich `ats-mini/src/weather/WeatherUi.cpp` geändert. Wetterdaten-Service, PLZ-Konfiguration, Menürouting und Mondberechnung blieben unverändert.
+- Aktueller Datei-Blob-SHA nach erneutem Abruf: `7180087117a9cfc234d498b3a11a37107ec6852a`.
+- **Abgrenzung:** Die MiniOS-Referenz enthält nur Wetteranforderungen und Layoutvorgaben, keine fertigen Icon-Bitmapdateien. Die Wettersymbole bleiben daher lokal gezeichnet und sind an die dokumentierte Darstellung angepasst; eine pixelgenaue Übernahme nicht vorhandener Originalgrafiken wird nicht behauptet.
+- **Mondkalender:** In den geprüften zugänglichen MiniOS-Dateien wurde bislang nur die Berechnungslogik, keine originale Mondkalender-Oberfläche bzw. Icon-Grafik gefunden. Die aktuelle Mondoberfläche wurde deshalb bewusst nicht verändert. Für eine echte 1:1-Wiederherstellung ist eine weitere historische Quelle oder ein Screenshot erforderlich.
+- **Verifikation:** Datei nach Commit erneut von `development` abgerufen und Blob-SHA bestätigt. Kein Firmware-Build, kein GitHub-Actions-Run, kein Flash und kein Hardwaretest gestartet. Der manuelle Nutzer-Build und ATS-Mini-Gerätetest stehen aus.
+- Branch-Regel: ausschließlich `development`; `main` blieb unangetastet.

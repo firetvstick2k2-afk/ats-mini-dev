@@ -11,3 +11,12 @@ Date: 2026-12-20
 - The source README defines the layout but contains no original icon bitmap assets. The symbols are locally drawn approximations, not claimed as pixel-identical original assets.
 - No firmware build, GitHub Actions run, flash or hardware test was started. User build/device test remains pending.
 - The original moon-calendar UI has not yet been located; no moon UI changes were made.
+
+
+## Moon calendar restored
+
+- Found the original screen renderer in historical `ats-mini/Draw.cpp` at commit `8fc4067c5e94ff1996d562eed271a3f4627d82d8`.
+- Restored the historic 34px gold moon at (54,77), curved illuminated terminator, phase details on the right, and next full/new moon rows along the bottom.
+- Ported the appearance into current modular `ats-mini/src/moon/MoonUi.cpp`, preserving current localization and snapshot API.
+- Moon calculation engine unchanged, including the next-event-after-today correction.
+- No build, Actions run, flash or hardware test performed; user verification pending.

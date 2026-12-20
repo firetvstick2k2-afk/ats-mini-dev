@@ -7,8 +7,6 @@
 #include <math.h>
 
 static uint8_t weatherPage = 0;
-static uint8_t weatherAnimationFrame = 0;
-static uint32_t lastWeatherAnimationMs = 0;
 
 namespace {
 constexpr uint16_t kCloud = 0x7BEF;
@@ -36,73 +34,81 @@ void drawSun(int x, int y, int radius) {
   spr.drawCircle(x, y, radius + 1, 0xFDB0);
   for (uint8_t ray = 0; ray < 8; ++ray) {
     const float angle = ray * 0.785398f;
-    const int x1 = x + static_cast<int>(cosf(angle) * (radius + 5));
-    const int y1 = y + static_cast<int>(sinf(angle) * (radius + 5));
-    const int x2 = x + static_cast<int>(cosf(angle) * (radius + 10));
-    const int y2 = y + static_cast<int>(sinf(angle) * (radius + 10));
+    const int x1 = x + static_cast<int>(cosf(angle) * (radius + 4));
+    const int y1 = y + static_cast<int>(sinf(angle) * (radius + 4));
+    const int x2 = x + static_cast<int>(cosf(angle) * (radius + 8));
+    const int y2 = y + static_cast<int>(sinf(angle) * (radius + 8));
     spr.drawLine(x1, y1, x2, y2, kSun);
   }
 }
 
-void drawCloud(int x, int y, bool dark) {
+void drawCloud(int x, int y, bool dark, int scale) {
   const uint16_t color = dark ? kCloudShade : kCloud;
-  spr.fillCircle(x - 13, y + 1, 9, color);
-  spr.fillCircle(x, y - 5, 13, color);
-  spr.fillCircle(x + 13, y + 1, 9, color);
-  spr.fillRoundRect(x - 20, y, 40, 12, 6, color);
-  spr.drawFastHLine(x - 16, y + 11, 32, dark ? 0x630C : 0xBDF7);
+  const int r = scale;
+  spr.fillCircle(x - r, y + 1, r - 2, color);
+  spr.fillCircle(x, y - 4, r, color);
+  spr.fillCircle(x + r, y + 1, r - 2, color);
+  spr.fillRoundRect(x - r - 5, y, 2 * r + 10, r, r / 2, color);
 }
 
-void drawWeatherIcon(uint8_t code, int x, int y, uint8_t frame, bool compact = false) {
-  const int radius = compact ? 7 : 13;
+void drawWeatherIcon(uint8_t code, int x, int y, bool compact = false) {
+  const int radius = compact ? 6 : 12;
   if (code == 0) {
     drawSun(x, y, radius);
     return;
   }
   if (code <= 3) {
     drawSun(x - radius, y - radius / 2, radius - 3);
-    drawCloud(x + 3, y + 3, false);
+    drawCloud(x + 3, y + 3, false, compact ? 7 : 12);
     return;
   }
   if (code >= 95) {
-    drawCloud(x, y - 4, true);
-    const int shift = frame % 3;
-    spr.drawLine(x - 2, y + 9, x - 8 + shift, y + 19, kLightning);
-    spr.drawLine(x - 8 + shift, y + 19, x - 1 + shift, y + 19, kLightning);
-    spr.drawLine(x - 1 + shift, y + 19, x - 6, y + 29, kLightning);
+    drawCloud(x, y - 4, true, compact ? 7 : 12);
+    spr.drawLine(x - 2, y + 7, x - 8, y + 16, kLightning);
+    spr.drawLine(x - 8, y + 16, x - 1, y + 16, kLightning);
+    spr.drawLine(x - 1, y + 16, x - 6, y + 25, kLightning);
     return;
   }
   if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
-    drawCloud(x, y - 4, false);
-    for (uint8_t i = 0; i < 4; ++i) {
-      const int sx = x - 12 + i * 8;
-      const int sy = y + 15 + ((frame + i) % 3) * 2;
-      spr.drawLine(sx, sy, sx - 2, sy + 4, kSnow);
-      spr.drawLine(sx - 2, sy + 2, sx + 1, sy + 2, kSnow);
+    drawCloud(x, y - 4, false, compact ? 7 : 12);
+    for (uint8_t i = 0; i < 3; ++i) {
+      const int sx = x - 9 + i * 9;
+      spr.drawLine(sx, y + 11, sx - 2, y + 16, kSnow);
+      spr.drawLine(sx - 2, y + 13, sx + 1, y + 13, kSnow);
     }
     return;
   }
   if (code == 45 || code == 48) {
-    drawCloud(x, y - 6, true);
+    drawCloud(x, y - 5, true, compact ? 7 : 12);
     for (uint8_t i = 0; i < 3; ++i)
-      spr.drawFastHLine(x - 17 + i * 3, y + 13 + i * 5, 27, 0x8410);
+      spr.drawFastHLine(x - 13 + i * 2, y + 10 + i * 4, 25, 0x8410);
     return;
   }
-  drawCloud(x, y - 4, true);
-  const uint8_t drops = (code >= 51 && code <= 57) ? 3 : 4;
+  drawCloud(x, y - 4, true, compact ? 7 : 12);
+  const uint8_t drops = (code >= 51 && code <= 57) ? 2 : 3;
   for (uint8_t i = 0; i < drops; ++i) {
-    const int dx = x - 13 + i * 9;
-    const int dy = y + 14 + ((frame + i * 2) % 4) * 3;
-    spr.drawLine(dx, dy, dx - 2, dy + 6, kRain);
-    spr.drawPixel(dx - 2, dy + 7, 0x9E7F);
+    const int dx = x - 9 + i * 9;
+    spr.drawLine(dx, y + 11, dx - 2, y + 17, kRain);
   }
+}
+
+void drawFrame() {
+  const uint16_t blue = 0x001F;
+  spr.fillScreen(0x0000);
+  spr.drawRoundRect(3, 3, spr.width() - 6, spr.height() - 6, 7, blue);
+  spr.drawFastHLine(9, 26, spr.width() - 18, blue);
+}
+
+void drawStatusMessage(const char* message, uint16_t color) {
+  spr.setFont(&lgfx::fonts::Font0);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(color, 0x0000);
+  spr.drawString(message, 12, 70);
 }
 }
 
 bool weatherUiOpen() {
   weatherPage = 0;
-  weatherAnimationFrame = 0;
-  lastWeatherAnimationMs = millis();
   weatherService.begin();
   weatherService.update(WiFi.status() == WL_CONNECTED);
   return true;
@@ -111,7 +117,6 @@ bool weatherUiOpen() {
 void weatherUiExit() {
   weatherService.stop();
   weatherPage = 0;
-  weatherAnimationFrame = 0;
   currentCmd = CMD_PROGRAMMES;
 }
 
@@ -122,99 +127,98 @@ void weatherUiRotate(int16_t delta) {
 
 void weatherUiClick() { weatherPage = (weatherPage + 1) % 2; }
 
-bool weatherUiTick(uint32_t now) {
-  if (weatherPage != 0) return false;
-  const WeatherService::Snapshot state = weatherService.snapshot();
-  if (!state.valid) return false;
-  const uint8_t code = state.weatherCode;
-  const bool animated = (code >= 51 && code <= 86) || code >= 95;
-  if (!animated || now - lastWeatherAnimationMs < 180) return false;
-  lastWeatherAnimationMs = now;
-  ++weatherAnimationFrame;
-  return true;
-}
+// Weather symbols are intentionally static local drawings; no animation worker
+// or periodic redraw is needed for this compact display.
+bool weatherUiTick(uint32_t) { return false; }
 
 void drawWeatherPage() {
-  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
+  const uint16_t bg = 0x0000;
   const uint16_t white = 0xFFFF, grey = 0x8410, yellow = 0xFFE0;
   const WeatherService::Snapshot state = weatherService.snapshot();
   const String postal = weatherService.postalCode();
 
-  spr.fillScreen(bg);
-  spr.drawRoundRect(3, 3, spr.width() - 6, spr.height() - 6, 7, blue);
+  drawFrame();
   spr.setTextDatum(TL_DATUM);
   spr.setFont(&lgfx::fonts::FreeSansBold9pt7b);
-  spr.setTextColor(cyan, bg);
-  spr.drawString(weatherUiText(WEATHER_UI_TITLE), 10, 7);
-  spr.drawFastHLine(9, 27, spr.width() - 18, blue);
-  spr.setFont(&lgfx::fonts::Font0);
   spr.setTextColor(white, bg);
-  spr.drawString(weatherUiText(weatherPage == 0 ? WEATHER_UI_TODAY : WEATHER_UI_NEXT_DAYS), 10, 32);
+  spr.drawString(weatherUiText(WEATHER_UI_TITLE), 10, 7);
+  spr.setFont(&lgfx::fonts::Font0);
 
   if (postal.length() != 5) {
-    spr.setTextColor(yellow, bg);
-    spr.drawString(weatherUiText(WEATHER_UI_POSTAL_MISSING), 12, 65);
+    drawStatusMessage(weatherUiText(WEATHER_UI_POSTAL_MISSING), yellow);
     spr.setTextColor(white, bg);
-    spr.drawString(weatherUiText(WEATHER_UI_CONFIG_PATH), 12, 88);
-    spr.drawString(weatherUiText(WEATHER_UI_POSTAL_HELP), 12, 105);
-  } else if (!state.valid && state.fetching) {
-    spr.setTextColor(yellow, bg);
-    spr.drawString(weatherUiText(WEATHER_UI_FETCHING), 12, 72);
-  } else if (!state.valid && WiFi.status() != WL_CONNECTED) {
-    spr.setTextColor(yellow, bg);
-    spr.drawString(weatherUiText(WEATHER_UI_WIFI_WAIT), 12, 72);
-  } else if (!state.valid) {
-    spr.setTextColor(yellow, bg);
-    spr.drawString(weatherUiText(WEATHER_UI_NO_DATA), 12, 72);
-  } else if (weatherPage == 0) {
-    char line[72];
+    spr.drawString(weatherUiText(WEATHER_UI_CONFIG_PATH), 12, 90);
+    spr.drawString(weatherUiText(WEATHER_UI_POSTAL_HELP), 12, 107);
+    return;
+  }
+  if (!state.valid) {
+    drawStatusMessage(weatherUiText(state.fetching ? WEATHER_UI_FETCHING :
+      (WiFi.status() != WL_CONNECTED ? WEATHER_UI_WIFI_WAIT : WEATHER_UI_NO_DATA)), yellow);
+    return;
+  }
+
+  char line[72];
+  if (weatherPage == 0) {
+    // Original MiniOS "Today" composition: location/status header, large
+    // current conditions, then four compact values along the bottom.
     snprintf(line, sizeof(line), "%s, %s", state.location, state.country);
     spr.setTextColor(white, bg);
-    spr.drawString(line, 12, 49);
-
-    drawWeatherIcon(state.weatherCode, spr.width() - 52, 77, weatherAnimationFrame);
-    spr.setFont(&lgfx::fonts::Font2);
-    spr.setTextColor(cyan, bg);
-    snprintf(line, sizeof(line), "%d C", state.temperatureC);
-    spr.drawString(line, 12, 62);
-
-    spr.setFont(&lgfx::fonts::Font0);
-    spr.setTextColor(white, bg);
-    spr.drawString(weatherCondition(state.weatherCode), 12, 87);
-    snprintf(line, sizeof(line), "%s: %d / %d C", weatherUiText(WEATHER_UI_HIGH_LOW),
-      state.days[0].maximumC, state.days[0].minimumC);
-    spr.drawString(line, 12, 105);
-    snprintf(line, sizeof(line), "%s: %u%%   %s: %u km/h", weatherUiText(WEATHER_UI_HUMIDITY),
-      static_cast<unsigned>(state.humidity), weatherUiText(WEATHER_UI_WIND),
-      static_cast<unsigned>(state.windKmh));
-    spr.drawString(line, 12, 121);
-    snprintf(line, sizeof(line), "%s: %u hPa   %s: %u%%", weatherUiText(WEATHER_UI_PRESSURE),
-      static_cast<unsigned>(state.pressureHpa), weatherUiText(WEATHER_UI_RAIN),
-      static_cast<unsigned>(state.precipitation));
-    spr.drawString(line, 12, 137);
+    spr.drawString(line, 12, 29);
     snprintf(line, sizeof(line), "%s %lu min", weatherUiText(WEATHER_UI_UPDATED),
       static_cast<unsigned long>((millis() - state.updatedAtMs) / 60000UL));
     spr.setTextColor(grey, bg);
-    spr.drawString(line, 12, 151);
+    spr.drawRightString(line, spr.width() - 12, 29);
+
+    spr.setFont(&lgfx::fonts::Font2);
+    spr.setTextColor(white, bg);
+    snprintf(line, sizeof(line), "%d C", state.temperatureC);
+    spr.drawString(line, 18, 49);
+    drawWeatherIcon(state.weatherCode, 235, 68, false);
+
+    spr.setFont(&lgfx::fonts::Font0);
+    spr.setTextColor(white, bg);
+    spr.drawString(weatherCondition(state.weatherCode), 18, 91);
+
+    spr.setTextColor(grey, bg);
+    snprintf(line, sizeof(line), "%s: %u%%", weatherUiText(WEATHER_UI_HUMIDITY),
+      static_cast<unsigned>(state.humidity));
+    spr.drawString(line, 14, 119);
+    snprintf(line, sizeof(line), "%s: %u km/h", weatherUiText(WEATHER_UI_WIND),
+      static_cast<unsigned>(state.windKmh));
+    spr.drawString(line, 166, 119);
+    snprintf(line, sizeof(line), "%s: %u%%", weatherUiText(WEATHER_UI_RAIN),
+      static_cast<unsigned>(state.precipitation));
+    spr.drawString(line, 14, 140);
+    snprintf(line, sizeof(line), "%s: %u hPa", weatherUiText(WEATHER_UI_PRESSURE),
+      static_cast<unsigned>(state.pressureHpa));
+    spr.drawString(line, 166, 140);
   } else {
-    char line[72];
-    for (uint8_t i = 0; i < WeatherService::FORECAST_DAYS; ++i) {
-      const int y = 49 + i * 19;
-      spr.setTextColor(cyan, bg);
-      spr.drawString(state.weekdays[i], 12, y);
-      snprintf(line, sizeof(line), "%d / %d C", state.days[i].maximumC, state.days[i].minimumC);
+    // Five forecast cards in one horizontal row, as specified by MiniOS.
+    spr.setTextColor(grey, bg);
+    spr.drawString(weatherUiText(WEATHER_UI_NEXT_DAYS), 12, 30);
+    const int cardWidth = 58;
+    const int startX = 8;
+    for (uint8_t i = 0; i < 5; ++i) {
+      const int center = startX + i * 62 + cardWidth / 2;
+      if (i > 0) spr.drawFastVLine(startX + i * 62 - 3, 48, 101, 0x001F);
+      spr.setTextDatum(TC_DATUM);
       spr.setTextColor(white, bg);
-      spr.drawString(line, 82, y);
-      drawWeatherIcon(state.days[i].weatherCode, spr.width() - 78, y + 4, 0, true);
+      spr.drawString(state.weekdays[i], center, 48);
+      drawWeatherIcon(state.days[i].weatherCode, center, 76, true);
+      spr.setFont(&lgfx::fonts::Font0);
+      snprintf(line, sizeof(line), "%d/%d", state.days[i].maximumC, state.days[i].minimumC);
+      spr.setTextColor(white, bg);
+      spr.drawString(line, center, 105);
       snprintf(line, sizeof(line), "%u%%", static_cast<unsigned>(state.days[i].precipitationChance));
       spr.setTextColor(grey, bg);
-      spr.drawRightString(line, spr.width() - 12, y);
+      spr.drawString(line, center, 128);
     }
+    spr.setTextDatum(TL_DATUM);
   }
 
-  spr.setTextDatum(TL_DATUM);
   spr.setFont(&lgfx::fonts::Font0);
+  spr.setTextDatum(TL_DATUM);
   spr.setTextColor(grey, bg);
   spr.drawString(weatherUiText(WEATHER_UI_SOURCE), 10, 155);
-  spr.drawString(weatherUiText(WEATHER_UI_BACK_HINT), 10, 164);
+  spr.drawString(weatherUiText(WEATHER_UI_BACK_HINT), 210, 155);
 }

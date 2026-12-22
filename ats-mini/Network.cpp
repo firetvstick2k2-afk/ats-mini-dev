@@ -80,7 +80,6 @@ enum NtpLifecycleState : uint8_t
   NTP_IDLE,
   NTP_WAITING,
   NTP_SYNCED,
-  NTP_TIMED_OUT,
   NTP_FAILED
 };
 
@@ -339,9 +338,9 @@ static void wifiConnectionTick()
   {
     wifiConnectionPending = false;
     clockReset();
-    ntpStart();
     statusShow(("Connected to WiFi network (" + WiFi.SSID() + ")").c_str(),
                ("IP : " + WiFi.localIP().toString() + " or galaxy-os.local").c_str());
+    ntpStart();
     if(!wifiSyncOnlyPending) wifiServicesStart();
     return;
   }

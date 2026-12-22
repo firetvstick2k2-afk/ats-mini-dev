@@ -922,20 +922,6 @@ void drawScreen()
     return;
   }
 
-  if(currentCmd == CMD_VOLUME)
-  {
-    drawVolumePopup();
-    spr.pushSprite(0, 0);
-    return;
-  }
-
-  if(currentCmd == CMD_BRT)
-  {
-    drawBrightnessPopup();
-    spr.pushSprite(0, 0);
-    return;
-  }
-
   // Radio controls share one full-screen value/slider popup.
   if((currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH && currentCmd != CMD_SCAN && currentCmd != CMD_SEEK) || currentCmd == CMD_BFO)
   {
@@ -1136,5 +1122,10 @@ void drawScreen()
   drawStatusOverlay();
   if(currentCmd == CMD_WIFI_INFO) drawWiFiInfoOverlay();
   drawQuickMenuOverlay();
+
+  // Value controls are painted last, over the normal radio layout.
+  if(currentCmd == CMD_VOLUME) drawVolumePopup();
+  else if(currentCmd == CMD_BRT) drawBrightnessPopup();
+
   spr.pushSprite(0, 0);
 }

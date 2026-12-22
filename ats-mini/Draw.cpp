@@ -271,7 +271,7 @@ static void drawWiFiInfoOverlay()
   else
     snprintf(lines[4], sizeof(lines[4]), "LINK: -");
 
-  snprintf(lines[5], sizeof(lines[5]), "HOST: %s", wifiActive ? "atsmini.local" : "-");
+  snprintf(lines[5], sizeof(lines[5]), "HOST: %s", wifiActive ? "galaxy-os.local" : "-");
 
   const int x = 18, y = 15, w = 284, h = 136;
   spr.fillSmoothRoundRect(x, y, w, h, 7, 0x0841);

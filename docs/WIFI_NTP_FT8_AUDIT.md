@@ -213,3 +213,12 @@ Referenz: `esp32-si4732/ats-mini`, Branch `main` (Quellcode-Stand beim Audit am 
 - [ ] FT8-WLAN-Abschaltung erst nach Prüfung der Audio-/ADC-/Task-Abhängigkeiten neu bewerten.
 
 Verifikation: Nur Quellcode gelesen und diese Dokumentation ergänzt. Keine Firmwaredatei geändert; kein Build, keine Actions, kein Flash und kein Hardwaretest.
+
+
+## 8. Verbindliche Bedienentscheidung: Lautstärke-Popup (22.12.2026)
+
+- [x] Nutzerablauf bestätigt: Menü öffnen → Lautstärke wählen → Popup bleibt sichtbar → Encoder drehen und Lautstärke wird unmittelbar angewendet → Encoder-Klick bestätigt „Back to Layout“.
+- [x] Kein automatisches Schließen, kein Inaktivitäts-Timeout und kein selbstständiger Rücksprung. Das Popup muss auch während längerer Gesprächspausen auf Kurzwelle geöffnet bleiben.
+- [x] Begründung: Der Nutzer wartet bei unterbrochenen Funkgesprächen auf den nächsten Sprachbeitrag und regelt erst dann die Lautstärke. Ein automatisches Schließen würde unnötige erneute Menünavigation erzwingen.
+- [x] Die vorhandene Encoder-Klick-Bestätigung (clickVolume() setzt currentCmd = CMD_NONE) entspricht diesem Bedienkonzept; die Lautstärke wird durch doVolume() sofort über rx.setVolume(volume) gesetzt.
+- [x] Punkt „Timeout-/Popup-Lebenszyklus weiter untersuchen“ entfällt; das Verhalten ist eine bewusste UX-Entscheidung und kein Fehler.

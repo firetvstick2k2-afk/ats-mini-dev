@@ -2563,3 +2563,11 @@ Keine Firmwaredateien wurden in diesem Schritt geändert. Kein Build, keine Acti
 - [x] Encoder-Drehung ändert die Lautstärke sofort; der abschließende Klick führt zurück zur Radioansicht („Back to Layout“).
 - [x] Kein automatischer Timeout und kein automatisches Schließen bei längerer Inaktivität. Hintergrund: Bei Kurzwellen-Funkgesprächen können längere Sprechpausen auftreten; der Nutzer wartet im geöffneten Popup auf den passenden Moment zur Lautstärkeanpassung.
 - [x] Eine erneute Menü-Navigation nach Gesprächspausen muss vermieden werden.
+
+
+## Lautstärke-Popup: Timeout-Korrektur (22.12.2026)
+
+- [x] `CMD_VOLUME` aus dem globalen `ELAPSED_COMMAND`-Menütimeout ausgenommen. Das Popup schließt nicht mehr selbstständig nach Inaktivität.
+- [x] Drehung ändert Lautstärke unmittelbar; Encoder-Klick bestätigt „Back to Layout“.
+- [ ] Hardwaretest bei längerer Kurzwellen-Sprechpause durchführen.
+- [x] Commit: `4f1ce31b65d1e4c607163f79e46401b7b09bcb3b` auf `development`.

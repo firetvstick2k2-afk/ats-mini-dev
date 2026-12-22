@@ -2681,3 +2681,10 @@ Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden 
 - [ ] Noch keine Build- oder Compilerprüfung; keine GitHub Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet.
 - [x] Ausschließlich Branch `development`; `main` blieb unangetastet.
 - Code-Commit: b00b4c1cd2bc744d4aac7f44cc14cf8c62405a9d
+
+
+### Nachkorrektur / Abschlussprüfung der WLAN-Stufe
+- [x] Nach dem ersten Code-Commit den alten, nun ungenutzten synchronen `wifiConnect()`-Rest samt `WiFiMulti`-Abhängigkeit entfernt.
+- [x] Aktueller Netzwerk-Code-Commit: `ec8f5bd087ba936abe108762db0bb4f9e699e9bc` (vorherige Lifecycle-Implementierung: `b00b4c1cd2bc744d4aac7f44cc14cf8c62405a9d`).
+- [x] Nachkontrolle des aktuellen `Network.cpp`: keine `WiFiMulti`-Referenzen, keine alte `wifiConnect()`-Funktion; `wifiConnectStart()` und `wifiConnectionTick()` vorhanden; keine `delay()`-Warteschleife im neuen Verbindungsabschnitt.
+- [ ] Compilerprüfung bleibt offen. Der alte Verbindungsweg ist aus dem Quelltext entfernt; erst der Nutzer-Build bestätigt die tatsächliche Kompilierbarkeit auf den verwendeten ESP32-Profilen.

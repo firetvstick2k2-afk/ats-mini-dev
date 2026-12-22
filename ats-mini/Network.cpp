@@ -385,7 +385,7 @@ static bool wifiConnect()
   // Done with preferences
   prefs.end();
 
-  statusShow("Connecting to WiFi network...", nullptr, 0);
+  statusShow("Connecting to WiFi network...", "Please wait...", 0);
   drawScreen();
 
   consumeAbortPending();

@@ -2755,3 +2755,38 @@ Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden 
 
 ### Arbeitsauftrag für den neuen Chat
 **Bitte direkt mit dem NTP-Lifecycle weitermachen. Zuerst den aktuellen GitHub-Stand auf `development` abrufen, die relevanten Dateien und APIs prüfen und danach die nicht-blockierende NTP-Zustandsmaschine implementieren. Vor jeder Dateiänderung aktuelle Blob-SHAs abrufen. Änderungen und offene Punkte fortlaufend in dieser Datei dokumentieren. Keine Builds und keine GitHub Actions starten.**
+
+
+## Galaxy OS – Nicht-blockierender NTP-Lifecycle (22.12.2026)
+
+### Umsetzung auf `development`
+- [x] Den blockierenden `NTPClient::update()`-Pfad und die alte 60-Sekunden-Abfrage aus `ats-mini.ino` entfernt.
+- [x] NTP läuft jetzt über ESP-IDF SNTP mit `configTime()`; die Radio-Hauptschleife wartet weder auf DNS noch auf UDP-Antworten.
+- [x] Synchronisierungsergebnis wird über `sntp_set_time_sync_notification_cb()` signalisiert und im regulären `netTickTime()`-Tick ausgewertet.
+- [x] UTC wird nur nach einem tatsächlichen SNTP-Callback und einer plausiblen Epoch-Zeit ab 2026 als verfügbar markiert. `clockSetEpoch()` und die bestehende UTC-interne Zeitbasis bleiben erhalten.
+- [x] Drei Server konfiguriert: `0.pool.ntp.org`, `1.pool.ntp.org`, `time.google.com`.
+- [x] Initiales Zeitfenster: 45 Sekunden; danach maximal zwei Neustarts über `sntp_restart()` (insgesamt drei Versuche).
+- [x] SNTP-Folgeabgleich auf vier Stunden gesetzt.
+- [x] Statuskarte zeigt Synchronisierungsstart, Wiederholungsversuche, Erfolg und endgültigen Fehler. Die WLAN-Erfolgsmeldung wird vor dem NTP-Overlay gesetzt, damit der NTP-Status anschließend sichtbar bleibt.
+- [x] `NET_SYNC` trennt WLAN erst nach Callback und bestätigter gültiger UTC-Zeit. Bei endgültigem Fehler bleibt WLAN aktiv und der Fehler wird sichtbar gemeldet.
+- [x] FT8-Decoder, Audio-/ADC-Dienste und Menüvorlagen wurden für diesen NTP-Schritt nicht geändert.
+
+### Geänderte Dateien / Commits
+- [x] `ats-mini/Network.cpp` – NTP-Zustandsmaschine, SNTP-Callback, begrenzte Wiederholungen und Vier-Stunden-Intervall. Commits: `b6b3fdb735464ce3b5de080d213bdb0fe36d8dd6`, `9de1093502d1c906a43da28c53984f5988d9a94c`, `0363b88ab36f1a026ea8e6fdde031740d417a478`.
+- [x] `ats-mini/ats-mini.ino` – alte zeitgesteuerte `ntpSyncTime()`-Abfrage aus dem Hauptloop entfernt. Commit: `1fb7cbb2ebb47ad9c6b789716096538a8c55ee5b`.
+
+### Verifikation / Grenzen
+- [x] Vor jeder Änderung aktuelle Datei und Blob-SHA aus `development` abgerufen.
+- [x] Quelltext nachverfolgt: NTP-Lifecycle wird im zentralen Netzwerk-Tick verarbeitet; kein `NTPClient::update()` mehr im Loop.
+- [x] Espressif-Dokumentation bestätigt die verwendeten SNTP-Mechanismen: Callback, Synchronisierungsintervall und `sntp_restart()`.
+- [ ] Compilerprüfung / Nutzer-Build steht aus. Insbesondere die Verfügbarkeit der SNTP-Header/API im festgelegten ESP32 Arduino Core 3.3.12 muss im Nutzer-Build bestätigt werden.
+- [ ] Gerätetest: Start mit NET_SYNC, erfolgreicher UTC-Abgleich und anschließendes WLAN-Abschalten.
+- [ ] Gerätetest: keine Antwort, drei Zeitfenster, sichtbarer Fehler und WLAN bleibt bei NET_SYNC-Fehler verbunden.
+- [ ] Gerätetest: regulärer WLAN-Modus, UTC-Anzeige, Vier-Stunden-Folgeabgleich und Verhalten nach WLAN-Verlust/Wiederverbindung.
+- [ ] Datum/Uhrzeit-Menüs, manuelle Zeit und RDS-CT bleiben separate Folgeprüfung.
+- [ ] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet. Ausschließlich `development`; `main` blieb unangetastet.
+
+### Hinweise für die Fortsetzung
+- Die SNTP-Bibliothek führt den periodischen Vier-Stunden-Abgleich selbstständig aus. Die Zustandsmaschine verwaltet den initialen Abgleich und die begrenzten Neustarts.
+- `ntpIsAvailable()` fragt jetzt die bestehende Systemuhr-Verfügbarkeit über `clockAvailable()` ab.
+- Die alte Funktion `ntpSyncTime()` bleibt als kompatibler Tick-Einstieg erhalten; die Hauptschleife ruft sie nicht mehr separat auf.

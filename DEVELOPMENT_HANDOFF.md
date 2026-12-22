@@ -2688,3 +2688,70 @@ Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden 
 - [x] Aktueller Netzwerk-Code-Commit: `ec8f5bd087ba936abe108762db0bb4f9e699e9bc` (vorherige Lifecycle-Implementierung: `b00b4c1cd2bc744d4aac7f44cc14cf8c62405a9d`).
 - [x] Nachkontrolle des aktuellen `Network.cpp`: keine `WiFiMulti`-Referenzen, keine alte `wifiConnect()`-Funktion; `wifiConnectStart()` und `wifiConnectionTick()` vorhanden; keine `delay()`-Warteschleife im neuen Verbindungsabschnitt.
 - [ ] Compilerprüfung bleibt offen. Der alte Verbindungsweg ist aus dem Quelltext entfernt; erst der Nutzer-Build bestätigt die tatsächliche Kompilierbarkeit auf den verwendeten ESP32-Profilen.
+
+
+## Galaxy OS – Übergabe NTP-Lifecycle (22.12.2026)
+
+### Verbindlicher Ausgangspunkt
+- Repository: `firetvstick2k2-afk/ats-mini-dev`
+- Arbeitsbranch: ausschließlich `development`; `main` bleibt unangetastet.
+- Systemname: **Galaxy OS**
+- DHCP-Hostname: `galaxy-os`
+- mDNS-Adresse: `galaxy-os.local`
+- Diese Übergabe baut auf dem zuletzt geprüften WLAN-Lifecycle auf. Vor jeder weiteren Änderung Dateien erneut aus dem aktuellen Branch abrufen und deren aktuelle Blob-SHAs verwenden.
+
+### Bereits umgesetzt – WLAN und Status
+- [x] Kompakte Statuskarte für WLAN-Verbindungsstart, Erfolg und Fehler über dem Radio-Layout; bestehende Statusverwaltung wird wiederverwendet.
+- [x] WLAN-Informationsanzeige verwendet `galaxy-os.local`.
+- [x] Blockierender `WiFiMulti.run()`-Verbindungsweg entfernt.
+- [x] WLAN-Verbindungsstart über `WiFi.begin()`; Fortschritt wird im Hauptloop über `netTickTime()` / `wifiConnectionTick()` verarbeitet.
+- [x] Bis zu drei gespeicherte Zugangsdaten werden nacheinander versucht; 10 Sekunden je Zugang, maximal 30 Sekunden insgesamt.
+- [x] AP-only und AP+STA werden berücksichtigt; Webserver/mDNS werden nach erfolgreichem Verbindungsaufbau passend gestartet.
+- [x] Die beiden FT8-Decoderalgorithmen und ihre Einstiegspunkte wurden in dieser WLAN-Stufe nicht geändert.
+
+### Relevante Commits
+- `b00b4c1cd2bc744d4aac7f44cc14cf8c62405a9d` – erste nicht-blockierende WLAN-Lifecycle-Stufe.
+- `ec8f5bd087ba936abe108762db0bb4f9e699e9bc` – ungenutzten synchronen WiFiMulti-Verbindungsweg entfernt.
+- `934cb63560062ebe2065b5bd42621255dd95def0` – Dokumentations-/Prüfkorrektur.
+- Frühere WLAN-/Galaxy-OS-Status-Commits sind in den Abschnitten weiter oben dokumentiert.
+
+### Letzter bekannter Quellstand vor der nächsten Arbeit
+- `ats-mini/Network.cpp` Blob-SHA: `bfdc0ee0b7d761a949903d08d453bf98f90c2dee`
+- `DEVELOPMENT_HANDOFF.md` Blob-SHA vor dieser Übergabe: `2250d1b4ec1d4decf11e6667f334fee09add0cfb`
+- Diese SHAs sind historische Anker und dürfen nicht ungeprüft für weitere Änderungen verwendet werden. Vor dem nächsten Edit den aktuellen GitHub-Stand erneut abrufen.
+- Der aktuelle Stand wurde in diesem Übergabeschritt auf `development` aus GitHub abgerufen; die vorstehende Dokumentation wird mit diesem Commit ergänzt.
+
+### Nächster Arbeitsschritt: NTP-Lifecycle
+- [ ] Zuerst aktuellen Stand von `Network.cpp`, `Utils.cpp`, `ats-mini.ino` sowie benötigten Zeit-/Storage-Dateien auf `development` abrufen und relevante APIs/SHAs prüfen.
+- [ ] Bestehenden UTC-Zeitpfad vollständig nachverfolgen: `ntpSyncTime()`, `clockReset()`, `clockAvailable()`, `clockSetEpoch()`, NTPClient und Aufrufe im Hauptloop.
+- [ ] Die alte synchrone NTP-Warteschleife aus dem früheren `netInit()`-Ablauf nicht wieder einführen.
+- [ ] Eine nicht-blockierende NTP-Zustandsmaschine implementieren: warten auf WLAN, Synchronisierung starten, Ergebnis/Timeout auswerten, begrenzte Wiederholungen und regelmäßige spätere Synchronisierung.
+- [ ] Statusphasen über die vorhandene kompakte Statuskarte anzeigen: z. B. „Synchronisiere UTC …“, Erfolg „Zeit synchronisiert“ und verständliche Fehler-/Timeoutmeldung.
+- [ ] `NET_SYNC` darf WLAN erst nach bestätigter erfolgreicher UTC-Synchronisierung abschalten. Bei Fehler/Timeout muss der Zustand eindeutig und ohne Hängenbleiben enden.
+- [ ] UTC bleibt die interne Systemzeit (`TZ=UTC0`); UTC-Offset wird separat auf lokale Anzeige angewendet.
+- [ ] Vor Änderungen prüfen, wie NTP-Client und ESP32 Arduino Core 3.3.12 zusammenspielen; keine ungeprüften Upstream-APIs übernehmen.
+- [ ] Automatische WLAN-Wiederverbindung und Hidden-SSID-Verhalten im Zusammenhang mit NTP berücksichtigen, aber den NTP-Schritt klar isolieren.
+
+### FT8 – wichtige Schutzbedingungen
+- [x] Beide FT8-Decoderalgorithmen bleiben unverändert.
+- [x] Beide FT8-Einstiegspfade verlangen derzeit gültige UTC-Zeit für synchronisierten Betrieb.
+- [ ] Vor jeder Änderung am bisherigen WLAN-Aus-Verhalten prüfen, ob ADC-/Audioaufnahme oder Decoder-Worker WLAN tatsächlich ausschließen müssen.
+- [ ] Nicht einfach den `wifiOff`-Zwang in `FtxDecoderService::enter()` entfernen. Erst Hardware-/Task-Konflikte und die gewünschte Betriebsart klären.
+- [ ] Offline-Signalsynchronisation darf nicht als echte UTC-Systemzeit ausgegeben werden.
+- [ ] Ziel: beide Decoder erhalten dieselbe zuverlässige UTC-Zeitbasis; Decoderalgorithmen selbst bleiben unangetastet.
+
+### Datum/Uhrzeit und Persistenz – danach
+- [ ] Prüfen, ob manuell gesetzte Zeit über Neustarts gespeichert und wiederhergestellt wird.
+- [ ] Persistenz und Anzeige von `utcOffsetIdx` prüfen.
+- [ ] Zusammenspiel von manueller Zeit, NTP und RDS-CT untersuchen.
+- [ ] Datum-/Uhrzeit-Menüs und UTC-Offset-Menüs am Gerät durch den Nutzer testen lassen.
+
+### Bekannte Risiken / noch nicht verifiziert
+- [ ] Hidden-SSID-Einstellung `wifiscanhidden`: wird noch gelesen, aber der neue direkte `WiFi.begin()`-Pfad ersetzt den früheren WiFiMulti-Scanmechanismus. Verhalten gezielt prüfen.
+- [ ] Reihenfolge der gespeicherten WLAN-Zugangsdaten ist jetzt sequenziell und nicht zwingend nach Signalstärke sortiert.
+- [ ] Automatische Wiederverbindung nach späterem Verbindungsverlust ist noch nicht abgeschlossen.
+- [ ] ESP32-Core-Kompatibilität von `WiFi.disconnect(false, false)`, Hidden-SSID-Verhalten und Statusübergänge muss durch Nutzer-Build und Gerätetest bestätigt werden.
+- [ ] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest durch ChatGPT durchgeführt. Die bisherige Arbeit ist Quellcode-/Dokumentationsarbeit, keine Gerätevalidierung.
+
+### Arbeitsauftrag für den neuen Chat
+**Bitte direkt mit dem NTP-Lifecycle weitermachen. Zuerst den aktuellen GitHub-Stand auf `development` abrufen, die relevanten Dateien und APIs prüfen und danach die nicht-blockierende NTP-Zustandsmaschine implementieren. Vor jeder Dateiänderung aktuelle Blob-SHAs abrufen. Änderungen und offene Punkte fortlaufend in dieser Datei dokumentieren. Keine Builds und keine GitHub Actions starten.**

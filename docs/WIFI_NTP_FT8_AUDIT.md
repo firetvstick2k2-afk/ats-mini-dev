@@ -248,7 +248,7 @@ Verifikation: Nur Quellcode gelesen und diese Dokumentation ergänzt. Keine Firm
 - [x] Die NTP-API ist unterschiedlich (NTPClient gegenüber ESP-SNTP). Vor Umstellung müssen die tatsächlich installierte ESP32-Arduino-Core-Version und die verfügbaren SNTP-APIs im Build-Setup festgestellt werden.
 - [x] Die Original-API WiFi.STA.connected(), esp_sntp_* und configTime() darf nicht ohne Versionsprüfung vorausgesetzt werden.
 - [x] Der Original-Callback darf keine UI-/Radio-Funktionen aufrufen; das atomare Flag und die Verarbeitung im Hauptloop sind das zu bewahrende Muster.
-- [ ] Build-Konfiguration/Dependency-Manifest im Dev-Repository lokalisieren und ESP32-Core-Version sowie WiFi-/SNTP-API verifizieren.
+- [x] Build-Konfiguration `ats-mini/sketch.yaml` gefunden: ESP32 Arduino Core 3.3.12; NTPClient 3.2.1; ESP Async WebServer 3.12.1; Async TCP 3.5.0. Diese konkreten Versionen sind Grundlage für den API-Abgleich.
 - [ ] Dev-Webserver- und AP-Lebenszyklus gegen jeden Netzwerkzustand abgleichen; Server nicht mehrfach registrieren/starten.
 - [ ] Entscheiden, ob die bestehende NTPClient-Abhängigkeit entfernt oder zunächst in einer Übergangslösung beibehalten wird.
 - [ ] Danach WLAN-Zustandsmaschine in kleinen, prüfbaren Schritten integrieren; keine FT8-Vertragsänderung ohne separaten Audio-/Timing-Nachweis.
@@ -271,3 +271,17 @@ Verifikation: Nur Quellcode gelesen und diese Dokumentation ergänzt. Keine Firm
 - [x] Änderung auf `development`, Commit `4f1ce31b65d1e4c607163f79e46401b7b09bcb3b`.
 - [ ] Hardwaretest: längere Funkpause im Lautstärke-Popup abwarten, Lautstärke verändern und per Encoder-Klick zurückkehren.
 - [x] Kein Build, keine GitHub Actions, kein Flash gestartet.
+
+
+## 11. Build-Manifest und nächste WLAN-Portierungsstufe (22.12.2026)
+
+- [x] `ats-mini/sketch.yaml` auf `development` geprüft: ESP32 Arduino Core 3.3.12 in beiden ESP32-S3-Profilen; NTPClient 3.2.1; ESP Async WebServer 3.12.1; Async TCP 3.5.0.
+- [x] Damit ist die zuvor offene Suche nach der Build-/Dependency-Konfiguration erledigt.
+- [x] Originale WLAN-Zustandsmaschine vollständig in ihren Kernpfaden verglichen: asynchroner Scan, optionale Hidden-SSID-Probes, nach RSSI sortierte Versuche, getrennte Association-/DHCP-Phasen, Retry, Online-/SNTP-Status.
+- [x] Dev-spezifische Anforderungen festgehalten: `RECEIVER_NAME` AP, feste AP-IP 10.1.1.1, drei gespeicherte SSIDs, Login-Konfiguration, `mini-os` Hostname, Webserver mit umfangreichen Routen, mDNS und OTA müssen erhalten bleiben.
+- [x] Lautstärke-Popup Timeout-Fehler behoben; Details in Abschnitt 10.
+- [ ] Nächster Code-Schritt: Original-Zustandsmaschine in Dev-Network.cpp gezielt adaptieren und NTP zunächst als getrennten Schritt behandeln; vor NTP-API-Wechsel Core-3.3.12-SNTP-Signaturen und Uhrzustandsfunktionen abgleichen.
+- [ ] Nach Netzwerkumbau: NTP-Client entfernen oder ersetzen, Statusmeldungen im Hauptloop integrieren, `NET_SYNC` und AP+STA testen.
+- [ ] FT8-WLAN-Konflikt bleibt separat offen; Decoder-Service und Algorithmen bis zum Nachweis unangetastet lassen.
+
+Verifikation: Quellcode und Manifest gelesen; nur Dokumentation sowie die gezielte Timeout-Ausnahme für `CMD_VOLUME` geändert. Kein Build, keine Actions, kein Flash und kein Hardwaretest.

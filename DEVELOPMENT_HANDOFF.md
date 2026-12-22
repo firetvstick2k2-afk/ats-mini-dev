@@ -2571,3 +2571,24 @@ Keine Firmwaredateien wurden in diesem Schritt geändert. Kein Build, keine Acti
 - [x] Drehung ändert Lautstärke unmittelbar; Encoder-Klick bestätigt „Back to Layout“.
 - [ ] Hardwaretest bei längerer Kurzwellen-Sprechpause durchführen.
 - [x] Commit: `4f1ce31b65d1e4c607163f79e46401b7b09bcb3b` auf `development`.
+
+
+## Kontextuelle Popup-/Overlay-Bedienung für Menüpunkte (22.12.2026)
+
+### Nutzerentscheidung
+- [x] Grundsatz: Geeignete Menü-Unterpunkte sollen direkt als kompaktes Popup/Overlay über dem weiterhin sichtbaren Radio-Layout bedient werden, statt mehrere vollständige Menübildschirme bzw. unnötige Untermenüebenen zu öffnen.
+- [x] Lautstärke: Auswahl im Hauptmenü soll direkt das mittige Volume-Popup über dem Radio-Layout zeigen. Das separate Zwischenmenü (bisheriger Bild-2-Zustand) entfällt. Optische Referenz für den Kasten ist Bild 3 des Nutzers.
+- [x] Der Overlay-Hintergrund darf nicht den gesamten Bildschirm mit einer leeren Menüseite ersetzen; das Radio-Layout bleibt sichtbar.
+- [x] Beispiele für weitere geeignete Anwendungen: Helligkeit sowie WLAN-Statusmeldungen wie „Verbinde mit WLAN …“ und „Verbunden mit WLAN …“.
+- [x] Die Regel gilt kontextabhängig: Nur dort, wo eine kompakte Overlay-Bedienung oder Statusmeldung sinnvoll ist. Komplexe Menüs/Einstellungen, die echte Auswahl- oder Eingabeschritte benötigen, bleiben eigenständige Ansichten, sofern ein Popup keinen besseren Bedienablauf bietet.
+- [x] Ziel ist eine flache, direkte Bedienung mit möglichst wenigen Encoder-Klicks und ohne unnötige Menüebenen.
+
+### Umsetzung noch offen
+- [ ] Zuerst vorhandene Volume-Zeichenroutine und Command-/Draw-/Encoder-Fluss prüfen; das vorhandene Timeout-Fix-Verhalten beibehalten.
+- [ ] Lautstärke-Auswahl direkt in das Overlay über dem Radio-Layout routen; Zwischenmenü entfernen bzw. überspringen, ohne Lautstärkeregelung oder Rückkehrverhalten zu beschädigen.
+- [ ] Helligkeitssteuerung und weitere passende einfache Werteinstellungen auf Eignung für dasselbe Overlay-Muster prüfen.
+- [ ] WLAN-Verbindungs- und Erfolgsmeldungen als nicht-blockierende Status-Overlays über dem Radio-Layout anzeigen; Statusphasen und automatische Rückkehr nach Erfolg/Fehler berücksichtigen.
+- [ ] Alle drei Menüvorlagen (DE/EN/IT) auf identische Struktur und Command-Routing prüfen, sofern Menüdefinitionen geändert werden.
+- [ ] Gerätetest durch den Nutzer; kein Build/Actions/Flash durch ChatGPT starten.
+
+Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden keine Firmwaredateien geändert. Ausschließlich Branch `development`; `main` blieb unangetastet.

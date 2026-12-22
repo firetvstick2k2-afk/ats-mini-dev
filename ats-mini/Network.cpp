@@ -24,6 +24,7 @@
 #include <new>
 
 #include <WiFi.h>
+#include <WiFiMulti.h>
 #include <WiFiUdp.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
@@ -35,6 +36,7 @@
 #include <esp_system.h>
 
 #define CONNECT_TIME  3000  // Time of inactivity to start connecting WiFi
+#define WIFI_MULTI_TOTAL_TIMEOUT  30000
 #define SPLASH_MAX_FILE_SIZE (512U * 1024U)
 static const char *WEB_DIAG_PATH = "/web-diagnostics.log";
 
@@ -42,6 +44,7 @@ static const char *WEB_DIAG_PATH = "/web-diagnostics.log";
 #define WIFI_POWER_LEVEL WIFI_POWER_17dBm
 #endif
 
+WiFiMulti wifiMulti;
 
 //
 // Access Point (AP) mode settings
@@ -59,18 +62,6 @@ static uint32_t connectTime = 0;
 String loginUsername = "";
 String loginPassword = "";
 static bool wifiScanHidden = false;
-static String wifiSavedSsid[3];
-static String wifiSavedPassword[3];
-static uint8_t wifiSavedCount = 0;
-static uint8_t wifiSavedIndex = 0;
-static uint8_t wifiActiveNetMode = NET_OFF;
-static uint32_t wifiAttemptStarted = 0;
-static uint32_t wifiConnectionStarted = 0;
-static bool wifiServicesStarted = false;
-static bool wifiConnectionPending = false;
-static bool wifiSyncOnlyPending = false;
-static constexpr uint32_t WIFI_ATTEMPT_TIMEOUT = 10000;
-static constexpr uint32_t WIFI_CONNECTION_TIMEOUT = 30000;
 
 // AsyncWebServer object on port 80
 AsyncWebServer server(80);
@@ -80,10 +71,7 @@ WiFiUDP ntpUDP;
 NTPClient ntpClient(ntpUDP, "pool.ntp.org");
 
 static bool wifiInitAP();
-static void wifiConnectStart();
-static void wifiConnectionTick();
-static void wifiServicesStart();
-static void wifiConnectionFailed();
+static bool wifiConnect();
 static void webInit();
 static void wifiRegisterPowerLevelCallback();
 static void wifiPowerLevelOnEvent(WiFiEvent_t event);
@@ -168,12 +156,13 @@ void netRequestConnect()
 void netTickTime()
 {
   otaTick();
+
+  // Connect to WiFi if requested
   if(itIsTimeToWiFi && ((millis() - connectTime) > CONNECT_TIME))
   {
-    itIsTimeToWiFi = false;
     netInit(wifiModeIdx);
+    itIsTimeToWiFi = false;
   }
-  wifiConnectionTick();
 }
 
 //
@@ -208,133 +197,103 @@ char *getWiFiIPAddress()
 //
 // Stop WiFi hardware
 //
-
 void netStop()
 {
-  wifiConnectionPending = false;
-  wifiSyncOnlyPending = false;
-  wifiServicesStarted = false;
-  wifiSavedCount = 0;
-  wifiSavedIndex = 0;
   tcpStop();
   wifi_mode_t mode = WiFi.getMode();
+
   MDNS.end();
-  if((mode==WIFI_STA) || (mode==WIFI_AP_STA)) WiFi.disconnect(true);
-  if((mode==WIFI_AP) || (mode==WIFI_AP_STA)) WiFi.softAPdisconnect(true);
+
+  // If network connection up, shut it down
+  if((mode==WIFI_STA) || (mode==WIFI_AP_STA))
+    WiFi.disconnect(true);
+
+  // If access point up, shut it down
+  if((mode==WIFI_AP) || (mode==WIFI_AP_STA))
+    WiFi.softAPdisconnect(true);
+
   WiFi.mode(WIFI_MODE_NULL);
 }
 
+//
+// Initialize WiFi network and services
+//
 void netInit(uint8_t netMode)
 {
+  // Always disable WiFi first
   netStop();
   wifiRegisterPowerLevelCallback();
-  wifiActiveNetMode = netMode;
-  if(netMode == NET_OFF) return;
+
   switch(netMode)
   {
-    case NET_AP_ONLY: WiFi.mode(WIFI_AP); wifiInitAP(); break;
-    case NET_AP_CONNECT: WiFi.mode(WIFI_AP_STA); wifiInitAP(); break;
-    default: WiFi.mode(WIFI_STA); break;
-  }
-  WiFi.setHostname("galaxy-os");
-  if(netMode <= NET_AP_ONLY)
-  {
-    statusShow(("Use Access Point " + String(apSSID)).c_str(),
-               ("IP : " + WiFi.softAPIP().toString() + " or galaxy-os.local").c_str());
-    wifiServicesStart();
-    return;
-  }
-  wifiConnectStart();
-}
-
-static void wifiServicesStart()
-{
-  if(wifiServicesStarted || wifiActiveNetMode == NET_SYNC) return;
-  webInit();
-  MDNS.begin("galaxy-os");
-  MDNS.addService("http", "tcp", 80);
-  wifiServicesStarted = true;
-}
-
-static void wifiConnectionFailed()
-{
-  wifiConnectionPending = false;
-  if(wifiActiveNetMode == NET_AP_CONNECT)
-  {
-    statusShow(("Use Access Point " + String(apSSID)).c_str(),
-               ("IP : " + WiFi.softAPIP().toString() + " or galaxy-os.local").c_str());
-    wifiServicesStart();
-  }
-  else statusShow("WiFi connection failed", "No saved network available");
-}
-
-static void wifiConnectStart()
-{
-  prefs.begin("network", true, STORAGE_PARTITION);
-  loginUsername = prefs.getString("loginusername", "");
-  loginPassword = prefs.getString("loginpassword", "");
-  wifiScanHidden = prefs.getBool("wifiscanhidden", false);
-  wifiSavedCount = 0;
-  for(uint8_t j = 0; j < 3; j++)
-  {
-    char nameSSID[16], namePASS[16];
-    sprintf(nameSSID, "wifissid%d", j + 1);
-    sprintf(namePASS, "wifipass%d", j + 1);
-    String ssid = prefs.getString(nameSSID, "");
-    String password = prefs.getString(namePASS, "");
-    if(ssid.length() && wifiSavedCount < 3)
-    {
-      wifiSavedSsid[wifiSavedCount] = ssid;
-      wifiSavedPassword[wifiSavedCount] = password;
-      wifiSavedCount++;
-    }
-  }
-  prefs.end();
-  consumeAbortPending();
-  statusShow("Connecting to WiFi network...", "Please wait...", 0);
-  drawScreen();
-  wifiSavedIndex = 0;
-  wifiConnectionStarted = millis();
-  wifiAttemptStarted = wifiConnectionStarted;
-  wifiConnectionPending = true;
-  wifiSyncOnlyPending = (wifiActiveNetMode == NET_SYNC);
-  if(wifiSavedCount == 0) { wifiConnectionFailed(); return; }
-  WiFi.begin(wifiSavedSsid[wifiSavedIndex].c_str(), wifiSavedPassword[wifiSavedIndex].c_str());
-}
-
-static void wifiConnectionTick()
-{
-  if(!wifiConnectionPending) return;
-  if(consumeAbortPending())
-  {
-    WiFi.disconnect();
-    wifiConnectionPending = false;
-    wifiConnectionFailed();
-    return;
-  }
-  if(WiFi.status() == WL_CONNECTED)
-  {
-    wifiConnectionPending = false;
-    ntpClient.setUpdateInterval(5 * 60 * 1000);
-    clockReset();
-    statusShow(("Connected to WiFi network (" + WiFi.SSID() + ")").c_str(),
-               ("IP : " + WiFi.localIP().toString() + " or galaxy-os.local").c_str());
-    if(!wifiSyncOnlyPending) wifiServicesStart();
-    return;
-  }
-  const uint32_t now = millis();
-  if((now - wifiConnectionStarted) >= WIFI_CONNECTION_TIMEOUT ||
-     (now - wifiAttemptStarted) >= WIFI_ATTEMPT_TIMEOUT)
-  {
-    WiFi.disconnect(false, false);
-    wifiSavedIndex++;
-    if(wifiSavedIndex < wifiSavedCount && (now - wifiConnectionStarted) < WIFI_CONNECTION_TIMEOUT)
-    {
-      wifiAttemptStarted = now;
-      WiFi.begin(wifiSavedSsid[wifiSavedIndex].c_str(), wifiSavedPassword[wifiSavedIndex].c_str());
+    case NET_OFF:
+      // Do not initialize WiFi if disabled
       return;
-    }
-    wifiConnectionFailed();
+    case NET_AP_ONLY:
+      // Start WiFi access point if requested
+      WiFi.mode(WIFI_AP);
+      wifiInitAP();
+      break;
+    case NET_AP_CONNECT:
+      // Start WiFi access point if requested
+      WiFi.mode(WIFI_AP_STA);
+      wifiInitAP();
+      break;
+    default:
+      // No access point
+      WiFi.mode(WIFI_STA);
+      break;
+  }
+
+  // Use the same hostname for DHCP and mDNS access.
+  WiFi.setHostname("galaxy-os");
+
+  // Initialize WiFi and try connecting to a network
+  if(netMode>NET_AP_ONLY && wifiConnect())
+  {
+    // NTP time updates will happen every 5 minutes
+    ntpClient.setUpdateInterval(5*60*1000);
+
+    // Get NTP time from the network
+    clockReset();
+    for(int j=0 ; j<10 ; j++)
+      if(ntpSyncTime()) break; else delay(500);
+
+    // Start the result timeout after the blocking time synchronization.
+    if(netMode!=NET_SYNC)
+      statusShow(
+        ("Connected to WiFi network (" + WiFi.SSID() + ")").c_str(),
+        ("IP : " + WiFi.localIP().toString() + " or galaxy-os.local").c_str()
+      );
+    else
+      statusShow(nullptr);
+  }
+  else if(netMode==NET_AP_ONLY || netMode==NET_AP_CONNECT)
+  {
+    // Show the access point details when it is the available connection.
+    statusShow(
+      ("Use Access Point " + String(apSSID)).c_str(),
+      ("IP : " + WiFi.softAPIP().toString() + " or galaxy-os.local").c_str()
+    );
+  }
+  else
+    statusShow("Connecting to WiFi network...", "No WiFi connection");
+
+  // If only connected to sync...
+  if(netMode==NET_SYNC)
+  {
+    // Drop network connection
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_MODE_NULL);
+  }
+  else
+  {
+    // Initialize web server for remote configuration
+    webInit();
+
+    // Initialize mDNS
+    MDNS.begin("galaxy-os"); // Set the hostname to "galaxy-os.local"
+    MDNS.addService("http", "tcp", 80);
   }
 }
 
@@ -398,6 +357,57 @@ static bool wifiInitAP()
 //
 // Connect to a WiFi network
 //
+static bool wifiConnect()
+{
+  // Clean credentials
+  wifiMulti.APlistClean();
+
+  // Get the preferences
+  prefs.begin("network", true, STORAGE_PARTITION);
+  loginUsername = prefs.getString("loginusername", "");
+  loginPassword = prefs.getString("loginpassword", "");
+  wifiScanHidden = prefs.getBool("wifiscanhidden", false);
+
+  // Try connecting to known WiFi networks
+  for(int j=0 ; (j<3) ; j++)
+  {
+    char nameSSID[16], namePASS[16];
+    sprintf(nameSSID, "wifissid%d", j+1);
+    sprintf(namePASS, "wifipass%d", j+1);
+
+    String ssid = prefs.getString(nameSSID, "");
+    String password = prefs.getString(namePASS, "");
+
+    if(ssid != "")
+      wifiMulti.addAP(ssid.c_str(), password.c_str());
+  }
+
+  // Done with preferences
+  prefs.end();
+
+  statusShow("Connecting to WiFi network...", "Please wait...", 0);
+  drawScreen();
+
+  consumeAbortPending();
+  wl_status_t wifiStatus = WL_NO_SSID_AVAIL;
+  uint32_t start = millis();
+  while(((millis() - start)<WIFI_MULTI_TOTAL_TIMEOUT) && (wifiStatus!=WL_CONNECTED))
+  {
+    wifiStatus = (wl_status_t)wifiMulti.run(5000, wifiScanHidden);
+
+    if(consumeAbortPending())
+    {
+      WiFi.disconnect();
+      break;
+    }
+
+    if((wifiStatus!=WL_CONNECTED) && ((millis() - start)<WIFI_MULTI_TOTAL_TIMEOUT))
+      delay(1000);
+  }
+
+  return(wifiStatus == WL_CONNECTED);
+}
+
 //
 // Initialize internal web server
 //

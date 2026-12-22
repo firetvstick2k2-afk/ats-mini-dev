@@ -2642,3 +2642,16 @@ Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden 
 - [ ] Am Gerät prüfen: DHCP-Hostname im Router, mDNS-Auflösung `galaxy-os.local` und HTTP-Zugriff im Client-/AP-Betrieb.
 - [ ] Kein Build, keine Actions und kein Flash durch ChatGPT gestartet.
 - Commit: `6d532d6d528c07e35be1e28a1d115c5982f96f84`.
+
+
+## WLAN-Statusanzeige abschließen – Galaxy OS (22.12.2026)
+
+- [x] Zentrale Statusanzeige geprüft: `statusShow()` und `statusTick()` werden im Haupttask verwaltet; `drawStatusOverlay()` zeichnet die Meldung über dem aktiven Radio-Layout. Dieselbe Anzeige wird auch über den relevanten Vollbild-Menüs eingeblendet.
+- [x] Verbindungsstart, Erfolg und Fehler verwenden den vorhandenen kompakten Statuskasten; es wurde keine parallele Statusverwaltung eingeführt.
+- [x] WLAN-Informationsoverlay geprüft: Modus, Verbindungsstatus, SSID, IP, Signalstärke bzw. AP-Clientzahl werden dargestellt.
+- [x] Veralteten Hostnamen im WLAN-Informationsoverlay korrigiert: `atsmini.local` → `galaxy-os.local`. DHCP/mDNS und die Verbindungs-Statusmeldungen verwenden bereits `galaxy-os` bzw. `galaxy-os.local`.
+- [x] Änderung in `ats-mini/Draw.cpp`, Commit: `d1d67111b998b7c5f865ec069835df16cca0af87`.
+- [ ] Gerätetest: WLAN-Info im Client-, AP- und AP+Client-Modus; SSID/IP/Hostname, Signalstärke und AP-Clientzahl prüfen.
+- [ ] Gerätetest: Verbindungsstart, Erfolg, Fehler/Timeout und AP-Fallback auf dem Display kontrollieren.
+- [ ] Der Verbindungsaufbau in `wifiConnect()` bleibt derzeit synchron/blockierend. Nächster Implementierungsschritt ist ein nicht-blockierender WLAN-Lifecycle mit zentralen Zuständen und Statusübergängen; bestehende Webserver-/AP-Funktionen müssen erhalten bleiben.
+- [ ] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet. Ausschließlich `development`; `main` blieb unangetastet.

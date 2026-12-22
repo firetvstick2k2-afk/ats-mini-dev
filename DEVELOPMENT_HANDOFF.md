@@ -2592,3 +2592,28 @@ Keine Firmwaredateien wurden in diesem Schritt geändert. Kein Build, keine Acti
 - [ ] Gerätetest durch den Nutzer; kein Build/Actions/Flash durch ChatGPT starten.
 
 Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden keine Firmwaredateien geändert. Ausschließlich Branch `development`; `main` blieb unangetastet.
+
+
+## Kompakte Volume-/Helligkeits-Overlays über dem Radio-Layout (22.12.2026)
+
+### Umsetzung auf `development`
+- [x] `drawVolumePopup()` zeichnet jetzt nur noch eine kompakte mittige Karte mit Lautstärke-Wert und Fortschrittsbalken. Die bisherige Vollbild-Hintergrundlöschung, Menü-Kopfzeile und Vollbild-Fußzeile wurden entfernt.
+- [x] `drawBrightnessPopup()` verwendet dasselbe kompakte Kartenlayout.
+- [x] `drawScreen()` zeichnet zunächst das normale aktive Radio-Layout und malt anschließend Volume bzw. Helligkeit als Overlay darüber. Das Radio-Layout bleibt dadurch außerhalb der Karte sichtbar.
+- [x] Die direkte Encoder-Bedienung bleibt erhalten: Volume wird bei Drehung sofort über `rx.setVolume(volume)` gesetzt; Encoder-Klick beendet `CMD_VOLUME`. Der bestehende Timeout-Ausschluss für `CMD_VOLUME` wurde nicht verändert.
+- [x] Helligkeit bleibt über den bestehenden `CMD_BRT`-Dreh-/Klickpfad bedienbar; nur die Darstellung wurde auf die kompakte Overlay-Karte umgestellt.
+- [x] Änderungen liegen ausschließlich auf `development`; `main` blieb unangetastet.
+
+### Geänderte Dateien / Commits
+- [x] `ats-mini/Menu_german.cpp.src` – Commit `0df0bc2ee45b473470155f59b16d7024eb8591a5`.
+- [x] `ats-mini/Draw.cpp` – Commit `019af023efb04c1eea71db7e9f728dab82f30fd7`.
+
+### Noch offen
+- [ ] Quellcode-/Buildprüfung durch den Nutzer und Sichtprüfung am ATS Mini V4: Radio-Layout muss rund um die Karte sichtbar bleiben; Werte und Balken müssen bei Encoder-Drehung sauber aktualisieren.
+- [ ] Prüfen, ob weitere einfache Radio-/Settings-Werte denselben Overlay-Pfad erhalten sollen. Komplexe Menüs bleiben eigenständige Ansichten.
+- [ ] WLAN-Verbindungs- und NTP-Status-Overlays separat in den nicht-blockierenden Netzwerk-Lifecycle integrieren; diese Statusmeldungen sind mit diesen beiden UI-Commits noch nicht umgebaut.
+- [ ] Übersetzungs-/Sprachdatei-Abgleich für alle vorhandenen Sprachvarianten vor breiter Ausrollung durchführen.
+
+### Verifikation / Grenzen
+- [x] Vor jeder Änderung wurde der aktuelle Datei-Blob-SHA abgerufen und für das Update verwendet.
+- [ ] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet. Der Gerätetest steht aus.

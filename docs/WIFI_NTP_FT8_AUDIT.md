@@ -222,3 +222,42 @@ Verifikation: Nur Quellcode gelesen und diese Dokumentation ergänzt. Keine Firm
 - [x] Begründung: Der Nutzer wartet bei unterbrochenen Funkgesprächen auf den nächsten Sprachbeitrag und regelt erst dann die Lautstärke. Ein automatisches Schließen würde unnötige erneute Menünavigation erzwingen.
 - [x] Die vorhandene Encoder-Klick-Bestätigung (clickVolume() setzt currentCmd = CMD_NONE) entspricht diesem Bedienkonzept; die Lautstärke wird durch doVolume() sofort über rx.setVolume(volume) gesetzt.
 - [x] Punkt „Timeout-/Popup-Lebenszyklus weiter untersuchen“ entfällt; das Verhalten ist eine bewusste UX-Entscheidung und kein Fehler.
+
+
+## 9. Vertiefter Architekturvergleich WLAN/NTP – 22.12.2026
+
+### Aktueller Dev-Fork
+
+- [x] Network.cpp verwendet WiFiMulti und eine synchrone Schleife in wifiConnect(); die Schleife kann bis zu WIFI_MULTI_TOTAL_TIMEOUT (30 Sekunden) laufen und enthält zusätzliche Wartezeiten.
+- [x] netTickTime() verarbeitet im aktuellen Dev-Fork im Wesentlichen den verzögerten Verbindungswunsch und otaTick(); die eigentliche WLAN-Verbindung läuft anschließend synchron in netInit()/wifiConnect().
+- [x] Dev initialisiert NTPClient über WiFiUDP mit pool.ntp.org. ntpSyncTime() ruft ntpClient.update() auf und setzt bei verfügbarer Zeit clockSetEpoch().
+- [x] Dev startet Webserver und mDNS nach netInit(); AP-only und AP+STA werden unterstützt. Diese Funktionen müssen bei einer Architekturänderung erhalten bleiben.
+- [x] Dev hat eigene Webserver-Routen, Login-Konfiguration, Remote-Steuerung, Scanner-/Spectrum-Endpunkte, Upload-/OTA- und Diagnosefunktionen in Network.cpp. Network.cpp ist daher kein isoliertes WLAN-Modul.
+
+### Original-Firmware
+
+- [x] Original verwendet NetState (Idle, Scanning, Probing, Connecting, Dhcp, Retry, Online) und führt den Verbindungsfortschritt über netTickTime() fort.
+- [x] Scan, optionale Hidden-SSID-Erkennung, Association und DHCP sind getrennte Schritte mit eigenen Zeitgrenzen.
+- [x] Nach bestätigter Verbindung richtet wifiConnected() ESP-SNTP ein (configTime, Sync-Callback, vierstündiges Intervall). Der Callback setzt nur ein atomares Flag; die Hauptschleife verarbeitet die Synchronisierung.
+- [x] NET_SYNC trennt nach erfolgreicher Synchronisierung oder Timeout; normale Netzwerkmodi bleiben verbunden.
+- [x] Original verwendet receiverName/receiverHostname und dynamische Hostnamen. Dev verwendet derzeit mini-os/mini-os.local; die Dev-Identität soll erhalten bleiben.
+
+### Portierungsrisiken und Entscheidungen
+
+- [x] Die WLAN-Zustandsmaschine ist architektonisch übertragbar, aber kein Drop-in-Ersatz: Dev nutzt WiFiMulti/NTPClient, eigene AP-SSID, Login-Daten, Webserver-Instanz und umfangreiche HTTP-Routen.
+- [x] Die NTP-API ist unterschiedlich (NTPClient gegenüber ESP-SNTP). Vor Umstellung müssen die tatsächlich installierte ESP32-Arduino-Core-Version und die verfügbaren SNTP-APIs im Build-Setup festgestellt werden.
+- [x] Die Original-API WiFi.STA.connected(), esp_sntp_* und configTime() darf nicht ohne Versionsprüfung vorausgesetzt werden.
+- [x] Der Original-Callback darf keine UI-/Radio-Funktionen aufrufen; das atomare Flag und die Verarbeitung im Hauptloop sind das zu bewahrende Muster.
+- [ ] Build-Konfiguration/Dependency-Manifest im Dev-Repository lokalisieren und ESP32-Core-Version sowie WiFi-/SNTP-API verifizieren.
+- [ ] Dev-Webserver- und AP-Lebenszyklus gegen jeden Netzwerkzustand abgleichen; Server nicht mehrfach registrieren/starten.
+- [ ] Entscheiden, ob die bestehende NTPClient-Abhängigkeit entfernt oder zunächst in einer Übergangslösung beibehalten wird.
+- [ ] Danach WLAN-Zustandsmaschine in kleinen, prüfbaren Schritten integrieren; keine FT8-Vertragsänderung ohne separaten Audio-/Timing-Nachweis.
+
+### Geprüfte Quellstände
+
+- Dev Network.cpp: 90a305d8dba225ab33745bb99184b76273b97fb0
+- Dev Common.h: 7c423524ead8839fcb361a19ad4a46a0f8056d33
+- Dev Utils.cpp: 7fc2dad7d076f3258b2b372a7dfa062dbdc592a7
+- Dev ats-mini.ino: 7e6080223c60184c54b2e540e22a1ad5b9d3bd80
+- Original Network.cpp: 6c56a20653310554bcad37f32a2adb6296c94a61
+

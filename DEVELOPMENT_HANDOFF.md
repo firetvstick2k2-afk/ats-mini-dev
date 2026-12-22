@@ -2555,3 +2555,11 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - [ ] Erst nach dem Referenz-Audit Implementierung planen. Vorhandene ATS Mini Dev Popups und Statusanzeigen möglichst wiederverwenden; keine parallele zweite Statusverwaltung einführen.
 
 Keine Firmwaredateien wurden in diesem Schritt geändert. Kein Build, keine Actions, kein Flash und kein Hardwaretest gestartet. Ausschließlich Branch `development`; `main` blieb unangetastet.
+
+
+## Lautstärke-Popup – Bedienentscheidung (22.12.2026)
+
+- [x] Lautstärke-Popup bleibt unbegrenzt geöffnet, bis der Nutzer den Encoder-Knopf selbst drückt.
+- [x] Encoder-Drehung ändert die Lautstärke sofort; der abschließende Klick führt zurück zur Radioansicht („Back to Layout“).
+- [x] Kein automatischer Timeout und kein automatisches Schließen bei längerer Inaktivität. Hintergrund: Bei Kurzwellen-Funkgesprächen können längere Sprechpausen auftreten; der Nutzer wartet im geöffneten Popup auf den passenden Moment zur Lautstärkeanpassung.
+- [x] Eine erneute Menü-Navigation nach Gesprächspausen muss vermieden werden.

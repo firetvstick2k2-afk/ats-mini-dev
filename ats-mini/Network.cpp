@@ -80,7 +80,8 @@ enum NtpLifecycleState : uint8_t
   NTP_IDLE,
   NTP_WAITING,
   NTP_SYNCED,
-  NTP_TIMED_OUT
+  NTP_TIMED_OUT,
+  NTP_FAILED
 };
 
 static NtpLifecycleState ntpState = NTP_IDLE;
@@ -88,7 +89,10 @@ static volatile bool ntpSyncEvent = false;
 static bool ntpSyncPending = false;
 static bool ntpConfigured = false;
 static uint32_t ntpSyncStarted = 0;
+static uint8_t ntpRetryCount = 0;
+static constexpr uint8_t NTP_MAX_RETRIES = 2;
 static constexpr uint32_t NTP_SYNC_TIMEOUT = 45000;
+static constexpr uint32_t NTP_SYNC_INTERVAL = 4UL * 60UL * 60UL * 1000UL;
 static constexpr time_t NTP_VALID_EPOCH = 1767225600; // 2026-01-01 00:00:00 UTC
 
 static void ntpStart();
@@ -374,14 +378,20 @@ static void ntpStart()
   ntpSyncPending = true;
   ntpState = NTP_WAITING;
   ntpSyncStarted = millis();
+  ntpRetryCount = 0;
   ntpSyncEvent = false;
   statusShow("Synchronizing UTC time...", "Waiting for NTP response...", 0);
 
   if(!ntpConfigured)
   {
     sntp_set_time_sync_notification_cb(ntpTimeSyncCallback);
+    sntp_set_sync_interval(NTP_SYNC_INTERVAL);
     configTime(0, 0, "0.pool.ntp.org", "1.pool.ntp.org", "time.google.com");
     ntpConfigured = true;
+  }
+  else
+  {
+    sntp_restart();
   }
 }
 
@@ -415,12 +425,21 @@ static bool ntpLifecycleTick()
   if(ntpState == NTP_WAITING &&
      static_cast<uint32_t>(millis() - ntpSyncStarted) >= NTP_SYNC_TIMEOUT)
   {
-    ntpState = NTP_TIMED_OUT;
-    statusShow("NTP synchronization timed out", "Retrying automatically in background", 6000);
+    if(ntpRetryCount < NTP_MAX_RETRIES && sntp_restart())
+    {
+      ntpRetryCount++;
+      ntpSyncStarted = millis();
+      statusShow("Retrying UTC synchronization...", 
+                 (String("NTP attempt ") + String(ntpRetryCount + 1) + " of 3").c_str(), 0);
+    }
+    else
+    {
+      ntpState = NTP_FAILED;
+      ntpSyncPending = false;
+      statusShow("NTP synchronization failed", "WiFi remains connected", 6000);
+    }
   }
 
-  // ESP-IDF SNTP retains its own retry schedule. Keep observing the callback
-  // after the UI timeout so a late valid response can still complete NET_SYNC.
   return(false);
 }
 

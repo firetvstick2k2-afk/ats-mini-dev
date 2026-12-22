@@ -24,10 +24,9 @@
 #include <new>
 
 #include <WiFi.h>
-#include <WiFiUdp.h>
+#include <esp_sntp.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
-#include <NTPClient.h>
 #include <ESPmDNS.h>
 #include <LittleFS.h>
 #include <time.h>
@@ -75,9 +74,26 @@ static constexpr uint32_t WIFI_CONNECTION_TIMEOUT = 30000;
 // AsyncWebServer object on port 80
 AsyncWebServer server(80);
 
-// NTP Client to get time
-WiFiUDP ntpUDP;
-NTPClient ntpClient(ntpUDP, "pool.ntp.org");
+// ESP-IDF SNTP runs asynchronously; the main loop only observes its callback.
+enum NtpLifecycleState : uint8_t
+{
+  NTP_IDLE,
+  NTP_WAITING,
+  NTP_SYNCED,
+  NTP_TIMED_OUT
+};
+
+static NtpLifecycleState ntpState = NTP_IDLE;
+static volatile bool ntpSyncEvent = false;
+static bool ntpSyncPending = false;
+static bool ntpConfigured = false;
+static uint32_t ntpSyncStarted = 0;
+static constexpr uint32_t NTP_SYNC_TIMEOUT = 45000;
+static constexpr time_t NTP_VALID_EPOCH = 1767225600; // 2026-01-01 00:00:00 UTC
+
+static void ntpStart();
+static bool ntpLifecycleTick();
+static void ntpTimeSyncCallback(struct timeval *tv);
 
 static bool wifiInitAP();
 static void wifiConnectStart();
@@ -174,6 +190,7 @@ void netTickTime()
     netInit(wifiModeIdx);
   }
   wifiConnectionTick();
+  ntpLifecycleTick();
 }
 
 //
@@ -213,6 +230,8 @@ void netStop()
 {
   wifiConnectionPending = false;
   wifiSyncOnlyPending = false;
+  ntpSyncPending = false;
+  ntpState = NTP_IDLE;
   wifiServicesStarted = false;
   wifiSavedCount = 0;
   wifiSavedIndex = 0;
@@ -315,8 +334,8 @@ static void wifiConnectionTick()
   if(WiFi.status() == WL_CONNECTED)
   {
     wifiConnectionPending = false;
-    ntpClient.setUpdateInterval(5 * 60 * 1000);
     clockReset();
+    ntpStart();
     statusShow(("Connected to WiFi network (" + WiFi.SSID() + ")").c_str(),
                ("IP : " + WiFi.localIP().toString() + " or galaxy-os.local").c_str());
     if(!wifiSyncOnlyPending) wifiServicesStart();
@@ -339,26 +358,82 @@ static void wifiConnectionTick()
 }
 
 //
-// Returns TRUE if NTP time is available
+// NTP lifecycle. configTime() starts ESP-IDF SNTP in the background; no
+// socket polling, DNS wait, delay(), or retry loop runs in the radio task.
 //
-bool ntpIsAvailable()
+static void ntpTimeSyncCallback(struct timeval *tv)
 {
-  return(ntpClient.isTimeSet());
+  (void)tv;
+  ntpSyncEvent = true;
 }
 
-//
-// Update NTP time and synchronize clock with NTP time
-//
+static void ntpStart()
+{
+  if(WiFi.status() != WL_CONNECTED) return;
+
+  ntpSyncPending = true;
+  ntpState = NTP_WAITING;
+  ntpSyncStarted = millis();
+  ntpSyncEvent = false;
+  statusShow("Synchronizing UTC time...", "Waiting for NTP response...", 0);
+
+  if(!ntpConfigured)
+  {
+    sntp_set_time_sync_notification_cb(ntpTimeSyncCallback);
+    configTime(0, 0, "0.pool.ntp.org", "1.pool.ntp.org", "time.google.com");
+    ntpConfigured = true;
+  }
+}
+
+static bool ntpLifecycleTick()
+{
+  if(!ntpSyncPending || WiFi.status() != WL_CONNECTED) return(false);
+
+  if(ntpSyncEvent)
+  {
+    ntpSyncEvent = false;
+    const time_t epoch = time(nullptr);
+    if(epoch >= NTP_VALID_EPOCH && epoch <= UINT32_MAX)
+    {
+      clockSetEpoch(static_cast<uint32_t>(epoch));
+      if(clockAvailable())
+      {
+        ntpSyncPending = false;
+        ntpState = NTP_SYNCED;
+        statusShow("UTC time synchronized", "Galaxy OS clock is ready", 3500);
+        if(wifiSyncOnlyPending)
+        {
+          wifiSyncOnlyPending = false;
+          netStop();
+          wifiActiveNetMode = NET_OFF;
+        }
+        return(true);
+      }
+    }
+  }
+
+  if(ntpState == NTP_WAITING &&
+     static_cast<uint32_t>(millis() - ntpSyncStarted) >= NTP_SYNC_TIMEOUT)
+  {
+    ntpState = NTP_TIMED_OUT;
+    statusShow("NTP synchronization timed out", "Retrying automatically in background", 6000);
+  }
+
+  // ESP-IDF SNTP retains its own retry schedule. Keep observing the callback
+  // after the UI timeout so a late valid response can still complete NET_SYNC.
+  return(false);
+}
+
+// Returns TRUE when a valid UTC clock has been established.
+bool ntpIsAvailable()
+{
+  return(clockAvailable());
+}
+
+// Compatibility entry point; all work is performed by the non-blocking tick.
 bool ntpSyncTime()
 {
-  if(WiFi.status()==WL_CONNECTED)
-  {
-    ntpClient.update();
-
-    if(ntpClient.isTimeSet())
-      return(clockSetEpoch(ntpClient.getEpochTime()));
-  }
-  return(false);
+  return(ntpLifecycleTick());
 }
 
 static void wifiRegisterPowerLevelCallback()

@@ -2631,3 +2631,14 @@ Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden 
 - [ ] Netzwerkverbindung später in einen echten nicht-blockierenden Lifecycle überführen; die aktuelle WLAN-Verbindung wartet weiterhin synchron in `wifiConnect()`.
 - [ ] Statusphasen am Gerät prüfen: Startmeldung, lange Verbindungssuche, Erfolg mit SSID/IP, Fehler/Timeout und AP-Fallback.
 - [ ] Kein Build, keine Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet. `main` blieb unangetastet.
+
+
+## Galaxy-OS Netzwerkname / mDNS (22.12.2026)
+
+- [x] WLAN-DHCP-Hostname von `mini-os` auf `galaxy-os` geändert.
+- [x] mDNS-Dienst startet jetzt mit `MDNS.begin("galaxy-os")`; Zieladresse ist `http://galaxy-os.local`.
+- [x] WLAN-Statusmeldungen für Client- und Access-Point-Modus zeigen jetzt `galaxy-os.local`.
+- [x] Änderung ausschließlich auf `development`; `main` blieb unangetastet.
+- [ ] Am Gerät prüfen: DHCP-Hostname im Router, mDNS-Auflösung `galaxy-os.local` und HTTP-Zugriff im Client-/AP-Betrieb.
+- [ ] Kein Build, keine Actions und kein Flash durch ChatGPT gestartet.
+- Commit: `6d532d6d528c07e35be1e28a1d115c5982f96f84`.

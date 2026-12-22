@@ -2617,3 +2617,17 @@ Diese Ergänzung dokumentiert die neue UI-Anforderung; in diesem Schritt wurden 
 ### Verifikation / Grenzen
 - [x] Vor jeder Änderung wurde der aktuelle Datei-Blob-SHA abgerufen und für das Update verwendet.
 - [ ] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet. Der Gerätetest steht aus.
+
+
+## WLAN-Status im kompakten ATS-Mini-Overlay (22.12.2026)
+
+- [x] Bestehende Statusdarstellung wiederverwendet: `statusShow()` verwaltet die Meldung, `drawStatusOverlay()` zeichnet den kompakten mittigen Kasten über dem aktiven Bildschirm. Keine zweite WLAN-Popup-Optik eingeführt.
+- [x] Verifiziert: `clickWiFiMode()` setzt vor `netInit()` bereits `currentCmd = CMD_NONE`; der Verbindungsstatus wird damit über dem Radio-Layout statt über dem WLAN-Menü gezeichnet.
+- [x] Während des Verbindungsversuchs zeigt der Kasten jetzt zwei Zeilen: „Connecting to WiFi network…“ und „Please wait…“. Die Meldung bleibt während des synchronen Verbindungsversuchs sichtbar.
+- [x] Bei erfolgreicher Verbindung nutzt `netInit()` weiterhin denselben Overlay-Kasten für SSID und IP/Hostname. Bei Fehlschlag wird derselbe Statusweg verwendet.
+- [x] Commit: `29e6e8ee2e27d28751b8244af8c5079d7bd0a769` auf `development`.
+
+### Noch offen
+- [ ] Netzwerkverbindung später in einen echten nicht-blockierenden Lifecycle überführen; die aktuelle WLAN-Verbindung wartet weiterhin synchron in `wifiConnect()`.
+- [ ] Statusphasen am Gerät prüfen: Startmeldung, lange Verbindungssuche, Erfolg mit SSID/IP, Fehler/Timeout und AP-Fallback.
+- [ ] Kein Build, keine Actions, kein Flash und kein Hardwaretest durch ChatGPT gestartet. `main` blieb unangetastet.

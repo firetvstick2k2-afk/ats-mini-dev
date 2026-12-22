@@ -180,3 +180,36 @@ Referenz: `esp32-si4732/ats-mini`, Branch `main` (Quellcode-Stand beim Audit am 
 - [x] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest gestartet.
 - [ ] Lautstärke-Popup-Lebenszyklus und vollständige Datum-/Zeit-Menünavigation abschließen.
 - [ ] Nicht-blockierende WLAN-/NTP-Umsetzung nach vollständigem Abhängigkeitsvergleich vorbereiten.
+
+
+## Ergänzende Detailprüfung: Volume und manuelle UTC-Zeit (22.12.2026)
+
+### Lautstärke-Popup
+
+- [x] Kurzer Encoder-Klick aus der Radioansicht setzt `currentCmd = CMD_VOLUME`.
+- [x] Encoder-Drehung wird in `doSideBar()` an `doVolume(enca)` weitergereicht.
+- [x] `doVolume()` begrenzt den Wert auf 0..63 und ruft unmittelbar `rx.setVolume(volume)` auf. Die Lautstärke wird somit während der Drehung direkt angewendet.
+- [x] `clickVolume()` setzt `currentCmd = CMD_NONE`; ein weiterer Klick schließt das Popup und kehrt zur Radioansicht zurück.
+- [ ] Im geprüften allgemeinen Encoder-/Hauptloop-Pfad ist noch kein dedizierter Inaktivitäts-Timeout für `CMD_VOLUME` nachgewiesen. Das gewünschte automatische Schließen nach dem Drehen ist daher noch offen.
+- [ ] Vor Implementierung prüfen, wie ein Timeout mit `elapsedCommand`, kurzen/ langen Encoder-Klicks und den anderen Sidebar-Menüs zusammenspielt. Keine globale Timeout-Änderung, die andere Menüs unbeabsichtigt schließt.
+
+### Manuelle Datum-/Uhrzeiteingabe
+
+- [x] Beim Öffnen initialisiert `dateTimeInit()` die Felder aus der aktuellen UTC-Systemzeit, sofern `clockAvailable()` wahr ist.
+- [x] Die Datum-/Uhrzeitmaske erlaubt Jahr, Monat, Tag, Stunde und Minute; Sekunden werden beim Öffnen übernommen und bleiben im gezeigten Handler unverändert.
+- [x] Die Eingabe wird als UTC interpretiert; die Anzeige kennzeichnet sie ausdrücklich mit `(UTC)`.
+- [x] Nach Auswahl von „SPEICHERN“ validiert `clockUTCDateTimeToEpoch()` die Kalenderfelder und setzt die Systemzeit mit `clockSetEpoch()`.
+- [x] Der geprüfte `clickDateTime()`-Pfad schreibt die manuell gesetzte Zeit nicht in Preferences. Er setzt die laufende Systemzeit; eine dauerhafte Speicherung der Uhrzeit über Neustart ist damit nicht belegt.
+- [x] `utcOffsetIdx` wird dagegen unter dem Schlüssel `UTCOffset` in den Settings gespeichert und beim Laden wiederhergestellt.
+- [ ] Prüfen, ob ein Neustart die Zeit aus NTP/RDS-CT erneut bezieht und wie eine manuell gesetzte Zeit ohne Netzwerk behandelt wird.
+- [ ] Navigation zwischen Datum-/Uhrzeit- und UTC-Offset-Menü am Gerät testen; Quellcode allein bestätigt keine Hardware-Bedienbarkeit.
+
+### Aktualisierter technischer Status
+
+- [x] Hauptloop ruft `ntpSyncTime()` im 60-Sekunden-Zyklus sowie `netTickTime()`, `clockUpdate()` und `statusTick()` auf.
+- [x] Settings-Persistenz für WLAN-Modus und UTC-Offset ist im geprüften `Storage.cpp` Save-/Load-Pfad vorhanden.
+- [ ] WLAN-Verbindungsablauf in einen nicht-blockierenden Zustandspfad überführen, ohne AP-/STA-/Webserver-Funktionen des Dev-Forks zu verlieren.
+- [ ] NTP-Zustand und Statusmeldungen in denselben Haupttask-Statuskanal integrieren.
+- [ ] FT8-WLAN-Abschaltung erst nach Prüfung der Audio-/ADC-/Task-Abhängigkeiten neu bewerten.
+
+Verifikation: Nur Quellcode gelesen und diese Dokumentation ergänzt. Keine Firmwaredatei geändert; kein Build, keine Actions, kein Flash und kein Hardwaretest.

@@ -2163,40 +2163,58 @@ void drawFullScreenMenu(uint16_t cmd)
 
 void drawVolumePopup()
 {
-  // Compact overlay: leave the active radio layout visible around the card.
-  const uint16_t cyan = 0x07FF;
-  const int x = 52, y = 48, w = 216, h = 74;
-  spr.fillRoundRect(x, y, w, h, 8, 0x0000);
-  spr.drawRoundRect(x, y, w, h, 8, cyan);
+  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
+  spr.fillSprite(bg);
+  spr.fillRect(8, 7, 4, 22, cyan);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(0xFFFF);
-  drawXXLText("LAUTSTÄRKE", x + 14, y + 9, 0xFFFF, FONT_SMALL);
+  drawXXLText("MENÜ / LAUTSTÄRKE",18,8,0xFFFF,FONT_SMALL);
+  spr.drawFastHLine(10, 34, 300, blue);
+  spr.fillRoundRect(24, 51, 272, 78, 8, 0x0821);
+  spr.drawRoundRect(24, 51, 272, 78, 8, cyan);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(0xFFFF);
+  drawXXLText("Lautstärke",42,62,0xFFFF,FONT_SMALL);
   spr.setTextDatum(TR_DATUM);
   char value[8];
   snprintf(value, sizeof(value), "%u", volume);
-  spr.drawString(value, x + w - 14, y + 5, FONT_LARGE);
-  spr.fillRoundRect(x + 14, y + 45, w - 28, 10, 5, 0x39E7);
-  const int width = static_cast<int>(volume) * (w - 28) / 63;
-  if(width > 0) spr.fillRoundRect(x + 14, y + 45, width, 10, 5, 0xFFFF);
+  spr.drawString(value, 274, 56, FONT_LARGE);
+  spr.fillRoundRect(42, 103, 236, 10, 5, 0x39E7);
+  const int width = static_cast<int>(volume) * 236 / 63;
+  if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(cyan);
+  drawXXLText("DREHEN: EINSTELLEN",12,151,cyan,FONT_SMALL);
+  spr.setTextDatum(TR_DATUM);
+  drawXXLTextRight("KLICK: BESTÄTIGEN",308,151,cyan,FONT_SMALL);
 }
 
 void drawBrightnessPopup()
 {
-  // Brightness uses the same compact, non-obstructive overlay as volume.
-  const uint16_t cyan = 0x07FF;
-  const int x = 52, y = 48, w = 216, h = 74;
-  spr.fillRoundRect(x, y, w, h, 8, 0x0000);
-  spr.drawRoundRect(x, y, w, h, 8, cyan);
+  const uint16_t bg = 0x0000, blue = 0x001F, cyan = 0x07FF;
+  spr.fillSprite(bg);
+  spr.fillRect(8, 7, 4, 22, cyan);
   spr.setTextDatum(TL_DATUM);
   spr.setTextColor(0xFFFF);
-  drawXXLText("HELLIGKEIT", x + 14, y + 9, 0xFFFF, FONT_SMALL);
+  spr.setFont(FONT_SMALL);
+  drawXXLText("EINSTELLUNGEN / HELLIGKEIT",18,8,0xFFFF,FONT_SMALL);
+  spr.drawFastHLine(10, 34, 300, blue);
+  spr.fillRoundRect(24, 51, 272, 78, 8, 0x0821);
+  spr.drawRoundRect(24, 51, 272, 78, 8, cyan);
+  spr.setTextDatum(TL_DATUM);
+  drawXXLText("Helligkeit",42,62,0xFFFF,FONT_SMALL);
   spr.setTextDatum(TR_DATUM);
   char value[8];
   snprintf(value, sizeof(value), "%u", currentBrt);
-  spr.drawString(value, x + w - 14, y + 5, FONT_LARGE);
-  spr.fillRoundRect(x + 14, y + 45, w - 28, 10, 5, 0x39E7);
-  const int width = static_cast<int>(currentBrt - 10) * (w - 28) / 245;
-  if(width > 0) spr.fillRoundRect(x + 14, y + 45, width, 10, 5, 0xFFFF);
+  spr.drawString(value, 274, 56, FONT_LARGE);
+  spr.fillRoundRect(42, 103, 236, 10, 5, 0x39E7);
+  const int width = static_cast<int>(currentBrt - 10) * 236 / 245;
+  if(width > 0) spr.fillRoundRect(42, 103, width, 10, 5, 0xFFFF);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(cyan);
+  drawXXLText("DREHEN: EINSTELLEN",12,151,cyan,FONT_SMALL);
+  spr.setTextDatum(TR_DATUM);
+  drawXXLTextRight("KLICK: ZURÜCK",308,151,cyan,FONT_SMALL);
 }
 
 

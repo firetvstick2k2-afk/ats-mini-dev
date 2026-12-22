@@ -261,3 +261,13 @@ Verifikation: Nur Quellcode gelesen und diese Dokumentation ergänzt. Keine Firm
 - Dev ats-mini.ino: 7e6080223c60184c54b2e540e22a1ad5b9d3bd80
 - Original Network.cpp: 6c56a20653310554bcad37f32a2adb6296c94a61
 
+
+
+## 10. Korrektur: Lautstärke-Popup gegen globalen Timeout absichern (22.12.2026)
+
+- [x] Quellcodeprüfung des globalen `ELAPSED_COMMAND`-Timeouts ergab: `CMD_VOLUME` war nicht in der Ausnahmeliste enthalten. Damit konnte das Popup entgegen der Bedienentscheidung nach Inaktivität geschlossen werden.
+- [x] `ats-mini/ats-mini.ino`: `CMD_VOLUME` zur Timeout-Ausnahmeliste ergänzt. Der Popup bleibt jetzt geöffnet, bis der Nutzer den Encoder-Klick ausführt; andere Menüs behalten ihren bisherigen Timeout.
+- [x] Encoder-Drehung wendet die Lautstärke weiterhin sofort über `rx.setVolume(volume)` an; Encoder-Klick führt über `clickVolume()` zurück zum Radio-Layout.
+- [x] Änderung auf `development`, Commit `4f1ce31b65d1e4c607163f79e46401b7b09bcb3b`.
+- [ ] Hardwaretest: längere Funkpause im Lautstärke-Popup abwarten, Lautstärke verändern und per Encoder-Klick zurückkehren.
+- [x] Kein Build, keine GitHub Actions, kein Flash gestartet.

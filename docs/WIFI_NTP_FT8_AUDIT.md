@@ -163,3 +163,20 @@ Referenz: `esp32-si4732/ats-mini`, Branch `main` (Quellcode-Stand beim Audit am 
 - Keine Firmwaredatei geändert; nur dieses Audit-Dokument ergänzt.
 - Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest gestartet.
 - `main` im Dev-Fork wurde nicht verändert.
+
+
+## Einordnung des Fork-Verhältnisses (Nutzerklärung vom 22.12.2026)
+
+- [x] ATS Mini Dev ist ein direkter Fork der originalen ATS Mini OS-Firmware; zusätzliche Funktionen wurden im Dev-Fork ergänzt.
+- [x] Beide Codebasen sind gleichwertige Referenzen für Architektur- und Implementierungsvergleiche. Die Original-Firmware ist kein unabhängiges oder nur entfernt verwandtes Projekt.
+- [x] Vor jeder Übernahme konkrete Revisionen, Dev-Erweiterungen, Bibliotheks-/Framework-Versionen und API-Kompatibilität prüfen.
+- [x] Keine pauschale Dateiüberschreibung: Änderungen gezielt integrieren und vorhandene Dev-Funktionen erhalten.
+
+## Dokumentations- und Teststatus
+
+- [x] Fork-Beziehung gemäß Nutzerklärung ergänzt.
+- [x] Ausschließlich Branch `development` bearbeitet.
+- [x] Original-Repository nur lesend verwendet.
+- [x] Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest gestartet.
+- [ ] Lautstärke-Popup-Lebenszyklus und vollständige Datum-/Zeit-Menünavigation abschließen.
+- [ ] Nicht-blockierende WLAN-/NTP-Umsetzung nach vollständigem Abhängigkeitsvergleich vorbereiten.

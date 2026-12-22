@@ -271,7 +271,7 @@ static void drawWiFiInfoOverlay()
   else
     snprintf(lines[4], sizeof(lines[4]), "LINK: -");
 
-  snprintf(lines[5], sizeof(lines[5]), "HOST: %s", wifiActive ? "galaxy-os.local" : "-");
+  snprintf(lines[5], sizeof(lines[5]), "HOST: %s", wifiActive ? "atsmini.local" : "-");
 
   const int x = 18, y = 15, w = 284, h = 136;
   spr.fillSmoothRoundRect(x, y, w, h, 7, 0x0841);
@@ -922,6 +922,20 @@ void drawScreen()
     return;
   }
 
+  if(currentCmd == CMD_VOLUME)
+  {
+    drawVolumePopup();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  if(currentCmd == CMD_BRT)
+  {
+    drawBrightnessPopup();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
   // Radio controls share one full-screen value/slider popup.
   if((currentCmd >= CMD_BAND && currentCmd <= CMD_SQUELCH && currentCmd != CMD_SCAN && currentCmd != CMD_SEEK) || currentCmd == CMD_BFO)
   {
@@ -1122,10 +1136,5 @@ void drawScreen()
   drawStatusOverlay();
   if(currentCmd == CMD_WIFI_INFO) drawWiFiInfoOverlay();
   drawQuickMenuOverlay();
-
-  // Value controls are painted last, over the normal radio layout.
-  if(currentCmd == CMD_VOLUME) drawVolumePopup();
-  else if(currentCmd == CMD_BRT) drawBrightnessPopup();
-
   spr.pushSprite(0, 0);
 }

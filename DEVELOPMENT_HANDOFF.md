@@ -2522,3 +2522,36 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - In diesem Audit wurden keine Firmwaredateien geändert.
 - Kein Build, keine GitHub Actions, kein Flash und kein Gerätetest gestartet.
 - `main` blieb unangetastet.
+
+
+## Bedienkonzept ATS Mini Dev als Referenz für Galaxy-/ATS-Mini-Weiterentwicklung (22.12.2026)
+
+### Vom Nutzer gewünschtes Verhalten
+
+- [x] Referenz ist das vorhandene Bediengefühl in ATS Mini Dev; Funktionen sollen anhand des bestehenden Systems abgeglichen und gezielt übernommen werden, nicht durch eine pauschale Neuentwicklung ersetzt werden.
+- [x] Encoder-Einmaldruck auf Lautstärke soll ein kompaktes Popup öffnen. Drehen ändert den Wert direkt, die Änderung wird unmittelbar übernommen und die Anzeige kehrt ohne weitere Menüschritte zum Radio-Layout zurück.
+- [x] WLAN-Verbindungsaufbau soll sichtbar sein, ohne dass der Nutzer wiederholt den Encoder betätigen oder Menüs öffnen muss.
+- [x] Nach erfolgreicher WLAN-Verbindung soll eine klare Erfolgsmeldung mit Netzwerkname und IP-Adresse bzw. lokalem Hostnamen (in ATS Mini Dev aktuell `mini-os.local`) erscheinen.
+- [x] Gleiches Prinzip für weitere längere Vorgänge: verständliche Rückmeldung über „läuft gerade“, Erfolg und Fehler; keine unnötigen Eingaben und keine blockierenden Wartephasen.
+
+### Im Quellcode bestätigte Referenzpunkte
+
+- [x] Lautstärke-Popup ist in `ats-mini/Menu_german.cpp.src` als `drawVolumePopup()` vorhanden; die Hauptschleife wechselt bei Encoder-Klick in `CMD_VOLUME`. Der Wert wird über `doVolume()` direkt an `rx.setVolume(volume)` übergeben.
+- [x] WLAN-Erfolgsmeldung wird in `Network.cpp/netInit()` mit SSID, lokaler IP und `mini-os.local` vorbereitet.
+- [x] WLAN-Startmeldung und Erfolgsanzeige nutzen bereits `statusShow()`; der Verbindungsaufbau selbst ist aber noch synchron/blockierend und Statusphasen sind nicht als ein durchgängiger Lifecycle modelliert.
+- [x] Beim Boot wird die gespeicherte Betriebsart `wifiModeIdx` durch `netInit(wifiModeIdx)` wiederhergestellt.
+
+### Dokumentationsentscheidung README
+
+- [x] Die aktuelle `README.md` wurde geprüft. Sie beschreibt ATS Mini V4 / SI4732 / ESP32-S3, nennt Custom-Firmware V1.31 und enthält konkrete projektspezifische Funktionen sowie ein Bild aus dem Projektbestand.
+- [ ] README nicht allein aufgrund eines vermuteten Alters löschen. Vor einer Löschung muss geprüft werden, ob Versionsstand, Build-/Installationshinweise und Funktionsliste tatsächlich veraltet sind und ob eine aktuelle Ersatzdokumentation vorhanden ist. Bis dahin bleibt sie erhalten.
+
+### Nächste Schritte
+
+- [ ] Popup-Steuerung und Encoder-Ereignisfluss vollständig nachverfolgen (Öffnen, Drehen, Bestätigen/Timeout, Rückkehr zum vorherigen Layout), damit das Muster sicher auf weitere Statusmeldungen übertragen werden kann.
+- [ ] WLAN-Verbindungszustände nicht-blockierend und zentral führen; Popup während „Verbinde …“ anzeigen, bei Erfolg SSID/IP/Hostname anzeigen und automatisch schließen; Fehler und Timeout sichtbar behandeln.
+- [ ] Zeit-/NTP-Status in dasselbe Rückmeldekonzept integrieren: „Warte auf WLAN“, „Synchronisiere UTC“, „Zeit synchronisiert“ bzw. verständlicher Fehler. Decoderstart erst mit gültiger Zeitbasis für UTC-synchronisierte FT8-Modi.
+- [ ] Zeit-/UTC-Menübedienung und Persistenz separat reproduzieren und verifizieren.
+- [ ] Erst nach dem Referenz-Audit Implementierung planen. Vorhandene ATS Mini Dev Popups und Statusanzeigen möglichst wiederverwenden; keine parallele zweite Statusverwaltung einführen.
+
+Keine Firmwaredateien wurden in diesem Schritt geändert. Kein Build, keine Actions, kein Flash und kein Hardwaretest gestartet. Ausschließlich Branch `development`; `main` blieb unangetastet.

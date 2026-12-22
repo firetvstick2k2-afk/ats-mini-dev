@@ -2481,3 +2481,44 @@ Hinweis: Das ist eine Ideensammlung des Nutzers vom 2026-11-30, keine Freigabe, 
 - Die Berechnungslogik `MoonCalendar.cpp` wurde nicht geändert. Insbesondere bleibt die Korrektur erhalten, dass ein heute stattfindendes Vollmond-/Neumondereignis nicht als nächstes zukünftiges Ereignis ausgegeben wird.
 - Kein Build, kein GitHub-Actions-Run, kein Flash und kein Hardwaretest gestartet. Nutzer-Build und Gerätetest stehen aus.
 - Ausschließlich Branch `development` bearbeitet; `main` blieb unangetastet.
+
+
+## Zeitbasis, FT8-Netzwerk und sichtbarer WLAN-Startstatus – Quellcode-Audit (22.12.2026)
+
+### Bestätigte Befunde
+
+- [x] Das richtige aktive Repository ist `firetvstick2k2-afk/ats-mini-dev`; gearbeitet wird ausschließlich auf `development`.
+- [x] Der Sketch setzt die System-Zeitzone beim Start mit `setenv("TZ", "UTC0", 1)` und `tzset()`. Die interne Systemuhr ist damit UTC-basiert; der einstellbare UTC-Offset wird separat für lokale Anzeige/Kalenderberechnungen addiert.
+- [x] `ntpSyncTime()` aktualisiert die Systemuhr nur bei `WiFi.status() == WL_CONNECTED`. Im Hauptloop wird die Funktion periodisch alle 60 Sekunden aufgerufen.
+- [x] Beim Start ruft `setup()` nach dem Radio- und Displayaufbau `netInit(wifiModeIdx)` auf. Die gespeicherte WLAN-Betriebsart wird daher grundsätzlich beim Start wiederhergestellt.
+- [x] `wifiConnect()` zeigt bereits `Connecting to WiFi network...` an und zeichnet den Bildschirm, wartet dann jedoch synchron/blockierend auf `WiFiMulti` (bis zum konfigurierten Timeout). Danach folgt in `netInit()` eine weitere synchrone NTP-Wiederholungsschleife. Das ist noch kein nicht-blockierender, zentral verwalteter Verbindungsstatus.
+- [x] `statusShow()` und `statusTick()` verwalten bereits Statusmeldungen mit optionaler Ablaufzeit. Die bestehende WLAN-Meldung wird aktuell nicht als eigener, durchgängiger Verbindungszustand geführt.
+- [x] Beide FT8-Einstiege (`ftxUiOpen` / Original und `amberwaveFtxUiOpen` / Experimental) rufen `netStop()` auf und stellen den vorherigen WLAN-Modus beim Verlassen wieder her.
+- [x] `FtxDecoderService::enter()` lehnt den Start aktuell ab, wenn der Parameter `wifiOff` nicht `true` ist. Der Servicevertrag erzwingt damit ausdrücklich WLAN-Aus.
+- [x] Beide Decoder-Engines werden über denselben Service-Aufrufpfad ausgewählt (`Original` bzw. `Experimental`); die Engine-Adapter für Startslot, Samples und Dekodierung sind getrennt. Die Decoder-Algorithmen werden für die geplante WLAN-/Zeitkorrektur nicht verändert.
+- [x] UTC-Verfügbarkeit wird vor dem Start der synchronisierten FT8-Modi geprüft. Der normale FT8-Betrieb erhält UTC-Slotgrenzen aus der Systemuhr; die optionale Offline-Signalsynchronisation ist ein eigener Pfad und nur für Original-FT8 zugelassen.
+
+### UTC-Menü und manuelle Zeit
+
+- [x] Die Einstellungsdefinition enthält getrennte Einträge für `DATUM-ZEIT` und `UTC OFFSET`; beide besitzen eigene Commands (`CMD_DATETIME`, `CMD_UTCOFFSET`) und eigene Encoder-/Zeichenroutinen.
+- [x] Die UTC-Offset-Liste enthält Viertelstundenwerte von UTC-12 bis UTC+14. Der aktuelle Offset wird bei Uhrzeit-/Datumsanzeigen zusätzlich zur UTC-Systemzeit angewendet.
+- [ ] Noch nicht abschließend verifiziert: Persistenz von `utcOffsetIdx` über Neustarts und die tatsächliche Bedienbarkeit beider Einstellungs-Untermenüs auf dem Gerät.
+- [ ] Noch nicht abschließend verifiziert: ob manuelle Datum-/Uhrzeiteingabe in allen Fällen korrekt als UTC interpretiert und anschließend vom Decoder verwendet wird.
+- [ ] Der gemeldete Fehler „Untermenü lässt sich nicht öffnen“ muss anhand der vollständigen Settings-Menü-Navigation und eines Gerätetests reproduziert werden. Die isolierten Command-/Draw-Routinen sind vorhanden; daraus allein folgt noch nicht, dass die Navigation im Gerät funktioniert.
+
+### Geplante Korrektur – vor Implementierung weiter prüfen
+
+- [ ] FT8 benötigt eine gültige, stabile UTC-Zeitbasis. WLAN darf nicht allein deshalb abgeschaltet werden, weil ein Decoder gestartet wird, wenn der Nutzer WLAN aktiviert hat und NTP verfügbar bleiben soll.
+- [ ] Vor Änderung des Servicevertrags prüfen, ob Audioaufnahme/ADC, Decoder-Worker oder die Hardware bei aktivem WLAN Einschränkungen haben. Danach den `wifiOff`-Zwang in `FtxDecoderService::enter()` gezielt auflösen und beide UI-Einstiege konsistent anpassen.
+- [ ] Für beide FT8-Versionen sicherstellen: Start erst bei gültiger UTC-Zeit; NTP-Synchronisierung kann bei bestehender WLAN-Verbindung weiterlaufen; Decoder-Slotgrenzen bleiben UTC-basiert; Offline-Sync bleibt unverändert und auf den bisherigen Original-FT8-Pfad begrenzt.
+- [ ] NTP-Initialisierung vom blockierenden `netInit()`-Pfad entkoppeln. Verbindungsaufbau, NTP-Synchronisierung, Erfolg, Fehler und Timeout als nachvollziehbare Zustände führen.
+- [ ] Zentrale visuelle Statusanzeige entwerfen: beim Boot bzw. WLAN-Einschalten gut sichtbar „Verbinde mit Netzwerk …“; bei Verbindung automatisch ausblenden bzw. kurz „Verbunden“ anzeigen; bei Fehler/Timeout verständlich informieren. Die Anzeige darf Radio-Layout, Encoder-Eingaben und Hauptloop nicht blockieren.
+- [ ] Bestehende `statusShow/statusTick`-Nutzung und Zeichnung untersuchen, bevor ein zentraler Dialog ergänzt wird, damit Statusmeldungen anderer Funktionen nicht überschrieben werden.
+- [ ] Erst nach Quellprüfung gezielte Änderungen an Zeit-/Menüführung, WLAN-Lifecycle und Anzeige vornehmen. Decoder-Algorithmen und funktionierende FT8-Engines bleiben unangetastet.
+
+### Verifikation / Grenzen
+
+- Quellcode wurde auf `development` gelesen; die obigen bestätigten Punkte sind Codebefunde, keine Hardwarebeobachtung.
+- In diesem Audit wurden keine Firmwaredateien geändert.
+- Kein Build, keine GitHub Actions, kein Flash und kein Gerätetest gestartet.
+- `main` blieb unangetastet.

@@ -94,3 +94,72 @@ Geprüfte Datei: `ats-mini/Menu_german.cpp.src`
 - Keine Firmwaredatei geändert.
 - Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest gestartet.
 - `main` wurde nicht verändert.
+
+
+## 6. Vergleich mit offizieller ATS-Mini-Original-Firmware
+
+Referenz: `esp32-si4732/ats-mini`, Branch `main` (Quellcode-Stand beim Audit am 22.12.2026). Geprüfte Dateien: `ats-mini/Network.cpp`, `ats-mini/Utils.cpp`, `ats-mini/ats-mini.ino`, `ats-mini/Menu.cpp`, zusätzlich offizielle Dokumentation und Changelog.
+
+### Architektur und Ablauf
+
+- [x] Die Original-Firmware verwaltet WLAN mit einer expliziten Zustandsmaschine: `Idle`, `Scanning`, `Probing`, `Connecting`, `Dhcp`, `Retry`, `Online`.
+- [x] `netInit(wifiModeIdx)` wird am Ende der Geräteinitialisierung aufgerufen. Es startet den Verbindungsablauf, wartet aber nicht synchron auf das Ergebnis.
+- [x] `netTickTime()` ist für den Fortschritt im Hauptloop zuständig. Auch die vom Netzwerk-Callback gemeldete NTP-Synchronisierung wird dort in den Haupttask übernommen.
+- [x] WLAN scannt gespeicherte Netzwerke, ordnet gefundene APs nach Signalstärke, kann versteckte Netzwerke prüfen und trennt Association und DHCP als eigene Phasen.
+- [x] Verbindungsversuche haben eigene Zeitgrenzen (u. a. 5 Sekunden pro Versuch, bis zu 10 Sekunden DHCP und 30 Sekunden Gesamtzeit) sowie einen Retry-Pfad.
+- [x] Erst nach bestätigter Verbindung richtet `wifiConnected()` SNTP ein, aktiviert die automatische Wiederverbindung und zeigt entweder den Verbindungsstatus mit SSID/IP/Hostname oder den NTP-Synchronisierungsstatus.
+- [x] SNTP meldet die erfolgreiche Zeitsynchronisierung über einen Callback. Der Callback setzt nur ein atomares Signal; `netTickTime()` verarbeitet anschließend die Uhr im Haupttask.
+- [x] Der reine Sync-Modus (`NET_SYNC`) beendet WLAN nach erfolgreicher Synchronisierung und meldet „Time synchronized“. Normale verbundene WLAN-Modi bleiben online.
+- [x] Ein NTP-Timeout von bis zu 45 Sekunden berücksichtigt Startverzögerung und Fallback auf weitere Zeitserver.
+- [x] Die aktuelle Original-Changelog-Version 2.51 (19.12.2026) dokumentiert einen zusätzlichen Fix für unterbrochene WLAN-Verbindungen beim Setup und längere DHCP-Zeit für die IP-Vergabe.
+
+### Uhr und UTC-Offset
+
+- [x] Die Original-Firmware hält die Systemuhr in UTC (`TZ=UTC0`).
+- [x] UTC-Offset wird separat auf die Anzeige angewendet. Dadurch wird die Systemzeit nicht in lokale Zeit umgestellt und UTC bleibt als gemeinsame Zeitbasis verfügbar.
+- [x] Die Offset-Tabelle umfasst Viertelstundenwerte einschließlich Sonderoffsets wie UTC+5:45 und UTC+8:45.
+- [x] Das Datum-/Uhrzeit-Menü dient der manuellen Eingabe von UTC-Datum und UTC-Uhrzeit; die Bedienung wird in der Original-Bedienungsanleitung beschrieben.
+- [x] Die Original-Changelog-Historie dokumentiert getrennt NTP/RDS-CT-Zeitsynchronisierung, manuelle Offline-Zeiteingabe und die Anwendung des UTC-Offsets auf die angezeigte Zeit.
+- [ ] Im Dev-Fork die vollständigen Persistenz- und Menüpfade mit der Originalimplementierung Zeile für Zeile vergleichen.
+
+### Statusanzeige
+
+- [x] Die Original-Firmware verwendet ebenfalls das gemeinsame `statusShow()`/`statusTick()`-System.
+- [x] Statusänderungen markieren die Anzeige als dirty; der Hauptloop kann daraufhin neu zeichnen. Zeitbegrenzte Meldungen werden über `statusTick()` entfernt.
+- [x] Verbindungs- und NTP-Status sind in denselben Statuskanal eingebunden, nicht als separate blockierende WLAN-Bildschleife.
+
+### Unterschiede zum aktuellen ATS-Mini-Dev-Fork
+
+- [x] Der Dev-Fork besitzt bereits Statusmeldungen und eine WLAN-/NTP-Grundfunktion, verwendet im geprüften Stand aber einen synchronen `wifiConnect()`-Ablauf mit Warte-/Retry-Schleifen.
+- [x] Der Original-Firmware-Fork hat die WLAN-Logik seitdem deutlich weiterentwickelt: Zustandsmaschine, asynchroner Scan, Hidden-AP-Probing, getrennte DHCP-Phase, Retry, SNTP-Callback und eigener NTP-Timeout.
+- [x] Die offizielle Original-Firmware hat in Version 2.46 die NTP-Server-/Intervallstrategie verbessert: `atsmini.pool.ntp.org`, bis zu 45 Sekunden für Sync Only und Synchronisierung alle vier Stunden im verbundenen Modus. Der aktuelle Network.cpp-Stand verwendet diese Strategie.
+- [ ] Nicht den gesamten Original-Network.cpp blind kopieren: AP-/Hostname-/Webserver-Integration, Dev-Fork-Funktionen und Hardware-/Framework-Versionen müssen einzeln abgeglichen werden.
+- [ ] Vor jeder Übernahme die Abhängigkeiten und API-Versionen vergleichen; besonders `WiFi.STA.connected()`, ESP-SNTP-Callbacks, atomare Flags, mDNS und bestehende Netzwerkmodi.
+- [ ] FT8-WLAN-Strategie separat entscheiden. Die Original-Firmware enthält keinen FT8-Decoder-Service mit der Dev-Fork-Vertragsbedingung `wifiOff=true`; daraus folgt keine direkte Aussage, dass WLAN während FT8 problemlos aktiv bleiben kann.
+
+### Empfohlene Übernahmereihenfolge
+
+1. [ ] Originale Netzwerk-Zustandsmaschine als Architekturvorlage übernehmen und an die Dev-Fork-APIs anpassen.
+2. [ ] Boot-Reihenfolge beibehalten: Funkgerät/UI initialisieren, gespeicherte Netzwerkparameter laden, Radioansicht zeichnen, WLAN-Scan/Verbindung im Hauptloop fortschreiben.
+3. [ ] UTC als interne Zeitbasis erhalten; Offset ausschließlich bei Anzeige/Kalenderberechnung anwenden.
+4. [ ] SNTP-Erfolg über Thread-sicheres Signal an den Haupttask melden; keine Display-/Radiozustände aus dem Wi-Fi-Event-Callback verändern.
+5. [ ] Sync-Only und dauerhaft verbundene Modi sauber unterscheiden.
+6. [ ] Statusmeldungen für Verbinden, DHCP, verbunden (SSID/IP/Hostname), NTP-Sync, Erfolg, Fehler und Retry an den bestehenden Statuskanal anschließen.
+7. [ ] Erst nach stabiler Netzwerk-/Zeitbasis FT8-Integration untersuchen und testen; Decoderalgorithmen unangetastet lassen.
+
+## 7. Offizielle Referenzen
+
+- Original-Repository: https://github.com/esp32-si4732/ats-mini
+- Original-Network.cpp: https://github.com/esp32-si4732/ats-mini/blob/main/ats-mini/Network.cpp
+- Original-Utils.cpp: https://github.com/esp32-si4732/ats-mini/blob/main/ats-mini/Utils.cpp
+- Original-Menu.cpp: https://github.com/esp32-si4732/ats-mini/blob/main/ats-mini/Menu.cpp
+- Original-Changelog: https://github.com/esp32-si4732/ats-mini/blob/main/CHANGELOG.md
+- Benutzerhandbuch (Datum/Uhrzeit, UTC-Offset, NTP): https://esp32-si4732.github.io/ats-mini/manual.html
+
+## Ergänzte Verifikation
+
+- Offizielle Original-Firmware auf Branch `main` ausschließlich lesend untersucht; keine Änderungen am Original-Repository.
+- Dev-Fork weiterhin ausschließlich auf Branch `development`.
+- Keine Firmwaredatei geändert; nur dieses Audit-Dokument ergänzt.
+- Kein Build, keine GitHub Actions, kein Flash und kein Hardwaretest gestartet.
+- `main` im Dev-Fork wurde nicht verändert.

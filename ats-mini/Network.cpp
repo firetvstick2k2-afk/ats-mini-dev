@@ -398,57 +398,6 @@ static bool wifiInitAP()
 //
 // Connect to a WiFi network
 //
-static bool wifiConnect()
-{
-  // Clean credentials
-  wifiMulti.APlistClean();
-
-  // Get the preferences
-  prefs.begin("network", true, STORAGE_PARTITION);
-  loginUsername = prefs.getString("loginusername", "");
-  loginPassword = prefs.getString("loginpassword", "");
-  wifiScanHidden = prefs.getBool("wifiscanhidden", false);
-
-  // Try connecting to known WiFi networks
-  for(int j=0 ; (j<3) ; j++)
-  {
-    char nameSSID[16], namePASS[16];
-    sprintf(nameSSID, "wifissid%d", j+1);
-    sprintf(namePASS, "wifipass%d", j+1);
-
-    String ssid = prefs.getString(nameSSID, "");
-    String password = prefs.getString(namePASS, "");
-
-    if(ssid != "")
-      wifiMulti.addAP(ssid.c_str(), password.c_str());
-  }
-
-  // Done with preferences
-  prefs.end();
-
-  statusShow("Connecting to WiFi network...", "Please wait...", 0);
-  drawScreen();
-
-  consumeAbortPending();
-  wl_status_t wifiStatus = WL_NO_SSID_AVAIL;
-  uint32_t start = millis();
-  while(((millis() - start)<WIFI_MULTI_TOTAL_TIMEOUT) && (wifiStatus!=WL_CONNECTED))
-  {
-    wifiStatus = (wl_status_t)wifiMulti.run(5000, wifiScanHidden);
-
-    if(consumeAbortPending())
-    {
-      WiFi.disconnect();
-      break;
-    }
-
-    if((wifiStatus!=WL_CONNECTED) && ((millis() - start)<WIFI_MULTI_TOTAL_TIMEOUT))
-      delay(1000);
-  }
-
-  return(wifiStatus == WL_CONNECTED);
-}
-
 //
 // Initialize internal web server
 //
